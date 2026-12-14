@@ -603,6 +603,7 @@ const latestSeasonPosition = latestSeasonHistory.length
     </form>
   </section>
 )}
+
 {claimRequests.length > 0 && (
   <section className="account-panel account-request-panel">
     <div className="account-panel-heading">
@@ -610,33 +611,36 @@ const latestSeasonPosition = latestSeasonHistory.length
       <History size={17} />
     </div>
 
-    {claimRequests.map(request => (
-      <div key={request.id} className="account-stat">
-        <div>
-          <strong>
-            {request.requested_name ||
-              availableDrivers.find(item => item.id === request.driver_id)?.name ||
-              'Reclamación de piloto'}
-          </strong>
+    <div className="account-request-list">
+      {claimRequests.map(request => (
+        <div key={request.id} className="account-request-item">
+          <div className="account-request-info">
+            <strong>
+              {request.requested_name ||
+                availableDrivers.find(item => item.id === request.driver_id)?.name ||
+                'Reclamación de piloto'}
+            </strong>
 
-          <span>
+            {request.admin_notes && (
+              <p>{request.admin_notes}</p>
+            )}
+          </div>
+
+          <span className={`account-request-status ${request.status}`}>
             {request.status === 'pending'
-              ? 'PENDIENTE DE REVISIÓN'
+              ? 'PENDIENTE'
               : request.status === 'approved'
                 ? 'APROBADA'
                 : request.status === 'rejected'
                   ? 'RECHAZADA'
                   : request.status?.toUpperCase()}
           </span>
-
-          {request.admin_notes && (
-            <p>{request.admin_notes}</p>
-          )}
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
   </section>
 )}
+
 
             <section className="account-panel account-actions-panel">
               <div className="account-panel-heading">

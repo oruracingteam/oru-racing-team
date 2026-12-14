@@ -883,3 +883,285 @@
   font-size: 25px;
   text-align: center;
 }
+
+/* Solicitudes: presentación compacta */
+.account-request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.account-request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  background: #202027;
+  border: 1px solid #34343d;
+  border-radius: 8px;
+}
+
+.account-request-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.account-request-info strong {
+  color: #fff;
+  font-size: 17px;
+}
+
+.account-request-info p {
+  margin: 0;
+  color: #9999a3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-request-status {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: #303039;
+  color: #b8b8c1;
+}
+
+.account-request-status.approved {
+  color: #62d69a;
+  background: rgba(98, 214, 154, 0.10);
+}
+
+.account-request-status.pending {
+  color: #e8bd62;
+  background: rgba(232, 189, 98, 0.10);
+}
+
+.account-request-status.rejected {
+  color: #ed6875;
+  background: rgba(237, 104, 117, 0.10);
+}
+
+/* Ajustes para móviles */
+@media (max-width: 600px) {
+  .account-request-item {
+    padding: 15px 12px;
+    gap: 8px;
+  }
+
+  .account-request-info strong {
+    font-size: 15px;
+  }
+
+  .account-request-status {
+    font-size: 9px;
+    padding: 6px 7px;
+  }
+}
+
+/* =====================================
+   MI CUENTA - AJUSTES DE VERSION MOVIL
+   ===================================== */
+
+@media (max-width: 600px) {
+
+  /* Titulos principales en blanco y alineados */
+  .account-panel h2,
+  .account-panel h3 {
+    color: #ffffff !important;
+    text-align: left !important;
+  }
+
+  /* Encabezados de cada apartado */
+  .account-panel-heading span {
+    color: #ffffff !important;
+  }
+
+  /* Descripciones y textos secundarios */
+  .account-panel p {
+    color: #b8b8c2;
+    text-align: left;
+  }
+
+  /* Introducciones de actividad y trayectoria */
+  .account-panel {
+    text-align: left;
+  }
+
+  /* Estadisticas */
+  .account-statistics-panel > h2,
+  .account-statistics-panel > .account-stats-description {
+    text-align: left !important;
+  }
+
+  /* Encabezado del resumen */
+  .account-latest-stats > .account-label,
+  .account-latest-stats > h3 {
+    text-align: left !important;
+  }
+
+}
+
+/* MI CUENTA - TITULOS BLANCOS Y ALINEACION CENTRADA */
+
+.account-panel h2,
+.account-panel h3,
+.account-panel-heading span,
+.account-latest-stats > .account-label {
+  color: #ffffff !important;
+  text-align: center !important;
+}
+
+.account-panel p {
+  color: #b8b8c2;
+  text-align: center;
+}
+
+/* Mantener centrados los encabezados */
+.account-panel-heading {
+  justify-content: center;
+  position: relative;
+}
+
+.account-panel-heading svg {
+  position: absolute;
+  right: 0;
+}
+
+/* Resumen */
+.account-statistics-panel > h2,
+.account-statistics-panel > .account-stats-description,
+.account-latest-stats > h3 {
+  text-align: center !important;
+}
+
+/* ==========================================
+   MI CUENTA - CENTRADO DE ELEMENTOS MOVILES
+   ========================================== */
+
+@media (max-width: 600px) {
+
+  /* Identidad de Discord */
+  .account-identity-panel {
+    text-align: center;
+  }
+
+  .account-profile-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .account-profile-info .account-label {
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .account-role {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+
+  .account-identity-footer {
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Perfil deportivo */
+  .account-driver-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .account-driver-panel h3 {
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .account-driver-detail {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .account-linked-status,
+  .account-pending-status {
+    align-self: center;
+    text-align: center;
+  }
+
+  /* Solicitudes */
+  .account-request-list {
+    width: 100%;
+  }
+
+  .account-request-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .account-request-info {
+    align-items: center;
+    text-align: center;
+  }
+
+  .account-request-info strong,
+  .account-request-info p {
+    text-align: center;
+  }
+
+  .account-request-status {
+    align-self: center;
+    text-align: center;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .account-panel-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    width: 100%;
+  }
+
+  .account-panel-heading > span {
+    text-align: center;
+  }
+
+  .account-panel-heading > svg {
+    position: absolute;
+    right: 0;
+    flex-shrink: 0;
+  }
+
+  .account-panel-heading > div {
+    text-align: center;
+  }
+
+  .account-panel-heading > div span,
+  .account-panel-heading > div h2 {
+    text-align: center;
+  }
+}
+/* Blanco suavizado para los textos de Mi Cuenta */
+@media (max-width: 600px) {
+  .account-panel h2,
+  .account-panel h3,
+  .account-panel-heading span,
+  .account-profile-info .account-label {
+    color: #E2E2E6 !important;
+  }
+}
