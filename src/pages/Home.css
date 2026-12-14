@@ -1085,3 +1085,30 @@
     flex: none;
   }
 }
+
+/* Menú móvil antes del logo */
+
+@media (max-width: 768px) {
+  .site-header {
+    display: flex;
+    align-items: center;
+  }
+
+  .site-header .mobile-menu {
+    order: 1;
+    margin-right: 12px;
+  }
+
+  .site-header .brand {
+    order: 2;
+    margin-right: auto;
+  }
+
+  .site-header .main-nav {
+    order: 4;
+  }
+
+  .site-header .header-actions {
+    order: 3;
+  }
+}
