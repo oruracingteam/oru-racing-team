@@ -568,7 +568,7 @@ function Home() {
                     01 / CAMPEONATO DE PILOTOS
                   </span>
 
-                  <h3>La lucha por <span>el título.</span></h3>
+                  <h3>CLASIFICACIÓN <span>POR LIGAS</span></h3>
 
                   <p>
                     Los seis pilotos mejor posicionados de cada división.
@@ -685,7 +685,7 @@ function Home() {
                     </span>
 
                     <h3>
-                      La batalla <span>entre escuderías.</span>
+                      CLASIFICACIÓN <span>DE ESCUDERÍAS</span>
                     </h3>
 
                     <p>
