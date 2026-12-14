@@ -687,6 +687,16 @@ const latestSeasonPosition = latestSeasonHistory.length
               )}
 
               <div className="account-action-divider" />
+              {profile?.role === 'admin' && (
+  <button
+    type="button"
+    className="account-action-button account-action-primary"
+    onClick={() => navigate('/admin/solicitudes')}
+  >
+    <Users size={16} />
+    REVISAR SOLICITUDES
+  </button>
+)}
 
               <button
                 type="button"
