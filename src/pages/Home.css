@@ -1,0 +1,1050 @@
+/* ============================================
+   ORU RACING TEAM - IDENTIDAD VISUAL HOME
+   Estilos exclusivos de la página de inicio.
+============================================ */
+
+.oru-site {
+  --home-red: #d82938;
+  --home-white: #f4f4f4;
+  --home-muted: #a0a0a0;
+  --home-border: #303030;
+  font-family: 'Barlow', sans-serif;
+
+  min-height: 100vh;
+
+  background: linear-gradient(
+  180deg,
+  #250c10 0%,
+  #250c10 10%,
+  #1e0a0e 35%,
+  #14090c 65%,
+  #080708 100%
+) !important;
+}
+
+
+/* Tipografía uniforme. Se conserva Barlow Condensed
+   únicamente para el logotipo y el título de bienvenida. */
+.oru-site :is(p, a, button, input, small, strong, span, label) {
+  font-family: 'Barlow', sans-serif;
+}
+
+.oru-site .brand-mark,
+.oru-site .hero-content h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.oru-site .section-kicker,
+.oru-site .eyebrow {
+  display: inline-block;
+  color: #ed4654;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 1.8px;
+}
+
+/* Ritmo vertical común entre secciones */
+.oru-site main > .content-section {
+  padding: 68px 8%;
+}
+
+.oru-site .section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 26px;
+}
+
+.oru-site .section-heading > div {
+  min-width: 0;
+}
+
+.oru-site .section-heading h2 {
+  margin: 9px 0 0;
+  color: var(--home-white);
+  font-family: 'Barlow', sans-serif;
+  font-size: clamp(29px, 3.2vw, 36px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -1.1px;
+  text-transform: uppercase;
+}
+
+.oru-site .section-heading h2 span,
+.oru-site .home-heading-title h3 span,
+.oru-site .community-banner h2 span {
+  color: var(--home-red);
+}
+
+.oru-site .section-heading p {
+  margin: 9px 0 0;
+  color: var(--home-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.oru-site .text-link {
+  flex: 0 0 auto;
+  color: #e84a57;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Accesos rápidos */
+.oru-site .quick-stats strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oru-site .quick-stats small {
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.oru-site .stat-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+
+/* Tarjeta de campeonato */
+.oru-site .championship-card {
+  min-height: 300px;
+}
+
+.oru-site .championship-image {
+  min-height: 300px;
+}
+
+.oru-site .image-label {
+  font-family: 'Barlow', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+
+.oru-site .championship-image-title {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.oru-site .status-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.oru-site .championship-info h3 {
+  margin: 13px 0 10px;
+  font-family: 'Barlow', sans-serif;
+  font-size: clamp(23px, 2.4vw, 29px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -.6px;
+}
+
+.oru-site .championship-info p,
+.oru-site .division-panel p {
+  color: var(--home-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.oru-site .championship-tags span {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.oru-site .primary-button,
+.oru-site .secondary-button {
+  font-family: 'Barlow', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Clasificaciones */
+.oru-site .standings-section .section-heading {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.oru-site .standings-section .section-heading > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.oru-site .standings-section .section-heading p {
+  text-align: center;
+}
+
+.oru-site .standings-section .section-heading .text-link {
+  margin: 0;
+}
+
+.oru-site .home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 28px 0 18px;
+  padding: 20px 22px;
+  border-left: 3px solid var(--home-red);
+  border-bottom: 1px solid #343434;
+  background: linear-gradient(90deg, rgba(35,35,35,.72), rgba(20,20,20,.18));
+  text-align: left;
+}
+
+.oru-site .home-heading-title {
+  min-width: 0;
+}
+
+.oru-site .home-heading-title h3 {
+  margin: 7px 0 5px;
+  color: var(--home-white);
+  font-family: 'Barlow', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -.45px;
+}
+
+.oru-site .home-heading-title p {
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.oru-site .home-division-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.oru-site .home-division-tabs button {
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: transparent;
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oru-site .home-division-tabs button.active {
+  border-color: var(--home-red);
+  background: var(--home-red);
+  color: #fff;
+}
+
+.oru-site .home-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.oru-site .home-podium-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #343434;
+  border-radius: 5px;
+  background: #191919;
+  color: inherit;
+  text-decoration: none;
+}
+
+.oru-site .home-podium-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #292929;
+}
+
+.oru-site .home-podium-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.oru-site .home-podium-photo > span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 9px;
+  border-radius: 3px;
+  background: var(--home-red);
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.oru-site .home-podium-1 .home-podium-photo > span {
+  background: #c49a42;
+  color: #17120a;
+}
+
+.oru-site .home-podium-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.oru-site .home-podium-info > strong {
+  color: var(--home-white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.oru-site .home-podium-team {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--home-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.oru-site .home-podium-team img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+
+.oru-site .home-podium-info > b {
+  color: white;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.oru-site .home-podium-info > b small,
+.oru-site .home-team-row > b small,
+.oru-site .home-next-driver > b small {
+  color: #999;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.oru-site .home-next-drivers {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 14px;
+  border-top: 1px solid #333;
+}
+
+.oru-site .home-next-driver {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 9px 14px;
+  border-bottom: 1px solid #303030;
+  color: white;
+  text-decoration: none;
+}
+
+.oru-site .home-next-position,
+.oru-site .home-team-position {
+  color: var(--home-red);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.oru-site .home-next-info {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oru-site .home-next-info strong {
+  overflow: hidden;
+  color: #eee;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oru-site .home-next-info > span {
+  overflow: hidden;
+  color: #888;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oru-site .home-next-driver > b {
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.oru-site .home-teams-preview {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid #343434;
+}
+
+.oru-site .home-teams-preview .home-section-heading {
+  margin-top: 0;
+}
+
+.oru-site .home-teams-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.oru-site .home-team-row {
+  display: grid;
+  grid-template-columns: 32px 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 58px;
+  padding: 9px 12px;
+  border: 1px solid var(--home-border);
+  border-radius: 4px;
+  background: rgba(25,25,25,.85);
+  color: white;
+  text-decoration: none;
+}
+
+.oru-site .home-team-row > img,
+.oru-site .home-team-row > .team-placeholder {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.oru-site .home-team-row > strong {
+  min-width: 0;
+  color: #eee;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oru-site .home-team-row > b {
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.oru-site .home-standings-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* Noticias */
+.oru-site .news-grid {
+  gap: 18px;
+}
+
+.oru-site .news-card h3 {
+  padding: 0 20px;
+  margin: 12px 0;
+  color: var(--home-white);
+  font-family: 'Barlow', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.35px;
+}
+
+.oru-site .news-card p {
+  padding: 0 20px 18px;
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.oru-site .news-meta {
+  padding: 16px 20px 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.oru-site .news-image span {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Comunidad */
+.oru-site .community-banner {
+  margin: 52px 8%;
+  padding: 38px 42px;
+  align-items: center;
+}
+
+.oru-site .community-banner h2 {
+  margin: 12px 0;
+  color: var(--home-white);
+  font-family: 'Barlow', sans-serif;
+  font-size: clamp(30px, 3.4vw, 39px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+}
+
+.oru-site .community-banner p {
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.oru-site .discord-button.large {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Buscador y pie */
+.oru-site .search-section {
+  padding-top: 34px;
+  padding-bottom: 58px;
+}
+
+.oru-site .search-box input {
+  font-family: 'Barlow', sans-serif;
+  font-size: 12px;
+}
+
+.oru-site .site-footer p,
+.oru-site .site-footer > span {
+  font-family: 'Barlow', sans-serif;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Ajustes de tablet y móvil */
+@media (max-width: 700px) {
+  .oru-site main > .content-section {
+    padding: 48px 5%;
+  }
+
+  .oru-site .section-heading {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    text-align: center;
+  }
+
+  .oru-site .section-heading > div {
+    width: 100%;
+  }
+
+  .oru-site .section-heading h2 {
+    font-size: clamp(27px, 7.4vw, 32px);
+    line-height: 1.1;
+    letter-spacing: -.8px;
+  }
+
+  .oru-site .section-heading p {
+    font-size: 12px;
+  }
+
+  .oru-site .text-link {
+    align-self: center;
+    font-size: 11px;
+  }
+
+  .oru-site .championship-image {
+    min-height: 195px;
+    padding: 20px;
+  }
+
+  .oru-site .championship-image-title {
+    font-size: 52px;
+  }
+
+  .oru-site .championship-info {
+    padding: 24px 18px;
+    text-align: center;
+  }
+
+  .oru-site .championship-info h3 {
+    font-size: clamp(22px, 6.2vw, 27px);
+    line-height: 1.12;
+  }
+
+  .oru-site .championship-info p {
+    font-size: 12px;
+  }
+
+  .oru-site .championship-tags {
+    justify-content: center;
+    margin: 17px 0;
+  }
+
+  .oru-site .championship-info .primary-button {
+    margin: 0 auto;
+  }
+
+  .oru-site .standings-section .section-heading {
+    margin-bottom: 26px;
+  }
+
+  .oru-site .home-section-heading {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0 14px;
+    padding: 18px 14px;
+    text-align: center;
+  }
+
+  .oru-site .home-heading-title h3 {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .oru-site .home-heading-title p {
+    font-size: 12px;
+  }
+
+  .oru-site .home-division-tabs {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .oru-site .home-division-tabs button {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .oru-site .home-podium {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .oru-site .home-podium-card {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    align-items: center;
+    min-height: 118px;
+  }
+
+  .oru-site .home-podium-photo {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 118px;
+    aspect-ratio: auto;
+  }
+
+  .oru-site .home-podium-info {
+    padding: 12px 10px;
+  }
+
+  .oru-site .home-podium-info > strong {
+    font-size: 12px;
+  }
+
+  .oru-site .home-podium-team {
+    font-size: 10px;
+  }
+
+  .oru-site .home-podium-info > b {
+    font-size: 16px;
+  }
+
+  .oru-site .home-next-driver {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 10px 7px;
+  }
+
+  .oru-site .home-next-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .oru-site .home-next-info strong {
+    font-size: 11px;
+  }
+
+  .oru-site .home-next-info > span {
+    font-size: 10px;
+  }
+
+  .oru-site .home-next-driver > b {
+    font-size: 14px;
+  }
+
+  .oru-site .home-teams-preview {
+    margin-top: 28px;
+    padding-top: 18px;
+  }
+
+  .oru-site .home-team-row {
+    grid-template-columns: 27px 32px minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 54px;
+    padding: 8px;
+  }
+
+  .oru-site .home-team-row > img,
+  .oru-site .home-team-row > .team-placeholder {
+    width: 30px;
+    height: 30px;
+  }
+
+  .oru-site .home-team-row > strong {
+    font-size: 11px;
+  }
+
+  .oru-site .home-team-row > b {
+    font-size: 14px;
+  }
+
+  .oru-site .news-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .oru-site .news-image {
+    height: 175px;
+  }
+
+  .oru-site .news-card h3 {
+    font-size: 19px;
+  }
+
+  .oru-site .news-card p {
+    font-size: 12px;
+  }
+
+  .oru-site .community-banner {
+    margin: 34px 5%;
+    padding: 27px 19px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .oru-site .community-banner h2 {
+    font-size: clamp(28px, 8vw, 34px);
+    line-height: 1.08;
+    letter-spacing: -.7px;
+  }
+
+  .oru-site .community-banner p {
+    font-size: 12px;
+  }
+
+  .oru-site .community-banner .discord-button {
+    align-self: center;
+  }
+
+  .oru-site .search-section {
+    padding-top: 28px;
+    padding-bottom: 42px;
+  }
+
+  .oru-site .site-footer {
+    gap: 14px;
+    padding: 25px 6%;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .oru-site .home-podium-card {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+
+  .oru-site .home-team-row {
+    grid-template-columns: 24px 28px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .oru-site .home-team-row > strong {
+    font-size: 10px;
+  }
+}
+/* TIPOGRAFÍA PARA ESCRITORIO */
+@media (min-width: 1200px) {
+
+  .main-nav a {
+    font-size: 16px;
+  }
+
+  .discord-button {
+    font-size: 15px;
+  }
+
+  .eyebrow,
+  .section-kicker {
+    font-size: 14px;
+  }
+
+  .hero-content p {
+    font-size: 18px;
+  }
+
+  .hero-caption {
+    font-size: 13px;
+  }
+
+  .hero-side-label {
+    font-size: 13px;
+  }
+
+  .quick-stats strong {
+    font-size: 17px;
+  }
+
+  .quick-stats small {
+    font-size: 14px;
+  }
+
+  .section-heading p {
+    font-size: 16px;
+  }
+
+  .text-link {
+    font-size: 15px;
+  }
+
+  .image-label,
+  .status-label {
+    font-size: 14px;
+  }
+
+  .championship-info p,
+  .division-panel p {
+    font-size: 16px;
+  }
+
+  .championship-tags span {
+    font-size: 14px;
+  }
+
+  .division-tab {
+    font-size: 16px;
+  }
+
+  .standings-card p,
+  .news-card p {
+    font-size: 15px;
+  }
+
+  .card-number,
+  .news-meta {
+    font-size: 14px;
+  }
+
+  .community-banner p {
+    font-size: 16px;
+  }
+
+  .search-box input {
+    font-size: 17px;
+  }
+
+  .search-hint {
+    font-size: 13px;
+  }
+
+  .site-footer p,
+  .site-footer > span {
+    font-size: 14px;
+  }
+}/* REPRODUCTOR DE TRANSMISIONES ORU */
+.hero-section {
+  justify-content: space-between;
+  gap: 45px;
+}
+
+.hero-content {
+  flex: 0 1 570px;
+  width: 100%;
+}
+
+.hero-video {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 800px;
+  width: 800px;
+  max-width: 55vw;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  background: #080808;
+  border: 1px solid #303030;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.hero-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-label {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  padding: 7px 11px;
+  background: rgba(0, 0, 0, .8);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  gap: 10px;
+}
+
+.video-placeholder span {
+  color: #e32636;
+  font-weight: 800;
+}
+
+.video-placeholder p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .hero-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+.hero-video-card {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 640px;
+}
+ .hero-content {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 570px;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+  .hero-video {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 800px;
+  width: 800px;
+  max-width: 55vw;
+  aspect-ratio: 16 / 9;
+  background: #080808;
+  border: 1px solid #303030;
+  border-radius: 8px;
+  overflow: hidden;
+}
+}
+.hero-video-card {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 640px;
+  width: 48%;
+  min-width: 0;
+  padding: 18px;
+  background: #171717;
+  border: 1px solid #303030;
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+
+.hero-video-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.video-header-kicker {
+  display: block;
+  color: #e32636;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 5px;
+}
+
+.hero-video-header h3 {
+  margin: 0;
+  color: #f4f4f4;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.video-header-icon {
+  color: #e32636;
+  font-weight: 900;
+  font-size: 22px;
+}
+
+.hero-video-card .hero-video {
+  width: 100%;
+  max-width: none;
+  flex: none;
+  aspect-ratio: 16 / 9;
+}
+
+.hero-video-footer {
+  margin-top: 13px;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .hero-video-card {
+    width: 100%;
+    max-width: 640px;
+    flex: none;
+  }
+}
