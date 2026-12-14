@@ -8,6 +8,7 @@ import Classifications from './pages/classifications'
 import News from './pages/News'
 import Championships from './pages/Championships'
 import SeasonStandings from './components/SeasonStandings'
+import MiCuenta from './pages/MiCuenta'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -28,6 +29,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        
+        <Route path="/mi-cuenta" element={<MiCuenta />} />
 
        <Route path="/campeonatos" element={<Championships />} />
 

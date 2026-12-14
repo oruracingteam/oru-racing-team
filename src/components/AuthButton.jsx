@@ -1,8 +1,10 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { useNavigate } from 'react-router-dom'
 
 function AuthButton() {
+  const navigate = useNavigate()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [authLoading, setAuthLoading] = useState(false)
@@ -44,16 +46,10 @@ function AuthButton() {
     setAuthLoading(true)
 
     if (user) {
-      const { error } = await supabase.auth.signOut()
-
-      if (error) {
-        console.error('Error cerrando sesión:', error)
-        alert('No se pudo cerrar la sesión.')
-      }
-
-      setAuthLoading(false)
-      return
-    }
+  navigate('/mi-cuenta')
+  setAuthLoading(false)
+  return
+}
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
