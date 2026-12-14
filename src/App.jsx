@@ -5,6 +5,9 @@ import SeasonLayout from './components/SeasonLayout'
 import Teams from './pages/teams'
 import Drivers from './pages/drivers'
 import Classifications from './pages/classifications'
+import News from './pages/News'
+import Championships from './pages/Championships'
+import SeasonStandings from './components/SeasonStandings'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -26,21 +29,13 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
 
-        <Route
-          path="/campeonatos"
-          element={
-            <PlaceholderPage
-              title="Campeonatos."
-              description="Historial de competiciones de ORU Racing Team."
-            />
-          }
-        />
+       <Route path="/campeonatos" element={<Championships />} />
 
-        <Route path="/noticias" element={<PlaceholderPage title="Noticias." description="Actualidad de ORU Racing Team." />} />
+        <Route path="/noticias" element={<News />} />
         <Route path="/transmisiones" element={<PlaceholderPage title="Transmisiones." description="Sigue nuestras competiciones." />} />
 
         <Route path="/temporadas/9" element={<SeasonLayout />}>
-          <Route index element={<PlaceholderPage title="General." description="Bienvenido a la Temporada 9 de ORU Racing Team." />} />
+          <Route index element={<SeasonStandings />} />
 
           <Route path="equipos" element={<Teams />} />
 

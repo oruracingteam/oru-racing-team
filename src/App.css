@@ -141,9 +141,11 @@ button {
  background:
   linear-gradient(
     90deg,
-    rgba(22, 11, 13, 0.96) 0%,
-    rgba(22, 11, 13, 0.85) 30%,
-    rgba(22, 11, 13, 0.20) 100%
+   #310d13 0%,
+   #381017 10%,
+   #2e0d13 35%,
+   #040527 65%,
+   #060131 100%
   ),
   linear-gradient(
     0deg,

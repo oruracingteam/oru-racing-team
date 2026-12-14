@@ -7,18 +7,18 @@
   --home-red: #d82938;
   --home-white: #f4f4f4;
   --home-muted: #a0a0a0;
-  --home-border: #303030;
+  --home-border: #3b3a3a;
   font-family: 'Barlow', sans-serif;
 
   min-height: 100vh;
 
   background: linear-gradient(
-  180deg,
-  #250c10 0%,
-  #250c10 10%,
-  #1e0a0e 35%,
-  #14090c 65%,
-  #080708 100%
+  90deg,
+  #3f1119 0%,
+  #381017 10%,
+  #2e0d13 35%,
+  #040527 65%,
+  #060131 100%
 ) !important;
 }
 
@@ -95,14 +95,42 @@
 }
 
 /* Accesos rápidos */
+
 .oru-site .quick-stats strong {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
+  color: #cfcfcf;
+  display: block;
+  text-align: left;
+  width: auto;
+}
+/* Distribución de accesos rápidos */
+.oru-site .quick-stats a {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
 }
 
+.oru-site .quick-stats a > span:not(.stat-icon) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+}
+
+.oru-site .quick-stats .stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .oru-site .quick-stats small {
-  font-size: 10px;
-  line-height: 1.45;
+  font-size: 11px;
+  line-height: 0.15;
+  
 }
 
 .oru-site .stat-icon svg {
@@ -132,39 +160,47 @@
 }
 
 .oru-site .status-label {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: .7px;
 }
 
 .oru-site .championship-info h3 {
-  margin: 13px 0 10px;
+  margin: 9px 0 10px;
   font-family: 'Barlow', sans-serif;
-  font-size: clamp(23px, 2.4vw, 29px);
-  font-weight: 800;
+  font-size: clamp(3px, 2.4vw, 29px);
+  font-weight: ;
   line-height: 1.12;
   letter-spacing: -.6px;
+  color: #ffffff;
 }
 
 .oru-site .championship-info p,
 .oru-site .division-panel p {
   color: var(--home-muted);
-  font-size: 13px;
+  font-size: px;
   line-height: 1.6;
 }
 
-.oru-site .championship-tags span {
-  font-size: 10px;
-  font-weight: 500;
+.oru-site .championship-tags {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-
 .oru-site .primary-button,
 .oru-site .secondary-button {
   font-family: 'Barlow', sans-serif;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
 }
-
 /* Clasificaciones */
 .oru-site .standings-section .section-heading {
   flex-direction: column;
@@ -205,15 +241,7 @@
   min-width: 0;
 }
 
-.oru-site .home-heading-title h3 {
-  margin: 7px 0 5px;
-  color: var(--home-white);
-  font-family: 'Barlow', sans-serif;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -.45px;
-}
+
 
 .oru-site .home-heading-title p {
   margin: 0;
@@ -234,15 +262,17 @@
   border: 1px solid #3a3a3a;
   border-radius: 4px;
   background: transparent;
-  color: #aaa;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
+  
 }
 
 .oru-site .home-division-tabs button.active {
   border-color: var(--home-red);
   background: var(--home-red);
   color: #fff;
+  
 }
 
 .oru-site .home-podium {
@@ -392,11 +422,11 @@
 
 .oru-site .home-next-info > span {
   overflow: hidden;
-  color: #888;
+  color: #ffffff;
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
+}S
 
 .oru-site .home-next-driver > b {
   color: white;
@@ -460,9 +490,13 @@
   display: flex;
   justify-content: center;
   margin-top: 24px;
+  
 }
 
 /* Noticias */
+.oru-site .news-section {
+  background: transparent !important;
+}
 .oru-site .news-grid {
   gap: 18px;
 }
@@ -496,6 +530,7 @@
 .oru-site .news-image span {
   font-size: 10px;
   font-weight: 800;
+  color: #ffffff;
 }
 
 /* Comunidad */
@@ -592,6 +627,7 @@
   .oru-site .championship-info {
     padding: 24px 18px;
     text-align: center;
+    
   }
 
   .oru-site .championship-info h3 {
@@ -610,6 +646,7 @@
 
   .oru-site .championship-info .primary-button {
     margin: 0 auto;
+    
   }
 
   .oru-site .standings-section .section-heading {

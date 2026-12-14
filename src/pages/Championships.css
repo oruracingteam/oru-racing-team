@@ -1,0 +1,334 @@
+
+/* =====================================
+   ORU RACING - CAMPEONATOS
+===================================== */
+
+.championships-page {
+  min-height: 100vh;
+}
+
+/* PORTADA */
+
+.championships-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 6%;
+  background:
+    linear-gradient(90deg, #0b0b0b 10%, rgba(11, 11, 11, 0.88) 55%, rgba(20, 0, 0, 0.65)),
+    linear-gradient(135deg, #300909, #111 65%);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.championships-hero::after {
+  content: 'ORU';
+  position: absolute;
+  right: 5%;
+  bottom: -100px;
+  color: rgba(255,255,255,0.025);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(180px, 28vw, 420px);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.championships-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.championships-hero h1 {
+  margin: 15px 0;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(55px, 8vw, 100px);
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.championships-hero h1 span {
+  color: #d92323;
+}
+
+.championships-hero p {
+  max-width: 600px;
+  margin-top: 25px;
+  color: #aaa;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* CONTENIDO */
+
+.championships-content {
+  width: 100%;
+  max-width: 1500px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 65px 5% 100px;
+}
+
+.championships-heading {
+  margin-bottom: 35px;
+}
+
+.championships-heading h2 {
+  margin: 10px 0;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 42px;
+  text-transform: uppercase;
+}
+
+.championships-heading h2 span {
+  color: #d92323;
+}
+
+.championships-heading p {
+  color: #999;
+  font-size: 15px;
+}
+
+/* TARJETAS */
+
+.championships-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.season-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #151515;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 5px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.season-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(217,35,35,0.65);
+}
+
+.season-card-image {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 330px;
+  padding: 22px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.95)),
+    linear-gradient(135deg, #292929, #151515 55%, #310909);
+}
+
+.season-card:nth-child(3n + 2) .season-card-image {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.95)),
+    linear-gradient(135deg, #252525, #111 55%, #420d0d);
+}
+
+.season-card:nth-child(3n) .season-card-image {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.95)),
+    linear-gradient(135deg, #383838, #151515 55%, #250707);
+}
+
+.season-card-image::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5px;
+  height: 100%;
+  background: #c91f1f;
+  opacity: 0.8;
+}
+
+.season-number {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  padding: 8px 12px;
+  color: #fff;
+  background: #c91f1f;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.season-card-overlay {
+  position: relative;
+  z-index: 1;
+}
+
+.season-card-overlay > span {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.season-card-overlay h3 {
+  margin: 10px 0 20px;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 31px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.season-card-overlay button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 17px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #555;
+  border-radius: 3px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.season-card-overlay button:hover {
+  background: #c91f1f;
+  border-color: #c91f1f;
+}
+
+/* TEMPORADA DESTACADA */
+
+.season-card.featured {
+  border-color: rgba(217,35,35,0.45);
+}
+
+.season-card.featured .season-card-image {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.95)),
+    linear-gradient(135deg, #4b1111, #171717 65%, #090909);
+}
+
+/* TEMPORADA 10 - MUY PRONTO */
+
+.season-coming-soon {
+  border-color: rgba(255,255,255,0.13);
+}
+
+.season-coming-soon .season-card-image {
+  justify-content: flex-start;
+  background:
+    linear-gradient(135deg, rgba(0,0,0,0.94), rgba(25,0,0,0.94)),
+    #111;
+}
+
+.season-coming-soon .season-card-image::before {
+  content: '10';
+  position: absolute;
+  right: 15px;
+  bottom: -65px;
+  color: rgba(255,255,255,0.035);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 280px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.season-coming-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  flex: 1;
+  padding-top: 35px;
+}
+
+.season-coming-content svg {
+  margin-bottom: 22px;
+  color: #d92323;
+}
+
+.season-coming-content > span {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.season-coming-content h3 {
+  margin: 12px 0;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 43px;
+  font-weight: 900;
+}
+
+.season-coming-content p {
+  max-width: 300px;
+  color: #999;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .championships-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .championships-hero {
+    padding: 70px 6%;
+  }
+
+  .championships-content {
+    padding: 45px 5% 65px;
+  }
+
+  .championships-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .season-card-image {
+    min-height: 300px;
+  }
+
+  .championships-heading h2 {
+    font-size: 35px;
+  }
+}
+
+/* Alinear portada de campeonatos a la izquierda */
+
+.championships-hero-content {
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left !important;
+}
+
+.championships-hero-content h1,
+.championships-hero-content p {
+  text-align: left !important;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.championships-hero-content h1 {
+  width: fit-content;
+}

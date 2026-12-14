@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase'
 import '../App.css'
 import './Home.css'
 
+
 function Home() {
   const [championship, setChampionship] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -21,31 +22,64 @@ function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [latestStream, setLatestStream] = useState(null)
 
+  const [news, setNews] = useState([])
+  const [newsLoading, setNewsLoading] = useState(true)
+
   const [drivers, setDrivers] = useState([])
   const [teams, setTeams] = useState([])
   const [standingsLoading, setStandingsLoading] = useState(true)
   const [standingsError, setStandingsError] = useState('')
+
+  // CARGAR ÚLTIMA TRANSMISIÓN
   useEffect(() => {
-  let active = true
+    let active = true
 
-  async function loadLatestStream() {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'latest_stream')
-      .single()
+    async function loadLatestStream() {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'latest_stream')
+        .single()
 
-    if (!error && active && data?.value) {
-      setLatestStream(data.value)
+      if (!error && active && data?.value) {
+        setLatestStream(data.value)
+      }
     }
-  }
 
-  loadLatestStream()
+    loadLatestStream()
 
-  return () => {
-    active = false
-  }
-}, [])
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // CARGAR NOTICIAS DE GRAN TURISMO
+  useEffect(() => {
+    let active = true
+
+    async function loadNews() {
+      const { data, error } = await supabase
+        .from('gt7_news')
+        .select('id, title, summary, article_url, image_url, category, published_at')
+        .order('published_at', { ascending: false })
+        .limit(4)
+
+      if (error) {
+        console.error('Error cargando noticias GT7:', error)
+      }
+
+      if (active) {
+        setNews(data || [])
+        setNewsLoading(false)
+      }
+    }
+
+    loadNews()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function getAssetUrl(path) {
     if (!path) return null
@@ -459,8 +493,8 @@ function Home() {
       src="/super-formula-logo.webp"
       alt="ORU Super Formula"
       style={{
-        width: '75%',
-        maxHeight: '100px',
+        width: '100%',
+        maxHeight: '400px',
         objectFit: 'contain',
         display: 'block'
       }}
@@ -711,47 +745,77 @@ function Home() {
           )}
         </section>
 
-        {/* NOTICIAS */}
-        <section className="content-section news-section" id="noticias">
-          <div className="section-heading">
-            <div>
-              <span className="section-kicker">MANTENTE INFORMADO</span>
-              <h2>Últimas <span>noticias.</span></h2>
-            </div>
+        
+{/* NOTICIAS */}
+<section className="content-section news-section" id="noticias">
+  <div className="section-heading">
+    <div>
+      <span className="section-kicker">ACTUALIDAD GRAN TURISMO</span>
+      <h2>Últimas <span>noticias.</span></h2>
+    </div>
 
-            <a href="/noticias" className="text-link">
-              Ver todas las noticias 
+    <a
+      href="/noticias"
+      className="text-link"
+    >
+      Ver todas las noticias
+    </a>
+  </div>
+
+  <div className="news-grid">
+    {newsLoading ? (
+      <p>Cargando noticias de Gran Turismo...</p>
+    ) : news.length > 0 ? (
+      news.map((item, index) => (
+        <article
+          className={`news-card ${index === 0 ? 'news-featured' : ''}`}
+          key={item.id}
+        >
+          <a
+            href={item.article_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="news-image"
+          >
+            {item.image_url && (
+              <img
+                src={item.image_url}
+                alt={item.title}
+                loading="lazy"
+              />
+            )}
+
+            <span>GRAN TURISMO 7</span>
+          </a>
+
+          <div className="news-meta">
+            {item.category || 'GRAN TURISMO'}
+            {item.published_at && (
+              <> · {new Date(item.published_at).toLocaleDateString('es-HN')}</>
+            )}
+          </div>
+
+          <h3>
+            <a
+              href={item.article_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.title}
             </a>
-          </div>
+          </h3>
 
-          <div className="news-grid">
-            <article className="news-card news-featured">
-              <div className="news-image news-image-one">
-                <span>ORU RACING TEAM</span>
-              </div>
+          <p>
+            {item.summary || 'Consulta la noticia completa en Gran Turismo.'}
+          </p>
+        </article>
+      ))
+    ) : (
+      <p>No hay noticias disponibles en este momento.</p>
+    )}
+  </div>
+</section>
 
-              <div className="news-meta">ACTUALIDAD ORU · NOTICIAS</div>
-              <h3>La actualidad de nuestra comunidad</h3>
-
-              <p>
-                Próximamente encontrarás aquí anuncios, novedades y comunicados oficiales.
-              </p>
-            </article>
-
-            <article className="news-card">
-              <div className="news-image news-image-two">
-                <span>GRAN TURISMO</span>
-              </div>
-
-              <div className="news-meta">GRAN TURISMO · ACTUALIDAD</div>
-              <h3>Noticias del mundo del simracing</h3>
-
-              <p>
-                Información y novedades del automovilismo virtual.
-              </p>
-            </article>
-          </div>
-        </section>
 
         {/* COMUNIDAD */}
         <section className="community-banner" id="discord">
