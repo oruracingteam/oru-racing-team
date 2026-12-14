@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import '../App.css'
 import './News.css'
+import AuthButton from '../components/AuthButton'
 
 const NEWS_PER_PAGE = 9
 
@@ -133,12 +134,7 @@ function News() {
             <Search size={20} />
           </a>
 
-          <button
-            className="discord-button"
-            onClick={() => alert('La autenticación con Discord se configurará en la siguiente fase.')}
-          >
-            <span>◉</span> Iniciar sesión
-          </button>
+          <AuthButton />
         </div>
       </header>
 

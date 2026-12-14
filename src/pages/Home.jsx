@@ -11,6 +11,7 @@ import {
 import { supabase } from '../lib/supabase'
 import '../App.css'
 import './Home.css'
+import AuthButton from '../components/AuthButton'
 
 
 function Home() {
@@ -323,12 +324,7 @@ function Home() {
             <Search size={20} strokeWidth={1.8} />
           </a>
 
-          <button
-            className="discord-button"
-            onClick={() => alert('La autenticación con Discord se configurará en la siguiente fase.')}
->
-            <span>◉</span> Iniciar sesión
-          </button>
+          <AuthButton />
         </div>
       </header>
 
