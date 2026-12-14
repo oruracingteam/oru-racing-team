@@ -9,6 +9,8 @@ import News from './pages/News'
 import Championships from './pages/Championships'
 import SeasonStandings from './components/SeasonStandings'
 import MiCuenta from './pages/MiCuenta'
+import AdminRequests from './pages/AdminRequests'
+import SiteLayout from './components/SiteLayout'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -29,35 +31,93 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-        
-        <Route path="/mi-cuenta" element={<MiCuenta />} />
 
-       <Route path="/campeonatos" element={<Championships />} />
+        <Route
+          path="/mi-cuenta"
+          element={
+            <SiteLayout>
+              <MiCuenta />
+            </SiteLayout>
+          }
+        />
 
+        <Route
+          path="/admin/solicitudes"
+          element={
+            <SiteLayout>
+              <AdminRequests />
+            </SiteLayout>
+          }
+        />
+
+        <Route path="/campeonatos" element={<Championships />} />
         <Route path="/noticias" element={<News />} />
-        <Route path="/transmisiones" element={<PlaceholderPage title="Transmisiones." description="Sigue nuestras competiciones." />} />
+
+        <Route
+          path="/transmisiones"
+          element={
+            <PlaceholderPage
+              title="Transmisiones."
+              description="Sigue nuestras competiciones."
+            />
+          }
+        />
 
         <Route path="/temporadas/9" element={<SeasonLayout />}>
           <Route index element={<SeasonStandings />} />
-
           <Route path="equipos" element={<Teams />} />
-
           <Route path="clasificaciones" element={<Classifications />} />
-
           <Route path="pilotos" element={<Drivers />} />
 
-          <Route path="calendario" element={<PlaceholderPage title="Calendario." description="Circuitos y fechas de competición." />} />
+          <Route
+            path="calendario"
+            element={
+              <PlaceholderPage
+                title="Calendario."
+                description="Circuitos y fechas de competición."
+              />
+            }
+          />
 
-          <Route path="resultados" element={<PlaceholderPage title="Resultados." description="Resultados oficiales de las carreras." />} />
+          <Route
+            path="resultados"
+            element={
+              <PlaceholderPage
+                title="Resultados."
+                description="Resultados oficiales de las carreras."
+              />
+            }
+          />
 
-          <Route path="reglamento" element={<PlaceholderPage title="Reglamento." description="Normativa deportiva de la temporada." />} />
+          <Route
+            path="reglamento"
+            element={
+              <PlaceholderPage
+                title="Reglamento."
+                description="Normativa deportiva de la temporada."
+              />
+            }
+          />
 
-          <Route path="estadisticas" element={<PlaceholderPage title="Estadísticas." description="Estadísticas de la competición." />} />
+          <Route
+            path="estadisticas"
+            element={
+              <PlaceholderPage
+                title="Estadísticas."
+                description="Estadísticas de la competición."
+              />
+            }
+          />
         </Route>
 
         <Route
           path="*"
-          element={<PlaceholderPage title="Página no encontrada." description="La dirección no existe." />}
+          element={
+            <PlaceholderPage
+              title="Página no encontrada."
+              description="La dirección no existe."
+            />
+          }
         />
       </Routes>
     </BrowserRouter>
