@@ -1,0 +1,17 @@
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.search-button,
+.header-profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-profile-button {
+  align-self: center;
+}

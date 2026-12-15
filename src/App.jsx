@@ -1,5 +1,6 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
 import Home from './pages/Home'
 import SeasonLayout from './components/SeasonLayout'
 import Teams from './pages/teams'
@@ -30,95 +31,91 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Estructura global: encabezado y pie de página */}
+        <Route element={<SiteLayout />}>
 
-        <Route
-          path="/mi-cuenta"
-          element={
-            <SiteLayout>
-              <MiCuenta />
-            </SiteLayout>
-          }
-        />
+          <Route index element={<Home />} />
 
-        <Route
-          path="/admin/solicitudes"
-          element={
-            <SiteLayout>
-              <AdminRequests />
-            </SiteLayout>
-          }
-        />
+          <Route path="mi-cuenta" element={<MiCuenta />} />
 
-        <Route path="/campeonatos" element={<Championships />} />
-        <Route path="/noticias" element={<News />} />
+          <Route path="admin/solicitudes" element={<AdminRequests />} />
 
-        <Route
-          path="/transmisiones"
-          element={
-            <PlaceholderPage
-              title="Transmisiones."
-              description="Sigue nuestras competiciones."
+          <Route path="campeonatos" element={<Championships />} />
+
+          <Route path="noticias" element={<News />} />
+
+          <Route
+            path="transmisiones"
+            element={
+              <PlaceholderPage
+                title="Transmisiones."
+                description="Sigue nuestras competiciones."
+              />
+            }
+          />
+
+          {/* Temporada 9 */}
+          <Route path="temporadas/9" element={<SeasonLayout />}>
+            <Route index element={<SeasonStandings />} />
+
+            <Route path="equipos" element={<Teams />} />
+
+            <Route path="clasificaciones" element={<Classifications />} />
+
+            <Route path="pilotos" element={<Drivers />} />
+
+            <Route
+              path="calendario"
+              element={
+                <PlaceholderPage
+                  title="Calendario."
+                  description="Circuitos y fechas de competición."
+                />
+              }
             />
-          }
-        />
 
-        <Route path="/temporadas/9" element={<SeasonLayout />}>
-          <Route index element={<SeasonStandings />} />
-          <Route path="equipos" element={<Teams />} />
-          <Route path="clasificaciones" element={<Classifications />} />
-          <Route path="pilotos" element={<Drivers />} />
+            <Route
+              path="resultados"
+              element={
+                <PlaceholderPage
+                  title="Resultados."
+                  description="Resultados oficiales de las carreras."
+                />
+              }
+            />
+
+            <Route
+              path="reglamento"
+              element={
+                <PlaceholderPage
+                  title="Reglamento."
+                  description="Normativa deportiva de la temporada."
+                />
+              }
+            />
+
+            <Route
+              path="estadisticas"
+              element={
+                <PlaceholderPage
+                  title="Estadísticas."
+                  description="Estadísticas de la competición."
+                />
+              }
+            />
+          </Route>
 
           <Route
-            path="calendario"
+            path="*"
             element={
               <PlaceholderPage
-                title="Calendario."
-                description="Circuitos y fechas de competición."
+                title="Página no encontrada."
+                description="La dirección no existe."
               />
             }
           />
 
-          <Route
-            path="resultados"
-            element={
-              <PlaceholderPage
-                title="Resultados."
-                description="Resultados oficiales de las carreras."
-              />
-            }
-          />
-
-          <Route
-            path="reglamento"
-            element={
-              <PlaceholderPage
-                title="Reglamento."
-                description="Normativa deportiva de la temporada."
-              />
-            }
-          />
-
-          <Route
-            path="estadisticas"
-            element={
-              <PlaceholderPage
-                title="Estadísticas."
-                description="Estadísticas de la competición."
-              />
-            }
-          />
         </Route>
-
-        <Route
-          path="*"
-          element={
-            <PlaceholderPage
-              title="Página no encontrada."
-              description="La dirección no existe."
-            />
-          }
-        />
       </Routes>
     </BrowserRouter>
   )

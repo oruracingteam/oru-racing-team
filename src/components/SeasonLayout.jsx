@@ -1,33 +1,9 @@
 
-import { NavLink, Link, Outlet } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 
 function SeasonLayout() {
   return (
-    <div className="oru-site">
-
-      {/* Navegación principal de ORU */}
-      <header className="site-header">
-        <Link to="/" className="brand">
-          <img
-            src="/oru-racing-logo.webp"
-            alt="ORU Racing"
-            className="brand-logo"
-          />
-        </Link>
-
-        <nav className="main-nav">
-          <NavLink to="/">Inicio</NavLink>
-          <NavLink to="/campeonatos">Campeonatos</NavLink>
-          <NavLink to="/noticias">Noticias</NavLink>
-          <NavLink to="/transmisiones">Transmisiones</NavLink>
-        </nav>
-
-        <div className="header-actions">
-          <button className="discord-button">
-            <span>◉</span> Iniciar sesión
-          </button>
-        </div>
-      </header>
+    <div className="season-page">
 
       {/* Identidad de la temporada */}
       <section className="season-heading">
@@ -47,23 +23,6 @@ function SeasonLayout() {
       <main>
         <Outlet />
       </main>
-
-      {/* Pie de página */}
-      <footer className="site-footer">
-        <Link to="/" className="brand">
-          <img
-            src="/oru-racing-logo.webp"
-            alt="ORU Racing"
-            className="brand-logo"
-          />
-        </Link>
-
-        <p>COMPETICIÓN · COMUNIDAD · PASIÓN</p>
-
-        <span>
-          © {new Date().getFullYear()} ORU Racing Team.
-        </span>
-      </footer>
 
     </div>
   )

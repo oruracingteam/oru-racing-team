@@ -1,477 +1,101 @@
 
-/* ==========================================
-   ORU RACING TEAM - ADMINISTRACION
-   ========================================== */
-
-.admin-requests-page {
-  min-height: 70vh;
-  padding: 65px 5%;
-  color: #f0f0f3;
-  background: linear-gradient(135deg, #15151d, #101019);
-}
-
-.admin-requests-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 25px;
-  margin-bottom: 35px;
-}
-
-.admin-requests-header h1 {
-  color: #e32636;
-  font-size: clamp(28px, 4vw, 42px);
-  margin: 12px 0;
-  font-weight: 900;
-}
-
-.admin-requests-header p {
-  color: #b0b0bb;
-}
-
-.admin-refresh-button {
+.header-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 15px 22px;
-  color: white;
-  background: #e32636;
-  border: 1px solid #e32636;
-  border-radius: 5px;
-  font-weight: 800;
+  gap: 18px;
+}
+
+/* Botón de búsqueda */
+.search-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botón de perfil */
+.header-profile-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+
+  min-width: 202px;
+  min-height: 78px;
+  padding: 8px 14px 8px 10px;
+
+  background: #202027;
+  border: 1px solid #38383f;
+  border-radius: 10px;
+
+  color: #ffffff;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.admin-refresh-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* Imagen de perfil */
+.header-profile-avatar {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border: 3px solid #e51d3e;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-/* RESUMEN */
-
-.admin-request-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 35px;
+.header-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.admin-request-summary > div {
+.header-profile-avatar > span {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Nombre e información */
+.header-profile-info {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 25px;
-  background: #1b1b24;
-  border: 1px solid #30303a;
-  border-radius: 7px;
-  text-align: center;
-}
-
-.admin-request-summary svg {
-  color: #e32636;
-}
-
-.admin-request-summary strong {
-  font-size: 32px;
-  color: #fff;
-}
-
-.admin-request-summary span {
-  color: #b0b0bb;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-/* LISTADO */
-
-.admin-requests-list {
-  padding: 25px;
-  background: #1b1b24;
-  border: 1px solid #30303a;
-  border-radius: 7px;
-}
-
-.admin-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.admin-section-heading h2 {
-  font-size: 18px;
-  color: #f0f0f3;
-}
-
-.admin-section-heading span {
-  color: #b0b0bb;
-  font-size: 11px;
-}
-
-/* TARJETAS */
-
-.admin-request-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  margin-top: 20px;
-}
-
-.admin-request-card {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 24px;
-  background: #20202a;
-  border: 1px solid #373741;
-  border-radius: 8px;
-  transition: border-color 0.2s ease;
-}
-
-.admin-request-card:hover {
-  border-color: #55515c;
-}
-
-.admin-request-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.admin-request-title {
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
   min-width: 0;
 }
 
-.admin-request-title h3 {
-  margin: 8px 0 0;
-  color: #eeeeF2;
-  font-size: 23px;
-  font-weight: 800;
-}
-
-.admin-request-type {
-  color: #ff6875;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-}
-
-/* ESTADOS */
-
-.admin-request-status {
-  flex-shrink: 0;
-  padding: 9px 13px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.8px;
+.header-profile-info strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.admin-request-status.pending {
-  color: #f0c66e;
-  background: rgba(240, 189, 85, 0.13);
-}
-
-.admin-request-status.approved {
-  color: #68dba2;
-  background: rgba(85, 214, 154, 0.13);
-}
-
-.admin-request-status.rejected {
-  color: #ff858b;
-  background: rgba(237, 104, 117, 0.13);
-}
-
-/* INFORMACION DEL PILOTO */
-
-.admin-request-details {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  padding: 20px;
-  background: #272731;
-  border: 1px solid #34343e;
-  border-radius: 7px;
-}
-
-.admin-request-detail {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  min-width: 0;
-}
-
-.admin-request-detail > svg {
-  flex-shrink: 0;
-  color: #ff6875;
-  margin-top: 2px;
-}
-
-.admin-request-detail > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.admin-request-detail span {
-  color: #b5b5c0;
-  font-size: 9px;
-  font-weight: 900;
+.header-profile-info small {
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
   letter-spacing: 1px;
 }
 
-.admin-request-detail strong {
-  color: #eeeeF2;
-  font-size: 13px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-/* PIE DE TARJETA */
-
-.admin-request-card-footer {
+/* Flecha */
+.header-profile-arrow {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.admin-request-date {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #b0b0bb;
-  font-size: 11px;
-}
-
-.admin-request-date svg {
-  color: #ff6875;
-  flex-shrink: 0;
-}
-
-/* BOTONES */
-
-.admin-request-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.admin-approve-button,
-.admin-reject-button {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 145px;
-  min-height: 43px;
-  padding: 10px 16px;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.6px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
 
-.admin-approve-button {
-  color: #76e0a8;
-  background: rgba(35, 139, 85, 0.19);
-  border: 1px solid rgba(98, 214, 154, 0.3);
-}
-
-.admin-approve-button:hover:not(:disabled) {
-  background: #17643f;
-  color: white;
-}
-
-.admin-reject-button {
-  color: #f08089;
-  background: rgba(190, 55, 68, 0.14);
-  border: 1px solid rgba(237, 104, 117, 0.3);
-}
-
-.admin-reject-button:hover:not(:disabled) {
-  background: #8b2935;
-  color: white;
-}
-
-.admin-approve-button:disabled,
-.admin-reject-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ESTADOS VACIOS Y ERRORES */
-
-.admin-empty-state,
-.admin-access-error {
-  padding: 45px 20px;
-  text-align: center;
-  color: #b0b0bb;
-}
-
-.admin-access-error svg {
-  color: #e32636;
-}
-
-.admin-access-error h2 {
-  color: white;
-  margin: 18px 0 10px;
-}
-
-.admin-error-message {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 20px;
-  padding: 15px;
-  color: #ff8585;
-  background: #351b22;
-  border-radius: 5px;
-}
-
-/* TABLET */
-
-@media (max-width: 900px) {
-  .admin-request-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* MOVIL */
-
-@media (max-width: 650px) {
-  .admin-requests-page {
-    padding: 40px 5%;
-  }
-
-  .admin-requests-header {
-    align-items: center;
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .admin-request-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-requests-list {
-    padding: 17px;
-  }
-
-  .admin-section-heading {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .admin-request-card {
-    padding: 18px;
-    gap: 18px;
-  }
-
-  .admin-request-card-header {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .admin-request-title h3 {
-    font-size: 21px;
-  }
-
-  .admin-request-details {
-    grid-template-columns: 1fr;
-    gap: 17px;
-    padding: 16px;
-  }
-
-  .admin-request-detail {
-    align-items: center;
-  }
-
-  .admin-request-card-footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .admin-request-date {
-    justify-content: center;
-    text-align: center;
-  }
-
-  .admin-request-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    gap: 8px;
-  }
-
-  .admin-approve-button,
-  .admin-reject-button {
-    min-width: 0;
-    width: 100%;
-    padding: 10px 5px;
-    font-size: 10px;
-  }
-}
-
-/* ==========================================
-   COLORES SOLIDOS - SOLICITUDES ADMIN
-   ========================================== */
-
-/* BOTON APROBAR */
-.admin-approve-button {
-  background: #198754 !important;
-  color: #ffffff !important;
-  border: 1px solid #198754 !important;
-  font-weight: 900;
-  transition: background 0.2s ease;
-}
-
-.admin-approve-button:hover:not(:disabled) {
-  background: #146c43 !important;
-  border-color: #146c43 !important;
-  color: #ffffff !important;
-}
-
-/* ESTADO APROBADA */
-.admin-request-status.approved {
-  background: #198754 !important;
-  color: #ffffff !important;
-}
-
-/* BOTON RECHAZAR */
-.admin-reject-button {
-  background: #dc3545 !important;
-  color: #ffffff !important;
-  border: 1px solid #dc3545 !important;
-  font-weight: 900;
-  transition: background 0.2s ease;
-}
-
-.admin-reject-button:hover:not(:disabled) {
-  background: #b02a37 !important;
-  border-color: #b02a37 !important;
-  color: #ffffff !important;
-}
-
-/* ESTADO RECHAZADA */
-.admin-request-status.rejected {
-  background: #dc3545 !important;
-  color: #ffffff !important;
-}
-
-/* BOTONES DESHABILITADOS */
-.admin-approve-button:disabled,
-.admin-reject-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+  color: #e51d3e;
+  font-size: 28px;
+  line-height: 1;
+  margin-left: auto;
 }

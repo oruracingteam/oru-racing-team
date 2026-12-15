@@ -40,13 +40,19 @@ button {
 .site-header {
   height: 82px;
   padding: 0 6%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: #111;
   border-bottom: 1px solid #292929;
-  position: relative;
-  z-index: 10;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
 }
 
 .brand {
@@ -5452,4 +5458,7 @@ body {
 
   font-family: 'Barlow', sans-serif;
   font-weight: 800;
+}
+body {
+  padding-top: 82px;
 }

@@ -11,7 +11,6 @@ import {
 import { supabase } from '../lib/supabase'
 import '../App.css'
 import './Home.css'
-import AuthButton from '../components/AuthButton'
 
 
 function Home() {
@@ -20,7 +19,6 @@ function Home() {
   const [activeDivision, setActiveDivision] = useState('')
   const [divisions, setDivisions] = useState([])
   const [search, setSearch] = useState('')
-  const [menuOpen, setMenuOpen] = useState(false)
   const [latestStream, setLatestStream] = useState(null)
 
   const [news, setNews] = useState([])
@@ -294,39 +292,7 @@ function Home() {
   return (
     <div className="oru-site">
 
-      <header className="site-header">
-        <a href="#inicio" className="brand">
-  <img
-    src="/oru-racing-logo.webp"
-    alt="ORU Racing"
-    className="brand-logo"
-  />
-</a>
-
-        <button
-          className="mobile-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Abrir menú"
-        >
-          <span></span><span></span><span></span>
-        </button>
-
-        <nav className={menuOpen ? 'main-nav open' : 'main-nav'}>
-          <a href="/" onClick={() => setMenuOpen(false)}>Inicio</a>
-          <a href="/campeonatos" onClick={() => setMenuOpen(false)}>Campeonatos</a>
-          <a href="/temporadas/9/clasificaciones" onClick={() => setMenuOpen(false)}>Clasificaciones</a>
-          <a href="/temporadas/9/pilotos" onClick={() => setMenuOpen(false)}>Pilotos</a>
-          <a href="/noticias" onClick={() => setMenuOpen(false)}>Noticias</a>
-        </nav>
-
-        <div className="header-actions">
-          <a href="#buscador" className="search-button" aria-label="Buscar">
-            <Search size={20} strokeWidth={1.8} />
-          </a>
-
-          <AuthButton />
-        </div>
-      </header>
+    
 
       <main>
         {/* PORTADA */}
@@ -871,24 +837,7 @@ function Home() {
       </main>
 
       {/* PIE DE PÁGINA */}
-      <footer className="site-footer">
-        <a href="#inicio" className="brand">
-  <img
-    src="/oru-racing-logo.webp"
-    alt="ORU Racing"
-    className="brand-logo"
-  />
-</a>
-
-        <p>COMPETICIÓN · COMUNIDAD · PASIÓN</p>
-
-        <span>
-          © {new Date().getFullYear()} ORU Racing Team. Todos los derechos reservados.
-        </span>
-        <span>
-          © {new Date().getFullYear()} Desarrollado por Kedu Studio.
-        </span>
-      </footer>
+      
 
     </div>
   )

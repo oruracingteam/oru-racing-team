@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useNavigate } from 'react-router-dom'
+import './AuthButton.css'
 
 function AuthButton() {
   const navigate = useNavigate()
@@ -41,15 +42,14 @@ function AuthButton() {
   }, [])
 
   async function handleAuth() {
-    if (authLoading) return
-
-    setAuthLoading(true)
+    if (authLoading || loading) return
 
     if (user) {
-  navigate('/mi-cuenta')
-  setAuthLoading(false)
-  return
-}
+      navigate('/mi-cuenta')
+      return
+    }
+
+    setAuthLoading(true)
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
@@ -72,20 +72,51 @@ function AuthButton() {
     user?.user_metadata?.preferred_username ||
     'Mi cuenta'
 
+  const avatar = user?.user_metadata?.avatar_url
+
+  if (loading) {
+    return (
+      <button className="discord-button" disabled>
+        Cargando...
+      </button>
+    )
+  }
+
+  if (user) {
+    return (
+      <button
+        type="button"
+        className="header-profile-button"
+        onClick={handleAuth}
+        aria-label="Acceder a mi perfil"
+      >
+        <span className="header-profile-avatar">
+          {avatar ? (
+            <img src={avatar} alt="" />
+          ) : (
+            <span>{displayName.charAt(0).toUpperCase()}</span>
+          )}
+        </span>
+
+        <span className="header-profile-info">
+          <strong>{displayName}</strong>
+          <small>MI PERFIL</small>
+        </span>
+
+        <span className="header-profile-arrow">›</span>
+      </button>
+    )
+  }
+
   return (
     <button
+      type="button"
       className="discord-button"
       onClick={handleAuth}
-      disabled={loading || authLoading}
+      disabled={authLoading}
     >
       <span>◉</span>
-      {loading
-        ? 'Cargando...'
-        : authLoading
-          ? 'Conectando...'
-          : user
-            ? displayName
-            : 'Iniciar sesión'}
+      {authLoading ? 'Conectando...' : 'Iniciar sesión'}
     </button>
   )
 }

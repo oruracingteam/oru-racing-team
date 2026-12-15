@@ -25,31 +25,8 @@ function Championships() {
   const navigate = useNavigate()
 
   return (
-    <div className="oru-site championships-page">
+    <div className="championships-page">
 
-      <header className="site-header">
-        <a href="/" className="brand">
-          <img
-            src="/oru-racing-logo.webp"
-            alt="ORU Racing"
-            className="brand-logo"
-          />
-        </a>
-
-        <nav className="main-nav">
-          <a href="/">Inicio</a>
-          <a href="/campeonatos" className="active">Campeonatos</a>
-          <a href="/temporadas/9/clasificaciones">Clasificaciones</a>
-          <a href="/temporadas/9/pilotos">Pilotos</a>
-          <a href="/noticias">Noticias</a>
-        </nav>
-
-        <div className="header-actions">
-          <button className="discord-button">
-            <span>◉</span> Iniciar sesión
-          </button>
-        </div>
-      </header>
 
       <main>
 
@@ -132,25 +109,7 @@ function Championships() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <a href="/" className="brand">
-          <img
-            src="/oru-racing-logo.webp"
-            alt="ORU Racing"
-            className="brand-logo"
-          />
-        </a>
-
-        <p>COMPETICIÓN · COMUNIDAD · PASIÓN</p>
-
-        <span>
-          © {new Date().getFullYear()} ORU Racing Team. Todos los derechos reservados.
-        </span>
-
-        <span>
-          © {new Date().getFullYear()} Desarrollado por Kedu Studio.
-        </span>
-      </footer>
+      
 
     </div>
   )
