@@ -6,7 +6,12 @@ import {
   Clock,
   UserRound,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  CalendarDays,
+  Globe,
+  Gamepad2
 } from 'lucide-react'
 import './AdminRequests.css'
 
@@ -31,7 +36,6 @@ function AdminRequests() {
         return
       }
 
-      // Verificar permisos directamente en Supabase
       const { data: adminAccess, error: adminError } =
         await supabase.rpc('is_oru_admin')
 
@@ -43,7 +47,6 @@ function AdminRequests() {
 
       setIsAdmin(true)
 
-      // Obtener solicitudes
       const { data: requestData, error: requestError } =
         await supabase
           .from('driver_claim_requests')
@@ -101,59 +104,59 @@ function AdminRequests() {
   }
 
   async function handleApprove(requestId) {
-  const confirmed = window.confirm(
-    '¿Confirmas la aprobación y vinculación de este piloto?'
-  )
-
-async function handleReject(requestId) {
-  const confirmed = window.confirm(
-    '¿Estás seguro de que deseas rechazar esta solicitud?'
-  )
-
-  if (!confirmed) return
-
-  setProcessingId(requestId)
-  setError('')
-
-  try {
-    const { error: rejectError } = await supabase.rpc(
-      'reject_driver_claim_request',
-      { p_request_id: requestId }
+    const confirmed = window.confirm(
+      '¿Confirmas la aprobación y vinculación de este piloto?'
     )
 
-    if (rejectError) throw rejectError
+    if (!confirmed) return
 
-    await loadRequests()
-  } catch (err) {
-    console.error('Error rechazando solicitud:', err)
-    setError(err.message || 'No se pudo rechazar la solicitud.')
-  } finally {
-    setProcessingId(null)
+    setProcessingId(requestId)
+    setError('')
+
+    try {
+      const { error: approvalError } = await supabase.rpc(
+        'approve_driver_claim_request',
+        { p_request_id: requestId }
+      )
+
+      if (approvalError) throw approvalError
+
+      await loadRequests()
+    } catch (err) {
+      console.error('Error aprobando solicitud:', err)
+      setError(err.message || 'No se pudo aprobar la solicitud.')
+    } finally {
+      setProcessingId(null)
+    }
   }
-}
 
-  if (!confirmed) return
-
-  setProcessingId(requestId)
-  setError('')
-
-  try {
-    const { error: approvalError } = await supabase.rpc(
-      'approve_driver_claim_request',
-      { p_request_id: requestId }
+  async function handleReject(requestId) {
+    const confirmed = window.confirm(
+      '¿Estás seguro de que deseas rechazar esta solicitud?'
     )
 
-    if (approvalError) throw approvalError
+    if (!confirmed) return
 
-    await loadRequests()
+    setProcessingId(requestId)
+    setError('')
 
-  } catch (err) {
-    console.error('Error aprobando solicitud:', err)
-    setError(err.message || 'No se pudo aprobar la solicitud.')
-  } finally {
-    setProcessingId(null)
+    try {
+      const { error: rejectError } = await supabase.rpc(
+        'reject_driver_claim_request',
+        { p_request_id: requestId }
+      )
+
+      if (rejectError) throw rejectError
+
+      await loadRequests()
+    } catch (err) {
+      console.error('Error rechazando solicitud:', err)
+      setError(err.message || 'No se pudo rechazar la solicitud.')
+    } finally {
+      setProcessingId(null)
+    }
   }
-}
+
   useEffect(() => {
     loadRequests()
   }, [])
@@ -196,6 +199,7 @@ async function handleReject(requestId) {
         <button
           className="admin-refresh-button"
           onClick={loadRequests}
+          disabled={loading}
         >
           <RefreshCw size={17} />
           ACTUALIZAR
@@ -234,86 +238,131 @@ async function handleReject(requestId) {
             No hay solicitudes registradas.
           </div>
         ) : (
-          requests.map(request => (
-            <article
-              className="admin-request-card"
-              key={request.id}
-            >
-              <div className="admin-request-info">
-                <span className="admin-request-type">
-                  {request.driver_id
-                    ? 'RECLAMACIÓN DE PILOTO'
-                    : 'NUEVO REGISTRO DE PILOTO'}
-                </span>
+          <div className="admin-request-grid">
+            {requests.map(request => {
+              const isNewDriver = !request.driver_id
+              const isPending = request.status === 'pending'
+              const isProcessing = processingId === request.id
 
-                <h3>
-                  {request.driver?.name ||
-                    request.requested_name ||
-                    'Piloto sin nombre'}
-                </h3>
+              const driverName =
+                request.driver?.name ||
+                request.requested_name ||
+                'Piloto sin nombre'
 
-                <p>
-                  Solicitante:{' '}
-                  {request.profile?.display_name ||
-                    'Usuario de Discord'}
-                </p>
+              const country =
+                request.driver?.country ||
+                request.requested_country
 
-                {request.requested_country && (
-                  <p>País: {request.requested_country}</p>
-                )}
+              const psnId =
+                request.driver?.psn_id ||
+                request.requested_psn_id
 
-                {request.requested_psn_id && (
-                  <p>PSN ID: {request.requested_psn_id}</p>
-                )}
+              return (
+                <article
+                  className="admin-request-card"
+                  key={request.id}
+                >
+                  <div className="admin-request-card-header">
+                    <div className="admin-request-title">
+                      <span className="admin-request-type">
+                        {isNewDriver
+                          ? 'NUEVO REGISTRO DE PILOTO'
+                          : 'RECLAMACIÓN DE PILOTO'}
+                      </span>
 
-                {request.driver?.psn_id && (
-                  <p>PSN ID: {request.driver.psn_id}</p>
-                )}
+                      <h3>{driverName}</h3>
+                    </div>
 
-                <small>
-                  {new Date(request.created_at).toLocaleString('es-HN')}
-                </small>
-              </div>
+                    <span
+                      className={`admin-request-status ${request.status}`}
+                    >
+                      {request.status === 'pending'
+                        ? 'PENDIENTE'
+                        : request.status === 'approved'
+                          ? 'APROBADA'
+                          : request.status === 'rejected'
+                            ? 'RECHAZADA'
+                            : request.status?.toUpperCase()}
+                    </span>
+                  </div>
 
-             
-<div className="admin-request-actions">
-  <div className={`admin-request-status ${request.status}`}>
-    {request.status === 'pending'
-      ? 'PENDIENTE'
-      : request.status === 'approved'
-        ? 'APROBADA'
-        : request.status === 'rejected'
-          ? 'RECHAZADA'
-          : request.status?.toUpperCase()}
-  </div>
+                  <div className="admin-request-details">
+                    <div className="admin-request-detail">
+                      <UserRound size={16} />
+                      <div>
+                        <span>SOLICITANTE</span>
+                        <strong>
+                          {request.profile?.display_name ||
+                            'Usuario de Discord'}
+                        </strong>
+                      </div>
+                    </div>
 
-  {request.status === 'pending' && (
-    <>
-      {request.driver_id && (
-        <button
-          className="admin-approve-button"
-          disabled={processingId === request.id}
-          onClick={() => handleApprove(request.id)}
-        >
-          {processingId === request.id
-            ? 'PROCESANDO...'
-            : 'APROBAR SOLICITUD'}
-        </button>
-      )}
+                    <div className="admin-request-detail">
+                      <Globe size={16} />
+                      <div>
+                        <span>PAÍS</span>
+                        <strong>{country || 'No registrado'}</strong>
+                      </div>
+                    </div>
 
-      <button
-        className="admin-reject-button"
-        disabled={processingId === request.id}
-        onClick={() => handleReject(request.id)}
-      >
-        RECHAZAR SOLICITUD
-      </button>
-    </>
-  )}
-</div>
+                    <div className="admin-request-detail">
+                      <Gamepad2 size={16} />
+                      <div>
+                        <span>PSN ID</span>
+                        <strong>{psnId || 'No registrado'}</strong>
+                      </div>
+                    </div>
 
-            </article>
-          ))
+                    {request.requested_gran_turismo_id && (
+                      <div className="admin-request-detail">
+                        <Gamepad2 size={16} />
+                        <div>
+                          <span>GRAN TURISMO ID</span>
+                          <strong>
+                            {request.requested_gran_turismo_id}
+                          </strong>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="admin-request-card-footer">
+                    <div className="admin-request-date">
+                      <CalendarDays size={14} />
+                      <span>
+                        {new Date(request.created_at).toLocaleString('es-HN')}
+                      </span>
+                    </div>
+
+                    {isPending && (
+                      <div className="admin-request-actions">
+                        {request.driver_id && (
+                          <button
+                            className="admin-approve-button"
+                            disabled={isProcessing}
+                            onClick={() => handleApprove(request.id)}
+                          >
+                            <CheckCircle2 size={16} />
+                            {isProcessing ? 'PROCESANDO...' : 'APROBAR'}
+                          </button>
+                        )}
+
+                        <button
+                          className="admin-reject-button"
+                          disabled={isProcessing}
+                          onClick={() => handleReject(request.id)}
+                        >
+                          <XCircle size={16} />
+                          RECHAZAR
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
+          </div>
         )}
       </section>
     </div>
