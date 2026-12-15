@@ -5462,3 +5462,27 @@ body {
 body {
   padding-top: 82px;
 }
+@media (max-width: 768px) {
+  .site-header {
+    height: 68px;
+    padding: 0 4%;
+  }
+
+  .brand-logo {
+    width: 130px;
+    height: auto;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .search-button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  body {
+    padding-top: 68px;
+  }
+}
