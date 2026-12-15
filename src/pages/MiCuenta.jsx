@@ -36,6 +36,7 @@ const [requestMessage, setRequestMessage] = useState('')
 const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
+  const [activeMobileSection, setActiveMobileSection] = useState('perfil')
 
   useEffect(() => {
     let active = true
@@ -408,15 +409,31 @@ const latestSeasonPosition = latestSeasonHistory.length
           <div className="account-error">{error}</div>
         )}
 
+        {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
+        <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
+          <button type="button" className={activeMobileSection === 'perfil' ? 'active' : ''} aria-pressed={activeMobileSection === 'perfil'} onClick={() => setActiveMobileSection('perfil')}>
+            <UserRound size={17} /><span>PERFIL</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'actividad' ? 'active' : ''} aria-pressed={activeMobileSection === 'actividad'} onClick={() => setActiveMobileSection('actividad')}>
+            <History size={17} /><span>ACTIVIDAD</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'estadisticas' ? 'active' : ''} aria-pressed={activeMobileSection === 'estadisticas'} onClick={() => setActiveMobileSection('estadisticas')}>
+            <Medal size={17} /><span>ESTADÍSTICAS</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'accesos' ? 'active' : ''} aria-pressed={activeMobileSection === 'accesos'} onClick={() => setActiveMobileSection('accesos')}>
+            <ChevronRight size={17} /><span>ACCESOS</span>
+          </button>
+        </nav>
+
         {/* DISTRIBUCIÓN PRINCIPAL */}
 
-        <div className="account-dashboard">
+        <div className={`account-dashboard mobile-section-${activeMobileSection}`}>
 
           {/* COLUMNA IZQUIERDA */}
 
           <aside className="account-left-column">
 
-            <section className="account-panel account-identity-panel">
+            <section className="account-panel account-identity-panel" data-mobile-section="perfil">
 
               <div className="account-panel-heading">
                 <span>01 / IDENTIDAD</span>
@@ -452,7 +469,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
             </section>
 
-            <section className="account-panel account-driver-panel">
+            <section className="account-panel account-driver-panel" data-mobile-section="perfil">
               
               <div className="account-panel-heading">
                 <span>02 / PERFIL DEPORTIVO</span>
@@ -516,7 +533,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
             {/* SOLICITUDES DE VINCULACIÓN */}
             {requestMode && !driver && (
-  <section className="account-panel account-request-panel">
+  <section className="account-panel account-request-panel" data-mobile-section="perfil">
     <div className="account-panel-heading">
       <span>
         {requestMode === 'claim'
@@ -605,7 +622,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 )}
 
 {claimRequests.length > 0 && (
-  <section className="account-panel account-request-panel">
+  <section className="account-panel account-request-panel" data-mobile-section="perfil">
     <div className="account-panel-heading">
       <span>04 / MIS SOLICITUDES</span>
       <History size={17} />
@@ -642,7 +659,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 )}
 
 
-            <section className="account-panel account-actions-panel">
+            <section className="account-panel account-actions-panel" data-mobile-section="perfil">
               <div className="account-panel-heading">
                 <span>03 / GESTIÓN DE CUENTA</span>
                 <Settings size={17} />
@@ -715,7 +732,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
           <main className="account-center-column">
 
-            <section className="account-panel account-activity-panel">
+            <section className="account-panel account-activity-panel" data-mobile-section="actividad">
 
               <div className="account-panel-heading">
                 <div>
@@ -804,7 +821,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
             </section>
 
-            <section className="account-panel account-seasons-panel">
+            <section className="account-panel account-seasons-panel" data-mobile-section="actividad">
 
               <div className="account-panel-heading">
                 <div>
@@ -860,7 +877,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
           <aside className="account-right-column">
 
-            <section className="account-panel account-statistics-panel">
+            <section className="account-panel account-statistics-panel" data-mobile-section="estadisticas">
 
               <div className="account-panel-heading">
                 <span>06 / ESTADÍSTICAS</span>
@@ -949,7 +966,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
             </section>
 
-            <section className="account-panel account-quick-panel">
+            <section className="account-panel account-quick-panel" data-mobile-section="accesos">
 
               <div className="account-panel-heading">
                 <span>07 / ACCESOS</span>

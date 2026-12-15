@@ -1165,3 +1165,131 @@
     color: #E2E2E6 !important;
   }
 }
+
+/* =========================================================
+   NAVEGACIÓN POR APARTADOS - SOLO MÓVILES
+   ========================================================= */
+.account-mobile-nav { display: none; }
+
+@media (max-width: 600px) {
+  .mi-cuenta-page { padding: 24px 4% 42px; }
+  .account-heading { gap: 12px; margin-bottom: 20px; }
+  .account-heading h1 { font-size: clamp(42px, 13vw, 58px); }
+  .account-heading p { font-size: 11px; }
+  .account-heading-status { align-self: flex-start; }
+
+  .account-mobile-nav {
+    position: sticky; top: 8px; z-index: 20;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px; margin: 0 0 16px; padding: 7px;
+    background: #17171d; border: 1px solid #34343d;
+    border-radius: 8px; box-shadow: 0 8px 22px rgba(0,0,0,.35);
+  }
+  .account-mobile-nav button {
+    display: flex; min-width: 0; min-height: 54px;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; padding: 7px 3px; border: 1px solid #41414a;
+    border-radius: 5px; background: #292930; color: #e2e2e6;
+    font-family: inherit; font-size: 8px; font-weight: 900;
+    letter-spacing: .35px; cursor: pointer;
+  }
+  .account-mobile-nav button.active {
+    border-color: #e32636; background: #e32636; color: #fff;
+  }
+  .account-mobile-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .account-dashboard { display: block; }
+  .account-left-column, .account-center-column, .account-right-column { display: contents; }
+  .account-dashboard [data-mobile-section] { display: none; margin-bottom: 14px; }
+  .account-dashboard.mobile-section-perfil [data-mobile-section="perfil"],
+  .account-dashboard.mobile-section-actividad [data-mobile-section="actividad"],
+  .account-dashboard.mobile-section-estadisticas [data-mobile-section="estadisticas"],
+  .account-dashboard.mobile-section-accesos [data-mobile-section="accesos"] { display: block; }
+
+  .account-panel { padding: 17px 15px; border-radius: 7px; }
+  .account-panel-heading {
+    display: flex; align-items: center; justify-content: center;
+    position: relative; width: 100%; min-height: 22px;
+    margin-bottom: 17px; color: #e2e2e6; text-align: center;
+  }
+  .account-panel-heading > span,
+  .account-panel-heading > div > span { color: #e2e2e6 !important; text-align: center; }
+  .account-panel-heading > div { text-align: center; }
+  .account-panel-heading h2, .account-panel h2, .account-panel h3 {
+    color: #e2e2e6 !important; text-align: center !important;
+  }
+  .account-panel-heading > svg { position: absolute; right: 0; flex-shrink: 0; }
+  .account-panel p { color: #b8b8c2; }
+
+  .account-identity-panel, .account-driver-panel, .account-unlinked-card {
+    align-items: center; text-align: center;
+  }
+  .account-profile-info {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .account-profile-info .account-label, .account-identity-footer, .account-role { text-align: center; }
+  .account-identity-footer { justify-content: center; }
+  .account-driver-panel { display: flex; flex-direction: column; }
+  .account-driver-panel h3, .account-driver-detail { text-align: center; justify-content: center; }
+  .account-linked-status, .account-pending-status { align-self: center; }
+
+  .account-request-item {
+    flex-direction: column; align-items: center; gap: 10px;
+    padding: 15px 12px; text-align: center;
+  }
+  .account-request-info { align-items: center; text-align: center; }
+  .account-request-info strong, .account-request-info p { text-align: center; }
+  .account-request-status { align-self: center; color: #fff !important; font-weight: 900; }
+  .account-request-status.pending { background: #a66b13 !important; color: #fff !important; }
+  .account-request-status.approved { background: #198754 !important; color: #fff !important; }
+  .account-request-status.rejected { background: #dc3545 !important; color: #fff !important; }
+
+  /* Botones sólidos */
+  .account-action-button, .account-logout-button, .account-message button {
+    min-height: 48px; border-radius: 5px; font-weight: 900;
+  }
+  .account-action-primary, .account-message button {
+    background: #e32636 !important; border: 1px solid #e32636 !important; color: #fff !important;
+  }
+  .account-action-primary:hover:not(:disabled), .account-message button:hover {
+    background: #c91f2e !important; border-color: #c91f2e !important;
+  }
+  .account-action-secondary {
+    background: #303039 !important; border: 1px solid #45454c !important; color: #fff !important;
+  }
+  .account-action-secondary:hover:not(:disabled) {
+    background: #41414b !important; border-color: #555560 !important;
+  }
+  .account-action-button:disabled { opacity: .55; }
+  .account-request-panel form { text-align: left; }
+  .account-request-panel label { color: #e2e2e6; }
+  .account-request-panel input, .account-request-panel select {
+    min-height: 46px; background: #202024; color: #fff;
+  }
+
+  .account-activity-intro { padding: 15px; text-align: center; }
+  .account-activity-intro h3, .account-activity-intro p { text-align: center; }
+  .account-history-card { gap: 10px; padding: 12px; }
+  .account-history-info h3 { color: #e2e2e6; }
+  .account-history-points { align-items: flex-end; }
+  .account-latest-season { gap: 10px; padding: 13px; }
+  .account-latest-season h3, .account-latest-season p { text-align: left; }
+
+  .account-statistics-panel > h2,
+  .account-statistics-panel > .account-stats-description,
+  .account-latest-stats > .account-label,
+  .account-latest-stats > h3 { text-align: center !important; }
+  .account-statistics-panel .account-stat {
+    grid-template-columns: 48px minmax(0, 1fr);
+    min-height: 72px; column-gap: 12px;
+  }
+  .account-statistics-panel .account-stat-icon { width: 46px; height: 46px; }
+  .account-quick-panel h3 { color: #e2e2e6; text-align: center; }
+  .account-quick-panel > a { min-height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .account-mobile-nav { gap: 4px; padding: 5px; }
+  .account-mobile-nav button { font-size: 7px; letter-spacing: 0; }
+  .account-mobile-nav button svg { width: 15px; height: 15px; }
+}
