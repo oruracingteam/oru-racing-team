@@ -391,13 +391,7 @@ const latestSeasonPosition = latestSeasonHistory.length
         {/* ENCABEZADO */}
 
         <div className="account-heading">
-          <div>
-            <span className="account-kicker">
-              ORU RACING TEAM / ÁREA PERSONAL
-            </span>
-            <h1>MI <span>CUENTA.</span></h1>
-            <p>Tu centro de actividad y trayectoria deportiva.</p>
-          </div>
+          
 
           <div className="account-heading-status">
             <span className="account-online-dot"></span>
