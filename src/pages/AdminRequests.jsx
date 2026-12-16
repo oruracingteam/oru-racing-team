@@ -238,130 +238,119 @@ function AdminRequests() {
             No hay solicitudes registradas.
           </div>
         ) : (
-          <div className="admin-request-grid">
-            {requests.map(request => {
-              const isNewDriver = !request.driver_id
-              const isPending = request.status === 'pending'
-              const isProcessing = processingId === request.id
+          <div className="admin-table-wrapper">
+            <table className="admin-requests-table">
+              <thead>
+                <tr>
+                  <th>PILOTO</th>
+                  <th>SOLICITANTE</th>
+                  <th>PSN ID</th>
+                  <th>PAÍS</th>
+                  <th>TIPO</th>
+                  <th>FECHA</th>
+                  <th>ESTADO</th>
+                  <th>ACCIONES</th>
+                </tr>
+              </thead>
 
-              const driverName =
-                request.driver?.name ||
-                request.requested_name ||
-                'Piloto sin nombre'
+              <tbody>
+                {requests.map(request => {
+                  const isNewDriver = !request.driver_id
+                  const isPending = request.status === 'pending'
+                  const isProcessing = processingId === request.id
 
-              const country =
-                request.driver?.country ||
-                request.requested_country
+                  const driverName =
+                    request.driver?.name ||
+                    request.requested_name ||
+                    'Piloto sin nombre'
 
-              const psnId =
-                request.driver?.psn_id ||
-                request.requested_psn_id
+                  const country =
+                    request.driver?.country ||
+                    request.requested_country
 
-              return (
-                <article
-                  className="admin-request-card"
-                  key={request.id}
-                >
-                  <div className="admin-request-card-header">
-                    <div className="admin-request-title">
-                      <span className="admin-request-type">
-                        {isNewDriver
-                          ? 'NUEVO REGISTRO DE PILOTO'
-                          : 'RECLAMACIÓN DE PILOTO'}
-                      </span>
+                  const psnId =
+                    request.driver?.psn_id ||
+                    request.requested_psn_id
 
-                      <h3>{driverName}</h3>
-                    </div>
+                  return (
+                    <tr key={request.id}>
+                      <td className="admin-table-driver">
+                        <strong>{driverName}</strong>
+                        <small className="mobile-psn">
+                          {psnId || 'PSN no registrado'}
+                        </small>
+                      </td>
 
-                    <span
-                      className={`admin-request-status ${request.status}`}
-                    >
-                      {request.status === 'pending'
-                        ? 'PENDIENTE'
-                        : request.status === 'approved'
-                          ? 'APROBADA'
-                          : request.status === 'rejected'
-                            ? 'RECHAZADA'
-                            : request.status?.toUpperCase()}
-                    </span>
-                  </div>
+                      <td>{request.profile?.display_name || 'Usuario de Discord'}</td>
 
-                  <div className="admin-request-details">
-                    <div className="admin-request-detail">
-                      <UserRound size={16} />
-                      <div>
-                        <span>SOLICITANTE</span>
-                        <strong>
-                          {request.profile?.display_name ||
-                            'Usuario de Discord'}
-                        </strong>
-                      </div>
-                    </div>
+                      <td className="admin-table-psn">
+                        {psnId || '—'}
+                      </td>
 
-                    <div className="admin-request-detail">
-                      <Globe size={16} />
-                      <div>
-                        <span>PAÍS</span>
-                        <strong>{country || 'No registrado'}</strong>
-                      </div>
-                    </div>
+                      <td>{country || 'No registrado'}</td>
 
-                    <div className="admin-request-detail">
-                      <Gamepad2 size={16} />
-                      <div>
-                        <span>PSN ID</span>
-                        <strong>{psnId || 'No registrado'}</strong>
-                      </div>
-                    </div>
+                      <td>
+                        <span className="admin-table-type">
+                          {isNewDriver
+                            ? 'Nuevo registro'
+                            : 'Reclamación'}
+                        </span>
+                      </td>
 
-                    {request.requested_gran_turismo_id && (
-                      <div className="admin-request-detail">
-                        <Gamepad2 size={16} />
-                        <div>
-                          <span>GRAN TURISMO ID</span>
-                          <strong>
-                            {request.requested_gran_turismo_id}
-                          </strong>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                      <td className="admin-table-date">
+                        {new Date(request.created_at).toLocaleDateString('es-HN')}
+                      </td>
 
-                  <div className="admin-request-card-footer">
-                    <div className="admin-request-date">
-                      <CalendarDays size={14} />
-                      <span>
-                        {new Date(request.created_at).toLocaleString('es-HN')}
-                      </span>
-                    </div>
-
-                    {isPending && (
-                      <div className="admin-request-actions">
-                        {request.driver_id && (
-                          <button
-                            className="admin-approve-button"
-                            disabled={isProcessing}
-                            onClick={() => handleApprove(request.id)}
-                          >
-                            <CheckCircle2 size={16} />
-                            {isProcessing ? 'PROCESANDO...' : 'APROBAR'}
-                          </button>
-                        )}
-
-                        <button
-                          className="admin-reject-button"
-                          disabled={isProcessing}
-                          onClick={() => handleReject(request.id)}
+                      <td>
+                        <span
+                          className={`admin-request-status ${request.status}`}
                         >
-                          <XCircle size={16} />
-                          RECHAZAR
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              )
-            })}
+                          {request.status === 'pending'
+                            ? 'PENDIENTE'
+                            : request.status === 'approved'
+                              ? 'APROBADA'
+                              : request.status === 'rejected'
+                                ? 'RECHAZADA'
+                                : request.status?.toUpperCase()}
+                        </span>
+                      </td>
+
+                      <td className="admin-table-actions">
+                        {isPending ? (
+                          <>
+                            {request.driver_id && (
+                              <button
+                                className="admin-approve-button"
+                                disabled={isProcessing}
+                                onClick={() => handleApprove(request.id)}
+                                title="Aprobar solicitud"
+                              >
+                                <CheckCircle2 size={15} />
+                                <span>{isProcessing ? '...' : 'APROBAR'}</span>
+                              </button>
+                            )}
+
+                            <button
+                              className="admin-reject-button"
+                              disabled={isProcessing}
+                              onClick={() => handleReject(request.id)}
+                              title="Rechazar solicitud"
+                            >
+                              <XCircle size={15} />
+                              <span>RECHAZAR</span>
+                            </button>
+                          </>
+                        ) : (
+                          <span className="admin-processed-label">
+                            PROCESADA
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </section>

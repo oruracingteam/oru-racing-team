@@ -114,10 +114,24 @@ button {
 }
 
 .search-button {
-  font-size: 27px;
-  color: white;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
+.search-button:hover {
+  color: #e52545;
+  background: rgba(255, 255, 255, 0.06);
+}
 .discord-button {
   border: 0;
   border-radius: 5px;

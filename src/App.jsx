@@ -12,6 +12,7 @@ import SeasonStandings from './components/SeasonStandings'
 import MiCuenta from './pages/MiCuenta'
 import AdminRequests from './pages/AdminRequests'
 import SiteLayout from './components/SiteLayout'
+import DriverProfile from './pages/DriverProfile'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -43,6 +44,9 @@ function App() {
           <Route path="campeonatos" element={<Championships />} />
 
           <Route path="noticias" element={<News />} />
+          
+          <Route path="pilotos/:id" element={<DriverProfile />} />
+
 
           <Route
             path="transmisiones"
