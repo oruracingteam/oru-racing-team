@@ -1,0 +1,82 @@
+
+.admin-results-entry-table { min-width: 1900px; }
+.admin-results-entry-table th { white-space: nowrap; }
+.admin-results-entry-input,.admin-results-entry-select {
+  box-sizing:border-box;width:100%;min-width:90px;padding:9px 8px;
+  border:1px solid rgba(255,255,255,.15);border-radius:6px;
+  color:#f3f4f6;background:#171a20;font:inherit;font-size:12px;
+}
+.admin-results-entry-input.time { min-width:190px; }
+.admin-results-entry-input.numeric { min-width:85px; }
+.admin-results-entry-input:disabled,.admin-results-entry-select:disabled { opacity:.3;cursor:not-allowed; }
+.admin-results-not-participating { opacity:.78; }
+.admin-results-check-cell { text-align:center; }
+.admin-results-check-cell input[type=checkbox] { width:17px;height:17px;accent-color:#d52b39;cursor:pointer; }
+.admin-results-check-cell input:disabled { cursor:not-allowed;opacity:.3; }
+.admin-results-points-cell { color:#fff!important;font-weight:800;text-align:center; }
+.admin-results-table-help { margin:9px 0 0;color:#9ba3af;font-size:12px;line-height:1.5; }
+.admin-results-entry-summary {
+ display:flex;flex-wrap:wrap;gap:24px;margin-top:18px;padding:14px 16px;
+ border-radius:8px;background:rgba(255,255,255,.035);color:#aeb4bf;
+ font-size:11px;font-weight:700;
+}
+.admin-results-entry-summary strong { color:#fff;font-size:17px;margin-left:5px; }
+
+.admin-results-role-cell { min-width: 175px; }
+.admin-results-role-cell select + select { margin-top: 6px; }
+.admin-results-reserve-panel {
+  margin-top: 20px; padding: 16px; border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px; background: rgba(255,255,255,.025);
+}
+.admin-results-reserve-panel h3 { margin: 0 0 5px; color: #f3f4f6; font-size: 12px; }
+.admin-results-reserve-panel p { margin: 0 0 12px; color: #9ba3af; font-size: 12px; }
+.admin-results-reserve-fields { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 9px; }
+.admin-results-reserve-fields input,.admin-results-reserve-fields select {
+  min-width: 0; padding: 10px; border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px; color: #f3f4f6; background: #171a20;
+}
+.admin-results-reserve-fields button {
+  padding: 10px 13px; border: 0; border-radius: 6px; color: white;
+  background: #b51f2b; font-size: 10px; font-weight: 800; cursor: pointer;
+}
+.admin-results-reserve-fields button:disabled { opacity: .4; cursor: not-allowed; }
+.admin-results-reserve-tag { color: #e4bd76; font-weight: 800; font-size: 11px; }
+.admin-results-reserve-row { background: rgba(214,164,75,.035); }
+.admin-results-reserve-row small { display:block; margin-top:4px; color:#aeb4bf; font-size:10px; }
+.admin-results-reserve-list { display:none; }
+@media(max-width:850px) { .admin-results-reserve-fields { grid-template-columns:1fr; } }
+
+
+/* Ajustes de ancho y columnas de tiempos para escritorio panorámico */
+
+.admin-results-page > *,
+.admin-results-page .admin-results-race-panel,
+.admin-results-page .admin-results-entries,
+.admin-results-page .admin-results-upload {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.admin-results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.admin-results-entry-table {
+  width: 100%;
+  min-width: 1720px;
+  table-layout: auto;
+}
+.admin-results-entry-table th,
+.admin-results-entry-table td {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+.admin-results-entry-input.time { min-width: 125px; }
+.admin-results-entry-input.gap { min-width: 145px; }
+@media (max-width: 900px) {
+  .admin-results-page {
+    width: calc(100vw - 24px);
+    margin-left: calc(50% - 50vw + 12px);
+  }
+}

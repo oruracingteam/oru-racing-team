@@ -16,6 +16,7 @@ import DriverProfile from './pages/DriverProfile'
 import AdminPilots from './pages/AdminPilots'
 import AdminUsers from './pages/AdminUsers'
 import Calendar from './pages/Calendar'
+import AdminResults from './pages/AdminResults'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -53,6 +54,8 @@ function App() {
           <Route path="admin/pilotos" element={<AdminPilots />} />
 
           <Route path="admin/usuarios" element={<AdminUsers />} />
+
+          <Route path="admin/resultados" element={<AdminResults />} />
 
         
 

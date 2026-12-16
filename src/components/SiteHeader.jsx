@@ -1,10 +1,19 @@
 
 import { useEffect, useState } from 'react'
-import { Search, ChevronDown, ShieldCheck, Users, ClipboardList, UserCog } from 'lucide-react'
+import {
+  Search,
+  ChevronDown,
+  ShieldCheck,
+  Users,
+  ClipboardList,
+  UserCog,
+  Flag
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import AuthButton from './AuthButton'
 import SearchOverlay from '../pages/Search'
+
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -128,12 +137,19 @@ function SiteHeader() {
 
                   <Link
                     to="/admin/solicitudes"
+                    
                     onClick={closeMenu}
                   >
                     <ClipboardList size={16} />
                     SOLICITUDES
                   </Link>
-
+<Link
+  to="/admin/resultados"
+  onClick={closeMenu}
+>
+  <Flag size={16} />
+  GESTIÓN DE RESULTADOS
+</Link>
                   <Link
                     to="/admin/pilotos"
                     onClick={closeMenu}
