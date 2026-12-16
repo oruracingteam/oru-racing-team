@@ -10,6 +10,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import './DriverProfile.css'
+import CountryFlag from '../components/CountryFlag'
 
 function getPhotoUrl(path) {
   if (!path) return null
@@ -21,37 +22,7 @@ function getPhotoUrl(path) {
         .getPublicUrl(path).data.publicUrl
 }
 
-function getCountryFlag(country) {
-  if (!country) return null
 
-  const normalized = country.trim().toLowerCase()
-
-  const flags = {
-    honduras: '🇭🇳',
-    mexico: '🇲🇽',
-    méxico: '🇲🇽',
-    guatemala: '🇬🇹',
-    'el salvador': '🇸🇻',
-    nicaragua: '🇳🇮',
-    'costa rica': '🇨🇷',
-    panama: '🇵🇦',
-    panamá: '🇵🇦',
-    'estados unidos': '🇺🇸',
-    usa: '🇺🇸',
-    'united states': '🇺🇸',
-    colombia: '🇨🇴',
-    venezuela: '🇻🇪',
-    argentina: '🇦🇷',
-    brasil: '🇧🇷',
-    brazil: '🇧🇷',
-    chile: '🇨🇱',
-    peru: '🇵🇪',
-    españa: '🇪🇸',
-    spain: '🇪🇸'
-  }
-
-  return flags[normalized] || '🏁'
-}
 
 function DriverProfile() {
   const { id } = useParams()
@@ -72,7 +43,7 @@ function DriverProfile() {
         const { data: driverData, error: driverError } =
           await supabase
             .from('drivers')
-            .select('id, name, psn_id, country, photo_path')
+            .select('id, name, psn_id, gt7_id, country, photo_path')
             .eq('id', id)
             .single()
 
@@ -231,12 +202,15 @@ function DriverProfile() {
             <h1>{driver.name}</h1>
 
             <p className="public-driver-psn">
-              {driver.psn_id || 'PSN ID no registrado'}
-            </p>
+  PSN: {driver.psn_id || 'No registrado'}
+</p>
 
+<p className="public-driver-psn">
+  GT7: {driver.gt7_id || 'No registrado'}
+</p>
             {driver.country && (
               <div className="public-driver-country">
-                <span>{getCountryFlag(driver.country)}</span>
+                <CountryFlag country={driver.country} size={20} />
                 <span>{driver.country}</span>
               </div>
             )}

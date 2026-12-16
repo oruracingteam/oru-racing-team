@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './MiCuenta.css'
+import CountryFlag from '../components/CountryFlag'
 
 function MiCuenta() {
   const navigate = useNavigate()
@@ -31,6 +32,7 @@ const [selectedDriverId, setSelectedDriverId] = useState('')
 const [requestedName, setRequestedName] = useState('')
 const [requestedCountry, setRequestedCountry] = useState('')
 const [requestedPsnId, setRequestedPsnId] = useState('')
+const [requestedGt7Id, setRequestedGt7Id] = useState('')
 const [submittingRequest, setSubmittingRequest] = useState(false)
 const [requestMessage, setRequestMessage] = useState('')
 const [loading, setLoading] = useState(true)
@@ -70,7 +72,7 @@ const [loading, setLoading] = useState(true)
 
         supabase
           .from('drivers')
-          .select('id, name, country, photo_path, psn_id, is_active')
+          .select('id, name, country, photo_path, psn_id, gt7_id, is_active')
           .eq('discord_user_id', currentUser.id)
           .maybeSingle()
       ])
@@ -83,7 +85,7 @@ const [loading, setLoading] = useState(true)
       // Cargar solicitudes realizadas por este usuario
 const { data: requests, error: requestsError } = await supabase
   .from('driver_claim_requests')
-  .select('id, driver_id, requested_name, status, created_at, admin_notes')
+  .select('id, driver_id, requested_name, request_type, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
   .eq('user_id', currentUser.id)
   .order('created_at', { ascending: false })
 
@@ -217,7 +219,8 @@ if (entriesError) {
     }
   }, [])
 
-  async function handleRequestSubmit(event) {
+  
+async function handleRequestSubmit(event) {
   event.preventDefault()
 
   if (submittingRequest || !user) return
@@ -239,18 +242,51 @@ if (entriesError) {
     return
   }
 
+  if (requestMode === 'edit' && !driver) {
+    setRequestMessage('No se encontró tu piloto vinculado.')
+    return
+  }
+
+  if (requestMode === 'edit') {
+    const hasChanges =
+      requestedCountry.trim() !== (driver.country || '') ||
+      requestedPsnId.trim() !== (driver.psn_id || '') ||
+      requestedGt7Id.trim() !== (driver.gt7_id || '')
+
+    if (!hasChanges) {
+      setRequestMessage('No has realizado ningún cambio.')
+      return
+    }
+  }
+
   setSubmittingRequest(true)
 
   const requestData = {
     user_id: user.id,
-    driver_id: requestMode === 'claim' ? selectedDriverId : null,
-    requested_name: requestMode === 'new' ? requestedName.trim() : null,
-    requested_country: requestMode === 'new'
+    driver_id: requestMode === 'claim'
+      ? selectedDriverId
+      : requestMode === 'edit'
+        ? driver.id
+        : null,
+
+    request_type: requestMode,
+
+    requested_name: requestMode === 'new'
+      ? requestedName.trim()
+      : null,
+
+    requested_country: requestMode === 'new' || requestMode === 'edit'
       ? requestedCountry.trim() || null
       : null,
-    requested_psn_id: requestMode === 'new'
+
+    requested_psn_id: requestMode === 'new' || requestMode === 'edit'
       ? requestedPsnId.trim() || null
       : null,
+
+    requested_gt7_id: requestMode === 'new' || requestMode === 'edit'
+      ? requestedGt7Id.trim() || null
+      : null,
+
     status: 'pending'
   }
 
@@ -271,7 +307,7 @@ if (entriesError) {
 
   const { data: updatedRequests, error: reloadError } = await supabase
     .from('driver_claim_requests')
-    .select('id, driver_id, requested_name, status, created_at, admin_notes')
+    .select('id, driver_id, requested_name, request_type, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
@@ -283,11 +319,14 @@ if (entriesError) {
   setRequestedName('')
   setRequestedCountry('')
   setRequestedPsnId('')
+  setRequestedGt7Id('')
   setRequestMode(null)
+
   setRequestMessage('¡Solicitud enviada correctamente! Está pendiente de revisión.')
 
   setSubmittingRequest(false)
 }
+
   async function handleLogout() {
     if (loggingOut) return
 
@@ -493,13 +532,22 @@ const latestSeasonPosition = latestSeasonHistory.length
                   <h3>{driver.name}</h3>
 
                   <div className="account-driver-detail">
-                    <Flag size={14} />
-                    {driver.country || 'País no registrado'}
+  {driver.country ? (
+    <CountryFlag country={driver.country} size={16} />
+  ) : (
+    <Flag size={14} />
+  )}
+  {driver.country || 'País no registrado'}
+</div>
+
+                  <div className="account-driver-detail">
+                  <Users size={14} />
+                  PSN: {driver.psn_id || 'No registrado'}
                   </div>
 
                   <div className="account-driver-detail">
-                    <Users size={14} />
-                    PSN: {driver.psn_id || 'No registrado'}
+                  <Users size={14} />
+                  GT7: {driver.gt7_id || 'No registrado'}
                   </div>
 
                   <span className="account-linked-status">
@@ -526,22 +574,23 @@ const latestSeasonPosition = latestSeasonHistory.length
             </section>
 
             {/* SOLICITUDES DE VINCULACIÓN */}
-            {requestMode && !driver && (
+            
+{requestMode && (
   <section className="account-panel account-request-panel" data-mobile-section="perfil">
     <div className="account-panel-heading">
       <span>
         {requestMode === 'claim'
           ? 'RECLAMAR PILOTO'
-          : 'REGISTRAR PILOTO'}
+          : requestMode === 'new'
+            ? 'REGISTRAR PILOTO'
+            : 'EDITAR DATOS DEL PILOTO'}
       </span>
     </div>
 
     <form onSubmit={handleRequestSubmit}>
       {requestMode === 'claim' ? (
         <>
-          <label htmlFor="claim-driver">
-            Selecciona tu piloto
-          </label>
+          <label htmlFor="claim-driver">Selecciona tu piloto</label>
 
           <select
             id="claim-driver"
@@ -564,14 +613,18 @@ const latestSeasonPosition = latestSeasonHistory.length
         </>
       ) : (
         <>
-          <label htmlFor="requested-name">Nombre del piloto</label>
-          <input
-            id="requested-name"
-            value={requestedName}
-            onChange={event => setRequestedName(event.target.value)}
-            placeholder="Nombre completo"
-            required
-          />
+          {requestMode === 'new' && (
+            <>
+              <label htmlFor="requested-name">Nombre del piloto</label>
+              <input
+                id="requested-name"
+                value={requestedName}
+                onChange={event => setRequestedName(event.target.value)}
+                placeholder="Nombre completo"
+                required
+              />
+            </>
+          )}
 
           <label htmlFor="requested-country">País</label>
           <input
@@ -581,12 +634,20 @@ const latestSeasonPosition = latestSeasonHistory.length
             placeholder="País"
           />
 
-          <label htmlFor="requested-psn">ID de PlayStation</label>
+          <label htmlFor="requested-psn">ID de PlayStation (PSN)</label>
           <input
             id="requested-psn"
             value={requestedPsnId}
             onChange={event => setRequestedPsnId(event.target.value)}
             placeholder="Tu PSN ID"
+          />
+
+          <label htmlFor="requested-gt7">ID de Gran Turismo 7</label>
+          <input
+            id="requested-gt7"
+            value={requestedGt7Id}
+            onChange={event => setRequestedGt7Id(event.target.value)}
+            placeholder="Tu GT7 ID"
           />
         </>
       )}
@@ -614,6 +675,7 @@ const latestSeasonPosition = latestSeasonHistory.length
     </form>
   </section>
 )}
+
 
 {claimRequests.length > 0 && (
   <section className="account-panel account-request-panel" data-mobile-section="perfil">
@@ -690,6 +752,25 @@ const latestSeasonPosition = latestSeasonHistory.length
                   </button>
                 </div>
               )}
+              
+              {driver && (
+  <div className="account-action-buttons">
+    <button
+      type="button"
+      className="account-action-button account-action-primary"
+      onClick={() => {
+        setRequestedCountry(driver.country || '')
+        setRequestedPsnId(driver.psn_id || '')
+        setRequestedGt7Id(driver.gt7_id || '')
+        setRequestMode('edit')
+        setRequestMessage('')
+      }}
+      disabled={claimRequests.some(request => request.status === 'pending')}
+    >
+      EDITAR DATOS DEL PILOTO
+    </button>
+  </div>
+)}
 
               {requestMessage && (
                 <p className="account-request-message" role="status">

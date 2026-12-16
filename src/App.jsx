@@ -13,6 +13,9 @@ import MiCuenta from './pages/MiCuenta'
 import AdminRequests from './pages/AdminRequests'
 import SiteLayout from './components/SiteLayout'
 import DriverProfile from './pages/DriverProfile'
+import AdminPilots from './pages/AdminPilots'
+import AdminUsers from './pages/AdminUsers'
+import Calendar from './pages/Calendar'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -47,6 +50,14 @@ function App() {
           
           <Route path="pilotos/:id" element={<DriverProfile />} />
 
+          <Route path="admin/pilotos" element={<AdminPilots />} />
+
+          <Route path="admin/usuarios" element={<AdminUsers />} />
+
+        
+
+          
+
 
           <Route
             path="transmisiones"
@@ -68,25 +79,9 @@ function App() {
 
             <Route path="pilotos" element={<Drivers />} />
 
-            <Route
-              path="calendario"
-              element={
-                <PlaceholderPage
-                  title="Calendario."
-                  description="Circuitos y fechas de competición."
-                />
-              }
-            />
+            <Route path="calendario" element={<Calendar />} />
 
-            <Route
-              path="resultados"
-              element={
-                <PlaceholderPage
-                  title="Resultados."
-                  description="Resultados oficiales de las carreras."
-                />
-              }
-            />
+            <Route path="calendario" element={<Calendar />} />
 
             <Route
               path="reglamento"

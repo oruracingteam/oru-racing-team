@@ -71,7 +71,7 @@ function AdminRequests() {
       if (driverIds.length) {
         const { data, error } = await supabase
           .from('drivers')
-          .select('id, name, country, psn_id')
+          .select('id, name, country, psn_id, gt7_id')
           .in('id', driverIds)
 
         if (error) throw error
@@ -181,9 +181,18 @@ function AdminRequests() {
     )
   }
 
-  const pendingRequests = requests.filter(
-    item => item.status === 'pending'
-  )
+ const pendingRequests = requests.filter(
+  item => item.status === 'pending'
+)
+
+const claimRequests = requests.filter(item => {
+  const type = item.request_type || (!item.driver_id ? 'new' : 'claim')
+  return type === 'claim'
+})
+
+const editRequests = requests.filter(
+  item => item.request_type === 'edit'
+)
 
   return (
     <div className="admin-requests-page">
@@ -214,18 +223,24 @@ function AdminRequests() {
       )}
 
       <div className="admin-request-summary">
-        <div>
-          <Clock size={22} />
-          <strong>{pendingRequests.length}</strong>
-          <span>SOLICITUDES PENDIENTES</span>
-        </div>
+  <div>
+    <Clock size={22} />
+    <strong>{pendingRequests.length}</strong>
+    <span>SOLICITUDES PENDIENTES</span>
+  </div>
 
-        <div>
-          <UserRound size={22} />
-          <strong>{requests.length}</strong>
-          <span>SOLICITUDES TOTALES</span>
-        </div>
-      </div>
+  <div>
+    <UserRound size={22} />
+    <strong>{claimRequests.length}</strong>
+    <span>RECLAMACIONES DE PILOTO</span>
+  </div>
+
+  <div>
+    <Gamepad2 size={22} />
+    <strong>{editRequests.length}</strong>
+    <span>EDICIONES DE PERFIL</span>
+  </div>
+</div>
 
       <section className="admin-requests-list">
         <div className="admin-section-heading">
@@ -245,6 +260,7 @@ function AdminRequests() {
                   <th>PILOTO</th>
                   <th>SOLICITANTE</th>
                   <th>PSN ID</th>
+                  <th>GT7 ID</th>
                   <th>PAÍS</th>
                   <th>TIPO</th>
                   <th>FECHA</th>
@@ -255,7 +271,11 @@ function AdminRequests() {
 
               <tbody>
                 {requests.map(request => {
-                  const isNewDriver = !request.driver_id
+                  const requestType = request.request_type ||
+                (!request.driver_id ? 'new' : 'claim')
+
+                  const isNewDriver = requestType === 'new'
+                  const isEditRequest = requestType === 'edit'
                   const isPending = request.status === 'pending'
                   const isProcessing = processingId === request.id
 
@@ -264,13 +284,17 @@ function AdminRequests() {
                     request.requested_name ||
                     'Piloto sin nombre'
 
-                  const country =
-                    request.driver?.country ||
-                    request.requested_country
+                  const country = isEditRequest
+                    ? `${request.driver?.country || 'No registrado'} → ${request.requested_country || 'Vacío'}`
+                       : request.driver?.country || request.requested_country || 'No registrado'
 
-                  const psnId =
-                    request.driver?.psn_id ||
-                    request.requested_psn_id
+                  const psnId = isEditRequest
+                    ? `${request.driver?.psn_id || 'No registrado'} → ${request.requested_psn_id || 'Vacío'}`
+                       : request.driver?.psn_id || request.requested_psn_id || '—'
+
+                  const gt7Id = isEditRequest
+                     ? `${request.driver?.gt7_id || 'No registrado'} → ${request.requested_gt7_id || 'Vacío'}`
+                        : request.driver?.gt7_id || request.requested_gt7_id || '—'
 
                   return (
                     <tr key={request.id}>
@@ -287,15 +311,24 @@ function AdminRequests() {
                         {psnId || '—'}
                       </td>
 
+                      <td className="admin-table-gt7">
+                        {gt7Id || '—'}
+                      </td>
+
                       <td>{country || 'No registrado'}</td>
 
+
                       <td>
-                        <span className="admin-table-type">
-                          {isNewDriver
-                            ? 'Nuevo registro'
-                            : 'Reclamación'}
-                        </span>
-                      </td>
+  <span className="admin-table-type">
+    {isEditRequest
+      ? 'Edición de perfil'
+      : isEditRequest
+  ? 'Edición de perfil'
+  : isNewDriver
+    ? 'Nuevo registro'
+    : 'Reclamación'}
+  </span>
+</td>
 
                       <td className="admin-table-date">
                         {new Date(request.created_at).toLocaleDateString('es-HN')}
@@ -318,7 +351,7 @@ function AdminRequests() {
                       <td className="admin-table-actions">
                         {isPending ? (
                           <>
-                            {request.driver_id && (
+                            {(request.driver_id || isEditRequest) && (
                               <button
                                 className="admin-approve-button"
                                 disabled={isProcessing}

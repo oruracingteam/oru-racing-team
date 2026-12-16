@@ -47,3 +47,76 @@
     font-size: 20px;
   }
 }
+/* Ajuste general del botón de perfil */
+.header-profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  min-height: 54px;
+  padding: 5px 12px;
+  gap: 9px;
+}
+
+.header-profile-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.1;
+}
+
+.header-profile-info strong {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.header-profile-info small {
+  font-size: 9px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.header-profile-avatar {
+  flex-shrink: 0;
+}
+
+.header-profile-arrow {
+  line-height: 1;
+  margin-left: 2px;
+}
+
+/* Ajuste para móviles */
+@media (max-width: 768px) {
+  .header-profile-button {
+    height: 44px;
+    min-height: 44px;
+    min-width: 0;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .header-profile-avatar {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+  }
+
+  .header-profile-info {
+    gap: 2px;
+  }
+
+  .header-profile-info strong {
+    font-size: 9px;
+  }
+
+  .header-profile-info small {
+    font-size: 7px;
+    letter-spacing: 0.4px;
+  }
+
+  .header-profile-arrow {
+    font-size: 17px;
+  }
+}

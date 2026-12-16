@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './Search.css'
+import CountryFlag from '../components/CountryFlag'
 
 const seasons = [
   { number: 1, name: 'Campeonato ORU', status: 'Finalizada' },
@@ -32,30 +33,7 @@ function getPhotoUrl(path) {
     : supabase.storage.from('oru-assets').getPublicUrl(path).data.publicUrl
 }
 
-function getCountryFlag(country) {
-  if (!country) return '🏁'
 
-  const flags = {
-    Honduras: '🇭🇳',
-    México: '🇲🇽',
-    Mexico: '🇲🇽',
-    Guatemala: '🇬🇹',
-    'El Salvador': '🇸🇻',
-    Nicaragua: '🇳🇮',
-    'Costa Rica': '🇨🇷',
-    Panamá: '🇵🇦',
-    Panama: '🇵🇦',
-    Colombia: '🇨🇴',
-    Venezuela: '🇻🇪',
-    Argentina: '🇦🇷',
-    Brasil: '🇧🇷',
-    Chile: '🇨🇱',
-    Perú: '🇵🇪',
-    España: '🇪🇸'
-  }
-
-  return flags[country] || '🏁'
-}
 
 function Search({ isOpen, onClose }) {
   const [search, setSearch] = useState('')
@@ -135,14 +113,16 @@ function Search({ isOpen, onClose }) {
           supabase
             .from('drivers')
             .select('id, name, psn_id, country, photo_path')
+            .eq('is_active', true)
             .ilike('name', pattern)
             .limit(20),
 
           supabase
-            .from('drivers')
-            .select('id, name, psn_id, country, photo_path')
-            .ilike('psn_id', pattern)
-            .limit(20),
+  .from('drivers')
+  .select('id, name, psn_id, country, photo_path')
+  .eq('is_active', true)
+  .ilike('psn_id', pattern)
+  .limit(20),
 
           supabase
             .from('teams')
@@ -185,10 +165,11 @@ function Search({ isOpen, onClose }) {
 
           if (driverIds.length > 0) {
             const { data, error: driversError } = await supabase
-              .from('drivers')
-              .select('id, name, psn_id, country, photo_path')
-              .in('id', driverIds)
-              .limit(20)
+  .from('drivers')
+  .select('id, name, psn_id, country, photo_path')
+  .eq('is_active', true)
+  .in('id', driverIds)
+  .limit(20)
 
             if (driversError) throw driversError
 
@@ -379,12 +360,14 @@ function Search({ isOpen, onClose }) {
                           <strong>{driver.name}</strong>
 
                           <span>
-                            {getCountryFlag(driver.country)}
-                            {' '}
-                            {driver.psn_id || 'PSN ID no registrado'}
-                            {' · '}
-                            {driver.country || 'País no registrado'}
-                          </span>
+  {driver.country && (
+    <CountryFlag country={driver.country} size={16} />
+  )}
+  {' '}
+  {driver.psn_id || 'PSN ID no registrado'}
+  {' · '}
+  {driver.country || 'País no registrado'}
+</span>
                         </div>
 
                         <ArrowUpRight size={19} />

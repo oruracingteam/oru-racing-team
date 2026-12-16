@@ -1,22 +1,63 @@
 
-import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Search, ChevronDown, ShieldCheck, Users, ClipboardList, UserCog } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 import AuthButton from './AuthButton'
 import SearchOverlay from '../pages/Search'
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false)
+  const [userRole, setUserRole] = useState(null)
+
+  async function loadUserRole() {
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      setUserRole(null)
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (error) {
+      console.error('Error consultando rol:', error)
+      setUserRole(null)
+      return
+    }
+
+    setUserRole(data?.role || null)
+  }
+
+  useEffect(() => {
+    loadUserRole()
+
+    const { data: { subscription } } =
+      supabase.auth.onAuthStateChange(() => {
+        loadUserRole()
+      })
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   function closeMenu() {
     setMenuOpen(false)
+    setAdminMenuOpen(false)
   }
 
   function openSearch() {
     closeMenu()
     setSearchOpen(true)
   }
+
+  const canManage = ['owner', 'admin'].includes(userRole)
+  const isOwner = userRole === 'owner'
 
   return (
     <>
@@ -65,6 +106,56 @@ function SiteHeader() {
           <Link to="/noticias" onClick={closeMenu}>
             Noticias
           </Link>
+
+          {canManage && (
+            <div className="admin-nav-container">
+              <button
+                type="button"
+                className={`admin-nav-trigger ${adminMenuOpen ? 'active' : ''}`}
+                onClick={() => setAdminMenuOpen(!adminMenuOpen)}
+                aria-expanded={adminMenuOpen}
+              >
+                <ShieldCheck size={15} />
+                ADMINISTRACIÓN
+                <ChevronDown
+                  size={14}
+                  className={adminMenuOpen ? 'rotated' : ''}
+                />
+              </button>
+
+              {adminMenuOpen && (
+                <div className="admin-nav-dropdown">
+
+                  <Link
+                    to="/admin/solicitudes"
+                    onClick={closeMenu}
+                  >
+                    <ClipboardList size={16} />
+                    SOLICITUDES
+                  </Link>
+
+                  <Link
+                    to="/admin/pilotos"
+                    onClick={closeMenu}
+                  >
+                    <Users size={16} />
+                    GESTIÓN DE PILOTOS
+                  </Link>
+
+                  {isOwner && (
+                    <Link
+                      to="/admin/usuarios"
+                      onClick={closeMenu}
+                    >
+                      <UserCog size={16} />
+                      GESTIÓN DE USUARIOS
+                    </Link>
+                  )}
+
+                </div>
+              )}
+            </div>
+          )}
         </nav>
 
         <div className="header-actions">
