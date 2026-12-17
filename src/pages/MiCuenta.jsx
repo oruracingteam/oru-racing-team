@@ -409,22 +409,6 @@ const latestSeasonPosition = latestSeasonHistory.length
           <div className="account-error">{error}</div>
         )}
 
-        {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
-        <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
-          <button type="button" className={activeMobileSection === 'perfil' ? 'active' : ''} aria-pressed={activeMobileSection === 'perfil'} onClick={() => setActiveMobileSection('perfil')}>
-            <UserRound size={17} /><span>PERFIL</span>
-          </button>
-          <button type="button" className={activeMobileSection === 'actividad' ? 'active' : ''} aria-pressed={activeMobileSection === 'actividad'} onClick={() => setActiveMobileSection('actividad')}>
-            <History size={17} /><span>ACTIVIDAD</span>
-          </button>
-          <button type="button" className={activeMobileSection === 'estadisticas' ? 'active' : ''} aria-pressed={activeMobileSection === 'estadisticas'} onClick={() => setActiveMobileSection('estadisticas')}>
-            <Medal size={17} /><span>ESTADÍSTICAS</span>
-          </button>
-          <button type="button" className={activeMobileSection === 'accesos' ? 'active' : ''} aria-pressed={activeMobileSection === 'accesos'} onClick={() => setActiveMobileSection('accesos')}>
-            <ChevronRight size={17} /><span>ACCESOS</span>
-          </button>
-        </nav>
-
         {/* DISTRIBUCIÓN PRINCIPAL */}
 
         <div className={`account-dashboard mobile-section-${activeMobileSection}`}>
@@ -499,6 +483,23 @@ const latestSeasonPosition = latestSeasonHistory.length
               </div>
             </div>
           </section>
+
+          {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES: DEBAJO DEL PERFIL */}
+        {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
+        <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
+          <button type="button" className={activeMobileSection === 'perfil' ? 'active' : ''} aria-pressed={activeMobileSection === 'perfil'} onClick={() => setActiveMobileSection('perfil')}>
+            <UserRound size={17} /><span>PERFIL</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'actividad' ? 'active' : ''} aria-pressed={activeMobileSection === 'actividad'} onClick={() => setActiveMobileSection('actividad')}>
+            <History size={17} /><span>ACTIVIDAD</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'estadisticas' ? 'active' : ''} aria-pressed={activeMobileSection === 'estadisticas'} onClick={() => setActiveMobileSection('estadisticas')}>
+            <Medal size={17} /><span>ESTADÍSTICAS</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'accesos' ? 'active' : ''} aria-pressed={activeMobileSection === 'accesos'} onClick={() => setActiveMobileSection('accesos')}>
+            <ChevronRight size={17} /><span>ACCESOS</span>
+          </button>
+        </nav>
 
           {/* COLUMNA IZQUIERDA: SOLICITUDES Y GESTIÓN */}
 
@@ -594,6 +595,42 @@ const latestSeasonPosition = latestSeasonHistory.length
   </section>
 )}
 
+{claimRequests.length > 0 && (
+  <section className="account-panel account-request-panel" data-mobile-section="perfil">
+    <div className="account-panel-heading">
+      <span>04 / MIS SOLICITUDES</span>
+      <History size={17} />
+    </div>
+
+    <div className="account-request-list">
+      {claimRequests.map(request => (
+        <div key={request.id} className="account-request-item">
+          <div className="account-request-info">
+            <strong>
+              {request.requested_name ||
+                availableDrivers.find(item => item.id === request.driver_id)?.name ||
+                'Reclamación de piloto'}
+            </strong>
+
+            {request.admin_notes && (
+              <p>{request.admin_notes}</p>
+            )}
+          </div>
+
+          <span className={`account-request-status ${request.status}`}>
+            {request.status === 'pending'
+              ? 'PENDIENTE'
+              : request.status === 'approved'
+                ? 'APROBADA'
+                : request.status === 'rejected'
+                  ? 'RECHAZADA'
+                  : request.status?.toUpperCase()}
+          </span>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
 
 
             <section className="account-panel account-actions-panel" data-mobile-section="perfil">
