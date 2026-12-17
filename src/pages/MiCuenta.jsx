@@ -594,42 +594,6 @@ const latestSeasonPosition = latestSeasonHistory.length
   </section>
 )}
 
-{claimRequests.length > 0 && (
-  <section className="account-panel account-request-panel" data-mobile-section="perfil">
-    <div className="account-panel-heading">
-      <span>04 / MIS SOLICITUDES</span>
-      <History size={17} />
-    </div>
-
-    <div className="account-request-list">
-      {claimRequests.map(request => (
-        <div key={request.id} className="account-request-item">
-          <div className="account-request-info">
-            <strong>
-              {request.requested_name ||
-                availableDrivers.find(item => item.id === request.driver_id)?.name ||
-                'Reclamación de piloto'}
-            </strong>
-
-            {request.admin_notes && (
-              <p>{request.admin_notes}</p>
-            )}
-          </div>
-
-          <span className={`account-request-status ${request.status}`}>
-            {request.status === 'pending'
-              ? 'PENDIENTE'
-              : request.status === 'approved'
-                ? 'APROBADA'
-                : request.status === 'rejected'
-                  ? 'RECHAZADA'
-                  : request.status?.toUpperCase()}
-          </span>
-        </div>
-      ))}
-    </div>
-  </section>
-)}
 
 
             <section className="account-panel account-actions-panel" data-mobile-section="perfil">
