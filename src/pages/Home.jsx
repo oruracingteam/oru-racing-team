@@ -538,8 +538,6 @@ const teamStandingsQuery = supabase
           className="content-section standings-section"
           id="clasificaciones"
         >
-          
-
           {standingsLoading ? (
             <div className="team-standings-message">
               Cargando clasificaciones...
