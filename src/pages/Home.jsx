@@ -433,17 +433,13 @@ const teamStandingsQuery = supabase
     <div className="championship-upcoming-art">
       <span className="championship-upcoming-season">10</span>
 
-      <span className="championship-upcoming-label">
-        NUEVA TEMPORADA
-      </span>
+     
 
       <span className="championship-upcoming-title">
-        TEMPORADA 10
+        ?
       </span>
 
-      <span className="championship-upcoming-name">
-        ¿GT3, GT4, CALLE, MONOMARCA?
-      </span>
+      
 
       <span className="championship-upcoming-accent" />
     </div>
@@ -455,7 +451,7 @@ const teamStandingsQuery = supabase
       <i></i> PRÓXIMAMENTE
     </span>
 
-    <h3>Una nueva historia</h3>
+    <h3>Una nueva temporada</h3>
 
     <p>
       Prepárate para nuevos desafíos, nuevas parrillas
