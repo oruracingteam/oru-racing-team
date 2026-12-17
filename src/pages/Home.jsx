@@ -317,6 +317,39 @@ const teamStandingsQuery = supabase
             </div>
           </div>
  
+
+{/* ANUNCIO TEMPORADA 10 */}
+<a href="/campeonatos" className="season-teaser">
+  <div className="season-teaser-content">
+    <span className="season-teaser-kicker">
+      PRÓXIMAMENTE · ORU RACING TEAM
+    </span>
+
+    <h2>
+      UNA NUEVA HISTORIA
+      <span> ESTÁ POR COMENZAR.</span>
+    </h2>
+
+    <p>
+      La Temporada 10 se acerca. Prepárate para nuevos desafíos,
+      nuevas parrillas y más competición.
+    </p>
+
+    <span className="season-teaser-link">
+      DESCUBRE NUESTROS CAMPEONATOS ↗
+    </span>
+  </div>
+
+  <div className="season-teaser-number">
+    <span>10</span>
+    <small>SEASON</small>
+  </div>
+
+  <div className="season-teaser-status">
+    MUY PRONTO
+  </div>
+</a>
+
          
 <div className="hero-video-card">
 
