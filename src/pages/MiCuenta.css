@@ -8,9 +8,15 @@
   min-height: 100vh;
   padding: 45px 5% 75px;
   color: #f5f5f5;
-  background:
-    radial-gradient(ellipse at 15% 0%, rgba(120, 25, 35, .12), transparent 40%),
-    linear-gradient(120deg, #101014, #11111a 65%, #101014);
+  /* Mismo degradado cromático que el archivo histórico de Campeonatos */
+  background: linear-gradient(
+    90deg,
+    #3f1119 0%,
+    #381017 10%,
+    #2e0d13 35%,
+    #040527 65%,
+    #060131 100%
+  );
 }
 
 .account-container {
@@ -1292,4 +1298,603 @@
   .account-mobile-nav { gap: 4px; padding: 5px; }
   .account-mobile-nav button { font-size: 7px; letter-spacing: 0; }
   .account-mobile-nav button svg { width: 15px; height: 15px; }
+}
+
+
+/* =========================================================
+   REDISEÑO RACING DASHBOARD — PERFIL DE PILOTO
+   Cabecera unificada: piloto + identidad Discord
+========================================================= */
+
+.account-dashboard {
+  grid-template-columns: minmax(225px, .85fr) minmax(380px, 1.8fr) minmax(230px, .9fr);
+  row-gap: 20px;
+}
+
+.account-profile-hero {
+  grid-column: 1 / -1;
+  padding: 20px 24px;
+  background: #19191f;
+  border: 1px solid #34343d;
+  border-top: 3px solid #c52532;
+}
+
+.account-profile-hero-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  color: #e2e2e6;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.account-profile-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #c7c7ce;
+  font-size: 8px;
+}
+
+.account-profile-hero-main {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) minmax(220px, .75fr);
+  align-items: center;
+  gap: 22px;
+}
+
+.account-hero-driver-photo-wrap {
+  width: 116px;
+  height: 132px;
+  overflow: hidden;
+  background: #25252c;
+  border: 1px solid #45454d;
+  border-radius: 5px;
+}
+
+.account-hero-driver-photo,
+.account-hero-driver-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  color: #a6a6af;
+}
+
+.account-hero-driver-info {
+  min-width: 0;
+}
+
+.account-hero-driver-info h2 {
+  margin: 7px 0 12px;
+  color: #fff !important;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 900;
+  line-height: 1;
+  text-align: left !important;
+  text-transform: uppercase;
+}
+
+.account-hero-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  color: #b8b8c2;
+  font-size: 11px;
+}
+
+.account-hero-details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.account-hero-details svg { color: #d12a39; }
+
+.account-hero-discord {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 14px;
+  background: #222228;
+  border: 1px solid #393941;
+  border-radius: 5px;
+}
+
+.account-hero-discord-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  overflow: hidden;
+  border: 2px solid #c52532;
+  border-radius: 50%;
+  background: #101014;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.account-hero-discord-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account-hero-discord-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 5px;
+}
+
+.account-hero-discord-info strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: 13px;
+}
+
+.account-hero-discord-info small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #9999a3;
+  font-size: 9px;
+}
+
+/* Etiquetas con fondos sólidos */
+.account-profile-hero .account-role {
+  margin: 3px 0 0;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 3px;
+  background: #34343d;
+  color: #fff;
+}
+
+.account-profile-hero .account-linked-status,
+.account-profile-hero .account-pending-status {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 13px;
+  padding: 6px 9px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
+
+.account-profile-hero .account-linked-status { background: #167a49; }
+.account-profile-hero .account-pending-status { background: #946318; }
+
+/* Superficies y estados sólidos */
+.account-panel { background: #19191f; box-shadow: none; }
+.account-action-primary { background: #c52532; border-color: #c52532; color: #fff; }
+.account-action-primary:hover:not(:disabled) { background: #a91f2a; border-color: #a91f2a; }
+.account-action-secondary { background: #34343d; border-color: #45454c; color: #fff; }
+.account-request-status { color: #fff; border-radius: 3px; }
+.account-request-status.approved { background: #167a49; color: #fff; }
+.account-request-status.pending { background: #946318; color: #fff; }
+.account-request-status.rejected { background: #a51f2b; color: #fff; }
+
+@media (max-width: 1150px) {
+  .account-profile-hero-main {
+    grid-template-columns: 104px minmax(0, 1fr) minmax(190px, .8fr);
+    gap: 16px;
+  }
+  .account-hero-driver-photo-wrap { width: 104px; height: 120px; }
+}
+
+@media (max-width: 750px) {
+  .account-profile-hero {
+    grid-column: auto;
+    margin-bottom: 14px;
+    padding: 17px 15px;
+  }
+  .account-profile-hero-main {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .account-hero-driver-photo-wrap { width: 88px; height: 108px; }
+  .account-hero-driver-info h2 { font-size: 27px; }
+  .account-hero-details { flex-direction: column; gap: 7px; }
+  .account-hero-discord {
+    grid-column: 1 / -1;
+    padding: 11px;
+  }
+  .account-profile-hero-kicker { margin-bottom: 14px; }
+}
+
+@media (max-width: 600px) {
+  .account-dashboard [data-mobile-section="perfil"].account-profile-hero { display: block; }
+  .account-profile-hero .account-panel-heading { margin-bottom: 0; }
+  .account-profile-hero .account-hero-driver-info { text-align: left; }
+  .account-profile-hero .account-hero-driver-info h2 { text-align: left !important; }
+  .account-profile-hero .account-hero-discord-info { align-items: flex-start; }
+  .account-profile-hero .account-role { align-self: flex-start; }
+  .account-profile-hero .account-linked-status,
+  .account-profile-hero .account-pending-status { align-self: flex-start; }
+  .account-profile-hero .account-hero-unlinked-copy {
+    margin: 0;
+    color: #b8b8c2;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: left;
+  }
+}
+
+/* =========================================================
+   REFINAMIENTO VISUAL V3 — CONTRASTE Y CABECERA DE PILOTO
+   Mantiene la estructura y los datos actuales.
+========================================================= */
+
+:root {
+  --account-white: #f5f5f7;
+  --account-text: #d2d2d9;
+  --account-muted: #b5b6c0;
+  --account-subtle: #9fa1ad;
+  --account-panel: #15151b;
+  --account-panel-raised: #202027;
+  --account-border: #34343e;
+  --account-red: #c52532;
+}
+
+/* Texto: más contraste y menos gris apagado */
+.mi-cuenta-page {
+  color: var(--account-white);
+}
+
+.account-heading p,
+.account-panel p,
+.account-history-info p,
+.account-latest-season p,
+.account-quick-panel > a,
+.account-hero-details,
+.account-profile-info p,
+.account-hero-discord-info small,
+.account-stats-description,
+.account-empty-state p,
+.account-empty-inline,
+.account-settings-panel > p {
+  color: var(--account-muted) !important;
+}
+
+.account-kicker,
+.account-label,
+.account-panel-heading > span,
+.account-panel-heading > div > span,
+.account-profile-hero-kicker,
+.account-latest-stats > .account-label {
+  color: #e1e1e7 !important;
+}
+
+.account-panel h2,
+.account-panel h3,
+.account-panel-heading h2,
+.account-statistics-panel > h2,
+.account-activity-intro h3,
+.account-empty-state h3,
+.account-quick-panel h3,
+.account-history-info h3,
+.account-latest-season h3,
+.account-latest-stats > h3 {
+  color: #fff !important;
+}
+
+.account-panel-heading > span,
+.account-panel-heading > div > span {
+  font-size: 10px;
+  letter-spacing: 1.25px;
+}
+
+.account-panel-heading h2,
+.account-statistics-panel > h2,
+.account-quick-panel h3 {
+  font-size: 29px;
+}
+
+.account-label {
+  font-size: 9px;
+  letter-spacing: 1.15px;
+}
+
+.account-panel p,
+.account-history-info p,
+.account-latest-season p,
+.account-quick-panel > a {
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+/* Superficies consistentes con el resto del sitio */
+.account-panel {
+  background: var(--account-panel) !important;
+  border: 1px solid var(--account-border);
+  border-radius: 7px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+.account-activity-intro,
+.account-history-card,
+.account-latest-season,
+.account-empty-inline,
+.account-request-item {
+  background: var(--account-panel-raised) !important;
+  border-color: #383842;
+}
+
+/* Cabecera de perfil: aprovechar el ancho y unir los elementos */
+.account-profile-hero {
+  padding: 20px 26px 22px !important;
+  background: #15151b !important;
+  border: 1px solid #3a3038 !important;
+  border-top: 3px solid var(--account-red) !important;
+  border-radius: 7px !important;
+}
+
+.account-profile-hero-kicker {
+  margin-bottom: 17px !important;
+  color: #e5e5e9 !important;
+  font-size: 10px !important;
+}
+
+.account-profile-hero-status {
+  color: #d0d0d7 !important;
+  font-size: 9px !important;
+}
+
+.account-profile-hero-main {
+  grid-template-columns: 142px minmax(0, 1fr) minmax(245px, .72fr) !important;
+  gap: 25px !important;
+  align-items: center !important;
+}
+
+.account-hero-driver-photo-wrap {
+  width: 142px !important;
+  height: 158px !important;
+  border: 1px solid #4a4a55 !important;
+  border-radius: 5px !important;
+  background: #24242b !important;
+}
+
+.account-hero-driver-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  min-width: 0;
+  text-align: left !important;
+}
+
+.account-hero-driver-info .account-label {
+  width: 100%;
+  margin: 0 0 5px !important;
+  color: #e04a56 !important;
+  text-align: left !important;
+}
+
+.account-hero-driver-info h2 {
+  width: 100%;
+  margin: 4px 0 14px !important;
+  color: #fff !important;
+  font-size: clamp(32px, 3.1vw, 43px) !important;
+  letter-spacing: -.3px;
+  text-align: left !important;
+}
+
+.account-hero-details {
+  gap: 10px 20px !important;
+  color: #d0d0d7 !important;
+  font-size: 12px !important;
+}
+
+.account-hero-details svg {
+  color: #e04451 !important;
+}
+
+.account-profile-hero .account-linked-status,
+.account-profile-hero .account-pending-status {
+  margin-top: 15px !important;
+  padding: 7px 11px !important;
+  font-size: 9px !important;
+}
+
+/* Discord integrado en la cabecera, sin una tarjeta dentro de otra */
+.account-hero-discord {
+  min-height: 112px;
+  padding: 12px 0 12px 24px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid #3b3b45 !important;
+  border-radius: 0 !important;
+  gap: 15px !important;
+}
+
+.account-hero-discord-avatar {
+  width: 66px !important;
+  height: 66px !important;
+  flex-basis: 66px !important;
+  border-width: 2px !important;
+  background: #101014 !important;
+}
+
+.account-hero-discord-info {
+  gap: 7px !important;
+}
+
+.account-hero-discord-info .account-label {
+  color: #e04a56 !important;
+  font-size: 9px !important;
+  text-align: left !important;
+}
+
+.account-hero-discord-info strong {
+  color: #fff !important;
+  font-size: 15px !important;
+}
+
+.account-hero-discord-info small {
+  color: #b5b6c0 !important;
+  font-size: 10px !important;
+}
+
+.account-profile-hero .account-role {
+  margin-top: 4px !important;
+  padding: 6px 10px !important;
+  background: #34343e !important;
+  color: #fff !important;
+  font-size: 9px !important;
+}
+
+/* Actividad y estadísticas: menos cajas anidadas, mejor lectura */
+.account-activity-intro {
+  padding: 20px 22px !important;
+  border-left: 3px solid var(--account-red) !important;
+}
+
+.account-activity-intro .account-label {
+  color: #e04a56 !important;
+}
+
+.account-activity-intro h3 {
+  margin: 8px 0 !important;
+  font-size: 27px !important;
+}
+
+.account-activity-intro p {
+  color: #c1c1ca !important;
+  font-size: 11px !important;
+}
+
+.account-empty-state {
+  padding: 42px 18px !important;
+  color: #b7b7c1 !important;
+}
+
+.account-empty-state > svg {
+  color: #aeb0ba;
+}
+
+.account-empty-state h3 {
+  margin: 13px 0 7px !important;
+  font-size: 25px !important;
+}
+
+.account-stat strong {
+  color: #fff !important;
+  font-size: 32px !important;
+}
+
+.account-stat span {
+  color: #c1c1ca !important;
+  font-size: 9px !important;
+}
+
+.account-stat-icon,
+.account-season-icon {
+  background: #292027 !important;
+  color: #ed4654 !important;
+}
+
+.account-request-info strong {
+  color: #fff !important;
+  font-size: 15px !important;
+}
+
+.account-request-info p {
+  color: #c1c1ca !important;
+}
+
+.account-request-status.approved { background: #167a49 !important; color: #fff !important; }
+.account-request-status.pending { background: #946318 !important; color: #fff !important; }
+.account-request-status.rejected { background: #a51f2b !important; color: #fff !important; }
+
+.account-action-primary,
+.account-message button {
+  background: #c52532 !important;
+  border-color: #c52532 !important;
+  color: #fff !important;
+}
+
+.account-action-secondary,
+.account-logout-button {
+  background: #34343e !important;
+  border-color: #484852 !important;
+  color: #fff !important;
+}
+
+/* Tablet */
+@media (max-width: 1150px) {
+  .account-profile-hero-main {
+    grid-template-columns: 120px minmax(0, 1fr) minmax(205px, .72fr) !important;
+    gap: 18px !important;
+  }
+  .account-hero-driver-photo-wrap {
+    width: 120px !important;
+    height: 145px !important;
+  }
+  .account-hero-discord { padding-left: 17px !important; }
+}
+
+/* Móvil: cabecera compacta sin perder identidad */
+@media (max-width: 750px) {
+  .account-profile-hero {
+    padding: 16px !important;
+  }
+  .account-profile-hero-main {
+    grid-template-columns: 96px minmax(0, 1fr) !important;
+    gap: 15px !important;
+  }
+  .account-hero-driver-photo-wrap {
+    width: 96px !important;
+    height: 116px !important;
+  }
+  .account-hero-driver-info h2 {
+    font-size: 29px !important;
+  }
+  .account-hero-details {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 7px !important;
+  }
+  .account-hero-discord {
+    grid-column: 1 / -1;
+    min-height: 0;
+    margin-top: 5px;
+    padding: 13px 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid #3b3b45 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .account-panel-heading > span,
+  .account-panel-heading > div > span {
+    color: #e1e1e7 !important;
+  }
+  .account-panel p,
+  .account-stats-description,
+  .account-history-info p,
+  .account-latest-season p {
+    color: #c1c1ca !important;
+  }
+  .account-profile-hero .account-hero-driver-info h2 {
+    color: #fff !important;
+    text-align: left !important;
+  }
+  .account-profile-hero .account-hero-driver-info .account-label {
+    text-align: left !important;
+  }
 }
