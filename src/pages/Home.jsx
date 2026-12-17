@@ -128,29 +128,16 @@ function Home() {
         return
       }
 
-      // La Temporada 9 utiliza las clasificaciones finales oficiales.
-      // Las temporadas futuras continúan utilizando las vistas dinámicas.
-      const isFinalSeason = Number(season.season_number) === 9
+      // Clasificaciones dinámicas de la Temporada 9
+const driverStandingsQuery = supabase
+  .from('driver_standings')
+  .select('*')
+  .eq('season_id', season.id)
 
-      const driverStandingsQuery = isFinalSeason
-        ? supabase
-            .from('season_final_driver_standings')
-            .select('*')
-            .eq('season_id', season.id)
-        : supabase
-            .from('driver_standings')
-            .select('*')
-            .eq('season_id', season.id)
-
-      const teamStandingsQuery = isFinalSeason
-        ? supabase
-            .from('season_final_team_standings')
-            .select('*')
-            .eq('season_id', season.id)
-        : supabase
-            .from('team_standings')
-            .select('*')
-            .eq('season_id', season.id)
+const teamStandingsQuery = supabase
+  .from('team_standings')
+  .select('*')
+  .eq('season_id', season.id)
 
       const [
         { data: divisionData, error: divisionError },
@@ -224,7 +211,7 @@ function Home() {
             division: divisionData.find(
               division => division.id === row.division_id
             ),
-            points: Number(isFinalSeason ? row.points : row.total_points || 0),
+            points: Number(row.total_points || 0),
             status: row.status || 'normal',
             participation_type: row.participation_type || 'titular'
           }
@@ -240,13 +227,9 @@ function Home() {
         .map(row => ({
           ...row,
           team: teamMap[row.team_id],
-          points: Number(isFinalSeason ? row.points : row.total_points || 0)
+          points: Number(row.total_points || 0)
         }))
-        .sort((a, b) =>
-          isFinalSeason
-            ? Number(a.position) - Number(b.position)
-            : b.points - a.points
-        )
+        .sort((a, b) => b.points - a.points)
 
       setDivisions(divisionData || [])
       setActiveDivision(divisionData?.[0]?.id || '')
