@@ -51,6 +51,7 @@ function AuthButton() {
 
     setAuthLoading(true)
     
+    console.log('ORIGEN ACTUAL:', window.location.origin)
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
