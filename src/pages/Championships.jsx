@@ -47,7 +47,7 @@ function Championships() {
           <div className="championships-hero-actions">
             <button
               className="championships-main-button"
-              onClick={() => navigate('/temporadas/9')}
+              onClick={() => navigate('/temporadas/9/clasificaciones')}
             >
               Explorar campeonato
               <ArrowRight size={18} />

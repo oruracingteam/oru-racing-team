@@ -486,7 +486,7 @@ function Home() {
                 <span>Honda SF23</span>
               </div>
 
-              <a href="/temporadas/9" className="primary-button">
+              <a href="temporadas/9/clasificaciones" className="primary-button">
                 Explorar campeonato <span></span>
               </a>
             </div>
