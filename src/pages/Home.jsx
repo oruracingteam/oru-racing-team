@@ -318,37 +318,7 @@ const teamStandingsQuery = supabase
           </div>
  
 
-{/* ANUNCIO TEMPORADA 10 */}
-<a href="/campeonatos" className="season-teaser">
-  <div className="season-teaser-content">
-    <span className="season-teaser-kicker">
-      PRÓXIMAMENTE · ORU RACING TEAM
-    </span>
 
-    <h2>
-      UNA NUEVA HISTORIA
-      <span> ESTÁ POR COMENZAR.</span>
-    </h2>
-
-    <p>
-      La Temporada 10 se acerca. Prepárate para nuevos desafíos,
-      nuevas parrillas y más competición.
-    </p>
-
-    <span className="season-teaser-link">
-      DESCUBRE NUESTROS CAMPEONATOS ↗
-    </span>
-  </div>
-
-  <div className="season-teaser-number">
-    <span>10</span>
-    <small>SEASON</small>
-  </div>
-
-  <div className="season-teaser-status">
-    MUY PRONTO
-  </div>
-</a>
 
          
 <div className="hero-video-card">
@@ -452,9 +422,65 @@ const teamStandingsQuery = supabase
             </a>
           </div>
 
+
+
+{/* TEMPORADA 10 - CAMPEONATO DESTACADO */}
+<article className="championship-card championship-card-upcoming">
+
+  <div className="championship-image championship-image-upcoming">
+    <div className="image-label">TEMPORADA 10</div>
+
+    <div className="championship-upcoming-art">
+      <span className="championship-upcoming-season">10</span>
+
+      <span className="championship-upcoming-label">
+        NUEVA TEMPORADA
+      </span>
+
+      <span className="championship-upcoming-title">
+        TEMPORADA 10
+      </span>
+
+      <span className="championship-upcoming-name">
+        ¿GT3, GT4, CALLE, MONOMARCA?
+      </span>
+
+      <span className="championship-upcoming-accent" />
+    </div>
+  </div>
+
+  <div className="championship-info championship-info-upcoming">
+
+    <span className="status-label">
+      <i></i> PRÓXIMAMENTE
+    </span>
+
+    <h3>Una nueva historia</h3>
+
+    <p>
+      Prepárate para nuevos desafíos, nuevas parrillas
+      y más competición en ORU Racing Team.
+    </p>
+
+    <div className="championship-tags">
+      <span>Gran Turismo 7</span>
+      <span>Temporada 10</span>
+      <span>Muy pronto</span>
+    </div>
+
+    <div className="championship-upcoming-button">
+      MUY PRONTO
+    </div>
+
+  </div>
+
+</article>
+
+
+
           <article className="championship-card">
             <div className="championship-image">
-  <div className="image-label">TEMPORADA 2026</div>
+  <div className="image-label">TEMPORADA 9</div>
 
   <div
     style={{
