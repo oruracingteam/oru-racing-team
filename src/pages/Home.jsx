@@ -217,11 +217,9 @@ const teamStandingsQuery = supabase
           }
         })
         .sort((a, b) =>
-          isFinalSeason
-            ? Number(a.position) - Number(b.position)
-            : b.points - a.points ||
-              (a.driver?.name || '').localeCompare(b.driver?.name || '')
-        )
+  b.points - a.points ||
+  (a.driver?.name || '').localeCompare(b.driver?.name || '')
+)
 
       const formattedTeams = (teamStandings || [])
         .map(row => ({
