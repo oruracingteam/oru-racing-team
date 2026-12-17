@@ -353,6 +353,7 @@
 .account-history-list {
   display: grid;
   gap: 10px;
+  
 }
 
 .account-history-card {
@@ -1216,7 +1217,7 @@
   .account-panel-heading {
     display: flex; align-items: center; justify-content: center;
     position: relative; width: 100%; min-height: 22px;
-    margin-bottom: 17px; color: #e2e2e6; text-align: center;
+    margin-bottom: 17px; color: #ff0000c9; text-align: center;
   }
   .account-panel-heading > span,
   .account-panel-heading > div > span { color: #e2e2e6 !important; text-align: center; }

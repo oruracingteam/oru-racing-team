@@ -869,3 +869,4 @@ const teamStandingsQuery = supabase
 }
 
 export default Home
+

@@ -1629,3 +1629,99 @@
     font-size: 120px;
   }
 }
+
+/* =========================================
+   HOME HERO — IDENTIDAD VISUAL CAMPEONATOS
+========================================= */
+
+.oru-site .hero-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 85% 25%,
+      rgba(133, 25, 34, .24) 0%,
+      transparent 42%
+    ),
+    linear-gradient(
+      110deg,
+      #090909 0%,
+      #0b0a0b 55%,
+      #160b0d 100%
+    ) !important;
+}
+
+/* Textura diagonal discreta */
+.oru-site .hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0px,
+    transparent 38px,
+    rgba(255,255,255,.012) 39px,
+    transparent 40px
+  );
+}
+
+/* Eliminar el tinte anterior */
+.oru-site .hero-overlay {
+  background: transparent !important;
+}
+
+/* Botón principal: rojo sólido */
+.oru-site .hero-actions .primary-button {
+  background: #c91522 !important;
+  border: 1px solid #c91522 !important;
+  border-radius: 4px;
+  color: #fff !important;
+  font-weight: 800;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.oru-site .hero-actions .primary-button:hover {
+  background: #a9101b !important;
+  border-color: #a9101b !important;
+  transform: translateY(-2px);
+}
+
+/* Botón secundario: oscuro y discreto */
+.oru-site .hero-actions .secondary-button {
+  background: rgba(20,20,22,.85) !important;
+  border: 1px solid #414146 !important;
+  border-radius: 4px;
+  color: #fff !important;
+  font-weight: 800;
+}
+
+.oru-site .hero-actions .secondary-button:hover {
+  background: #29292e !important;
+  border-color: #c91522 !important;
+}
+
+/* Texto y detalles del encabezado */
+.oru-site .hero-content h1 {
+  color: #fff;
+}
+
+.oru-site .hero-content h1 span {
+  color: #e32636;
+}
+
+.oru-site .hero-content p {
+  color: #bdbdc2;
+}
+
+.oru-site .hero-caption {
+  color: #88888e;
+}
+
+.oru-site .hero-side-label {
+  color: #77777d;
+}

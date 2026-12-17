@@ -734,10 +734,7 @@ const latestSeasonPosition = latestSeasonHistory.length
             <section className="account-panel account-activity-panel" data-mobile-section="actividad">
 
               <div className="account-panel-heading">
-                <div>
-                  <span>04 / ACTIVIDAD</span>
-                  <h2>MI ACTIVIDAD.</h2>
-                </div>
+                
 
                 <History size={20} />
               </div>
