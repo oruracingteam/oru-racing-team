@@ -538,20 +538,7 @@ const teamStandingsQuery = supabase
           className="content-section standings-section"
           id="clasificaciones"
         >
-          <div className="section-heading">
-            <div>
-              <span className="section-kicker">ORU SUPER FORMULA 2026</span>
-              <h2>Así va el <span>campeonato.</span></h2>
-              <p>Las posiciones actuales de pilotos y equipos.</p>
-            </div>
-
-            <a
-              href="/temporadas/9/clasificaciones"
-              className="text-link"
-            >
-              Clasificación completa 
-            </a>
-          </div>
+          
 
           {standingsLoading ? (
             <div className="team-standings-message">
