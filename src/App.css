@@ -5607,3 +5607,81 @@ body {
 .admin-nav-dropdown a svg {
   flex-shrink: 0;
 }
+
+/* =========================================
+   PODIO DE CLASIFICACIONES - VERSION MOVIL
+========================================= */
+
+@media (max-width: 650px) {
+  .classification-podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+    margin: 24px 0 30px;
+  }
+
+  .podium-card,
+  .podium-place-1,
+  .podium-place-2,
+  .podium-place-3 {
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 10px 5px;
+    gap: 9px;
+  }
+
+  .podium-place-1 {
+    grid-column: 2;
+    border-color: #b58b38;
+    transform: translateY(-8px);
+  }
+
+  .podium-place-2 {
+    grid-column: 1;
+  }
+
+  .podium-place-3 {
+    grid-column: 3;
+  }
+
+  .podium-photo-button {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 3 / 4;
+  }
+
+  .podium-rank {
+    top: 5px;
+    left: 5px;
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+
+  .podium-name-button {
+    font-size: 11px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .podium-team {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 9px;
+    line-height: 1.1;
+  }
+
+  .podium-team img {
+    width: 23px;
+    height: 23px;
+  }
+
+  .podium-points {
+    font-size: 19px;
+  }
+
+  .podium-points small {
+    font-size: 8px;
+  }
+}

@@ -302,11 +302,11 @@ function Home() {
           <div className="hero-content">
             <div className="eyebrow">
               <span className="live-dot"></span>
-              COMPETICIÓN · COMUNIDAD · SIMRACING
+              COMUNIDAD · SIMRACING · GRAN TURISMO 7
             </div>
 
             <h1>
-              UNETE A<br />
+              CONOCE<br />
               <span>ORU</span> RACING
             </h1>
 
