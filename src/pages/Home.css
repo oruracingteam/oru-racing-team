@@ -1677,14 +1677,14 @@
 
   background:
     radial-gradient(
-      ellipse at 85% 25%,
-      rgba(133, 25, 34, .24) 0%,
-      transparent 42%
+      ellipse at 85% 5%,
+      rgba(133, 25, 4, .24) 0%,
+      transparent 80%
     ),
     linear-gradient(
       110deg,
       #090909 0%,
-      #0b0a0b 55%,
+      #360f0f 55%,
       #160b0d 100%
     ) !important;
 }

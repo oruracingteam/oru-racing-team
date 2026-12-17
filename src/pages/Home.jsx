@@ -469,7 +469,7 @@ const teamStandingsQuery = supabase
     </div>
 
     <div className="championship-upcoming-button">
-      MUY PRONTO
+      Proximamente
     </div>
 
   </div>
