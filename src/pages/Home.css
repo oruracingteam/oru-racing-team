@@ -1598,3 +1598,34 @@
     font-size: 120px;
   }
 }
+
+@media (max-width: 768px) {
+  .championship-card-upcoming {
+    margin-bottom: 22px;
+    grid-template-columns: 1fr;
+  }
+
+  /* Ocultar la parte gráfica solamente en móviles */
+  .championship-card-upcoming .championship-image-upcoming {
+    display: none;
+  }
+
+  /* Mostrar directamente el contenido */
+  .championship-card-upcoming .championship-info-upcoming {
+    display: block;
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .championship-upcoming-art {
+    min-height: 230px;
+  }
+
+  .championship-upcoming-title {
+    font-size: 25px;
+  }
+
+  .championship-upcoming-season {
+    font-size: 120px;
+  }
+}
