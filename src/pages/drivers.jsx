@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 function Drivers() {
-  const [teams, setTeams] = useState([])
+  const [drivers, setDrivers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedPilot, setSelectedPilot] = useState(null)
@@ -23,84 +23,20 @@ function Drivers() {
       setLoading(true)
       setError('')
 
-      const { data: season, error: seasonError } = await supabase
-        .from('seasons')
-        .select('id')
-        .eq('season_number', 9)
-        .single()
+      const { data, error: driversError } = await supabase
+        .from('drivers')
+        .select('id, name, psn_id, country, photo_path, is_active')
+        .eq('is_active', true)
+        .order('name', { ascending: true })
 
-      if (seasonError) {
-        setError('No se pudo encontrar la temporada.')
+      if (driversError) {
+        console.error('Error cargando miembros activos:', driversError)
+        setError('Hubo un problema al cargar los miembros de ORU Racing Team.')
         setLoading(false)
         return
       }
 
-      const [
-        { data: entries, error: entriesError },
-        { data: drivers, error: driversError },
-        { data: teamData, error: teamsError },
-        { data: divisionData, error: divisionsError }
-      ] = await Promise.all([
-        supabase
-          .from('season_entries')
-          .select('division_id, driver_id, team_id, car_number')
-          .eq('season_id', season.id),
-
-        supabase
-          .from('drivers')
-          .select('id, name, psn_id, country, photo_path'),
-
-        supabase
-          .from('teams')
-          .select('id, name, logo_path'),
-
-        supabase
-          .from('divisions')
-          .select('id, name, sort_order')
-          .eq('season_id', season.id)
-          .order('sort_order')
-      ])
-
-      if (
-        entriesError ||
-        driversError ||
-        teamsError ||
-        divisionsError
-      ) {
-        setError('Hubo un problema al cargar los pilotos.')
-        setLoading(false)
-        return
-      }
-
-      const driverMap = Object.fromEntries(
-        drivers.map(driver => [driver.id, driver])
-      )
-
-      const divisionMap = Object.fromEntries(
-        divisionData.map(division => [division.id, division])
-      )
-
-      const groupedTeams = teamData
-        .map(team => ({
-          ...team,
-          pilots: entries
-            .filter(entry => entry.team_id === team.id)
-            .map(entry => ({
-              ...driverMap[entry.driver_id],
-              division: divisionMap[entry.division_id],
-              car_number: entry.car_number,
-              team_name: team.name
-            }))
-            .filter(pilot => pilot.id)
-            .sort((a, b) =>
-              (a.division?.sort_order ?? 0) -
-              (b.division?.sort_order ?? 0)
-            )
-        }))
-        .filter(team => team.pilots.length > 0)
-        .sort((a, b) => a.name.localeCompare(b.name))
-
-      setTeams(groupedTeams)
+      setDrivers(data || [])
       setLoading(false)
     }
 
@@ -134,7 +70,7 @@ function Drivers() {
   if (loading) {
     return (
       <section className="content-section">
-        <p>Cargando pilotos...</p>
+        <p>Cargando miembros de ORU Racing Team...</p>
       </section>
     )
   }
@@ -152,47 +88,42 @@ function Drivers() {
       <div className="section-heading">
         <div>
           <span className="section-kicker">
-            ORU SUPER FORMULA 2026
+            ORU RACING TEAM · COMUNIDAD
           </span>
-          <h2>Nuestros equipos.</h2>
+          <h2>Nuestros pilotos.</h2>
           <p>
-            Conoce las escuderías y sus pilotos de la Temporada 9.
+            Conoce a los miembros activos que forman parte de nuestra comunidad.
           </p>
         </div>
       </div>
 
-      {teams.map(team => (
-        <div className="drivers-division" key={team.id}>
-          <div className="drivers-division-heading">
-            <div className="team-heading-info">
-              {team.logo_path && (
-                <img
-                  className="team-logo"
-                  src={getPhotoUrl(team.logo_path)}
-                  alt={`Logo ${team.name}`}
-                />
-              )}
-
-              <h3>{team.name}</h3>
-            </div>
-
-            <span>{team.pilots.length} PILOTOS</span>
+      <div className="drivers-division">
+        <div className="drivers-division-heading">
+          <div className="team-heading-info">
+            <h3>Miembros de ORU Racing Team</h3>
           </div>
 
+          <span>{drivers.length} MIEMBROS ACTIVOS</span>
+        </div>
+
+        {drivers.length === 0 ? (
+          <div className="team-standings-message">
+            Todavía no hay miembros activos registrados.
+          </div>
+        ) : (
           <div className="drivers-table-wrapper">
             <table className="drivers-table">
               <thead>
                 <tr>
                   <th>FOTO</th>
-                  <th>N.º</th>
                   <th>PILOTO</th>
                   <th>PSN ID</th>
-                  <th>LIGA</th>
+                  <th>PAÍS</th>
                 </tr>
               </thead>
 
               <tbody>
-                {team.pilots.map(pilot => (
+                {drivers.map(pilot => (
                   <tr key={pilot.id}>
                     <td>
                       <button
@@ -215,10 +146,6 @@ function Drivers() {
                       </button>
                     </td>
 
-                    <td className="driver-car-number">
-                      {pilot.car_number ?? '—'}
-                    </td>
-
                     <td className="driver-name">
                       <button
                         type="button"
@@ -234,17 +161,17 @@ function Drivers() {
                     </td>
 
                     <td className="driver-team">
-                      {pilot.division?.name || '—'}
+                      {pilot.country || '—'}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
-      ))}
+        )}
+      </div>
 
-      {/* VENTANA DE PERFIL DEL PILOTO */}
+      {/* VENTANA DE PERFIL DEL MIEMBRO */}
       {selectedPilot && (
         <div
           className="driver-modal-overlay"
@@ -269,7 +196,7 @@ function Drivers() {
             <div className="driver-modal-header">
               <span>ORU RACING TEAM</span>
               <span className="driver-modal-season">
-                TEMPORADA 9
+                MIEMBRO ACTIVO
               </span>
             </div>
 
@@ -290,7 +217,7 @@ function Drivers() {
 
               <div className="driver-modal-info">
                 <span className="driver-modal-kicker">
-                  PILOTO OFICIAL
+                  MIEMBRO DE LA COMUNIDAD
                 </span>
 
                 <h2>{selectedPilot.name}</h2>
@@ -304,25 +231,20 @@ function Drivers() {
                   </div>
 
                   <div>
-                    <span>ESCUDERÍA</span>
-                    <strong>{selectedPilot.team_name}</strong>
+                    <span>PAÍS</span>
+                    <strong>{selectedPilot.country || '—'}</strong>
                   </div>
 
                   <div>
-                    <span>DIVISIÓN</span>
-                    <strong>{selectedPilot.division?.name || '—'}</strong>
-                  </div>
-
-                  <div>
-                    <span>NÚMERO DE AUTO</span>
-                    <strong>{selectedPilot.car_number ?? '—'}</strong>
+                    <span>ESTADO</span>
+                    <strong>ACTIVO</strong>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="driver-modal-footer">
-              ORU SUPER FORMULA 2026
+              ORU RACING TEAM
             </div>
           </div>
         </div>

@@ -40,14 +40,17 @@ function Classifications() {
         return
       }
 
-      // T9 usa las tablas finales. Las temporadas posteriores usan las vistas actuales.
-      const isFinalSeason = Number(season.season_number) === 9
-      const driverQuery = isFinalSeason
-        ? supabase.from('season_final_driver_standings').select('*').eq('season_id', season.id)
-        : supabase.from('driver_standings').select('*').eq('season_id', season.id)
-      const teamQuery = isFinalSeason
-        ? supabase.from('season_final_team_standings').select('*').eq('season_id', season.id)
-        : supabase.from('team_standings').select('*').eq('season_id', season.id)
+      
+const driverQuery = supabase
+  .from('driver_standings')
+  .select('*')
+  .eq('season_id', season.id)
+
+const teamQuery = supabase
+  .from('team_standings')
+  .select('*')
+  .eq('season_id', season.id)
+
 
       const [
         { data: divisionData, error: divisionError },
@@ -79,45 +82,67 @@ function Classifications() {
       const teamMap = Object.fromEntries((teamData || []).map(t => [t.id, t]))
       const entryMap = Object.fromEntries((entries || []).map(e => [`${e.driver_id}-${e.division_id}`, e]))
 
-      let formattedDrivers = (driverStandings || []).map(row => {
-        const entry = entryMap[`${row.driver_id}-${row.division_id}`]
-        return {
-          ...row,
-          id: row.id || `${row.driver_id}-${row.division_id}`,
-          driver: driverMap[row.driver_id],
-          team: teamMap[row.team_id],
-          division: (divisionData || []).find(d => d.id === row.division_id),
-          car_number: entry?.car_number,
-          points: Number(isFinalSeason ? row.points : row.total_points || 0),
-          status: row.status || 'normal',
-          participation_type: row.participation_type || 'titular'
-        }
-      })
+      
+const formattedDrivers = (driverStandings || []).map(row => {
+  const entry = entryMap[`${row.driver_id}-${row.division_id}`]
 
-      if (isFinalSeason) {
-        // Mantener el orden oficial de titulares, relevos y descalificados.
-        formattedDrivers.sort((a, b) => Number(a.position) - Number(b.position))
-      } else {
-        formattedDrivers.sort((a, b) =>
-          b.points - a.points || (a.driver?.name || '').localeCompare(b.driver?.name || '')
-        )
-        formattedDrivers = formattedDrivers.map((row, i) => ({ ...row, position: i + 1 }))
-      }
+  return {
+    ...row,
+    id: row.id || `${row.driver_id}-${row.division_id}`,
+    driver: driverMap[row.driver_id],
+    team: teamMap[row.team_id],
+    division: (divisionData || []).find(d => d.id === row.division_id),
+    car_number: entry?.car_number,
+    points: Number(row.total_points || 0),
+    position: null,
+    status: 'normal',
+    participation_type:
+      row.participation_type ||
+      (row.participation_group === 'relevo' ? 'relevo' : 'titular')
+  }
+})
 
-      let formattedTeams = (teamStandings || []).map(row => ({
-        ...row,
-        team: teamMap[row.team_id],
-        points: Number(isFinalSeason ? row.points : row.total_points || 0)
-      }))
 
-      if (isFinalSeason) {
-        formattedTeams.sort((a, b) => Number(a.position) - Number(b.position))
-      } else {
-        formattedTeams.sort((a, b) =>
-          b.points - a.points || (a.team?.name || '').localeCompare(b.team?.name || '')
-        )
-        formattedTeams = formattedTeams.map((row, i) => ({ ...row, position: i + 1 }))
-      }
+formattedDrivers.sort((a, b) =>
+  (a.division_id || '').localeCompare(b.division_id || '') ||
+  b.points - a.points ||
+  (a.driver?.name || a.driver_name || '').localeCompare(
+    b.driver?.name || b.driver_name || ''
+  )
+)
+
+let currentDivision = ''
+let currentPosition = 0
+
+formattedDrivers.forEach(row => {
+  if (row.division_id !== currentDivision) {
+    currentDivision = row.division_id
+    currentPosition = 1
+  } else {
+    currentPosition++
+  }
+
+  row.position = currentPosition
+})
+
+
+const formattedTeams = (teamStandings || []).map(row => ({
+  ...row,
+  team: teamMap[row.team_id],
+  points: Number(row.total_points || 0)
+}))
+
+formattedTeams.sort((a, b) =>
+  b.points - a.points ||
+  (a.team?.name || a.team_name || '').localeCompare(
+    b.team?.name || b.team_name || ''
+  )
+)
+
+formattedTeams.forEach((row, index) => {
+  row.position = index + 1
+})
+
 
       setSeasonNumber(Number(season.season_number))
       setSeasonYear(season.year || null)
@@ -181,9 +206,7 @@ function Classifications() {
     <section className="content-section standings-section">
       <div className="section-heading">
         <div>
-          <span className="section-kicker">ORU SUPER FORMULA {yearLabel} · {seasonLabel}</span>
-          <h2>Clasificaciones.</h2>
-          <p>La lucha por los campeonatos de pilotos y equipos.</p>
+
         </div>
       </div>
 
@@ -292,8 +315,8 @@ function Classifications() {
             <section className="team-standings">
               <div className="team-standings-heading">
                 <div>
-                  <span className="section-kicker">CAMPEONATO DE EQUIPOS</span>
-                  <h3>Clasificación <span>general.</span></h3>
+                  
+                  <h3>Campeonato de <span>Equipos.</span></h3>
                   <p>Puntos acumulados de las tres divisiones.</p>
                 </div>
                 <div className="team-trophy">🏆</div>

@@ -119,11 +119,9 @@ function Calendar() {
 
       <div className="calendar-heading">
         <div>
-          <span className="section-kicker">
-            ORU SUPER FORMULA 2026 · TEMPORADA 09
-          </span>
+          
 
-          <h2>10 FECHAS. <span>UNA TEMPORADA.</span></h2>
+          <h2>FECHAS Y <span>RESULTADOS.</span></h2>
 
           <p>
             Calendario oficial de competición · Gran Turismo 7

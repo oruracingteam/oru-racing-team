@@ -8,7 +8,6 @@ import {
   CalendarDays,
   Trophy,
   Users,
-  Upload,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './AdminResults.css'
@@ -26,7 +25,12 @@ function AdminResults() {
   const [reliefCandidates, setReliefCandidates] = useState([])
   const [driverCatalog, setDriverCatalog] = useState([])
   const [reserveDrafts, setReserveDrafts] = useState([])
-  const [reserveForm, setReserveForm] = useState({ name: '', gt7Id: '', teamId: '' })
+  const [reserveForm, setReserveForm] = useState({ driverId: '' })
+  const [reserveSearch, setReserveSearch] = useState('')
+  const [seasonEntryDriverIds, setSeasonEntryDriverIds] = useState([])
+const [savingResults, setSavingResults] = useState(false)
+const [hasExistingResults, setHasExistingResults] = useState(false)
+const [success, setSuccess] = useState('')
 
   const [selectedDivision, setSelectedDivision] = useState('')
   const [selectedRace, setSelectedRace] = useState('')
@@ -35,49 +39,8 @@ function AdminResults() {
   const [loadingEntries, setLoadingEntries] = useState(false)
 
   const [error, setError] = useState('')
-  const [selectedImages, setSelectedImages] = useState([])
 
   const [resultDrafts, setResultDrafts] = useState({})
-
-  function clearSelectedImages() {
-    setSelectedImages(current => {
-      current.forEach(image => URL.revokeObjectURL(image.preview))
-      return []
-    })
-  }
-
-  function handleImageSelection(event) {
-    const files = Array.from(event.target.files || [])
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
-    const validFiles = files.filter(file => allowedTypes.includes(file.type))
-
-    if (validFiles.length !== files.length) {
-      setError('Algunos archivos no se agregaron. Solo se permiten imágenes JPG, PNG o WEBP.')
-    } else {
-      setError('')
-    }
-
-    const newImages = validFiles.map((file, index) => ({
-      id: `${Date.now()}-${index}-${file.name}`,
-      file,
-      preview: URL.createObjectURL(file)
-    }))
-
-    if (newImages.length) {
-      setSelectedImages(current => [...current, ...newImages])
-    }
-
-    // Permite volver a seleccionar el mismo archivo si hace falta.
-    event.target.value = ''
-  }
-
-  function removeSelectedImage(imageId) {
-    setSelectedImages(current => {
-      const imageToRemove = current.find(image => image.id === imageId)
-      if (imageToRemove) URL.revokeObjectURL(imageToRemove.preview)
-      return current.filter(image => image.id !== imageId)
-    })
-  }
 
   const scoringByPosition = {
     1: 25, 2: 20, 3: 16, 4: 13, 5: 11, 6: 9,
@@ -86,14 +49,12 @@ function AdminResults() {
 
   function getResultDraft(entryId) {
     return resultDrafts[entryId] || {
-      participated: false,
       originalPosition: '',
       originalTime: '',
       originalDifference: '',
       status: 'classified',
       participationType: 'titular',
       reliefEntryId: '',
-      replacementDriverId: '',
       isPole: false,
       isFastestLap: false,
       timePenaltySeconds: '0',
@@ -104,18 +65,83 @@ function AdminResults() {
   function updateResultDraft(entryId, field, value) {
     setResultDrafts(current => ({
       ...current,
-      [entryId]: { ...getResultDraft(entryId), [field]: value }
+      [entryId]: {
+        ...(current[entryId] || {
+          originalPosition: '',
+          originalTime: '',
+          originalDifference: '',
+          status: 'classified',
+          participationType: 'titular',
+          reliefEntryId: '',
+              isPole: false,
+          isFastestLap: false,
+          timePenaltySeconds: '0',
+          pointsDeduction: '0'
+        }),
+        [field]: value
+      }
     }))
   }
 
-  function getDraftPoints(draft) {
-    if (!draft.participated || draft.status !== 'classified' ||
-        ['relevo', 'reserva'].includes(draft.participationType)) return 0
-    const base = scoringByPosition[Number(draft.originalPosition)] || 0
+  function getAdjustedTime(originalTime, penaltySeconds) {
+    const value = String(originalTime || '').trim()
+    const penalty = Math.max(0, Number(penaltySeconds) || 0)
+    if (!value) return '—'
+    if (/\d+\s*vueltas?/i.test(value)) return value
+
+    const isGap = value.startsWith('+')
+    const raw = isGap ? value.slice(1).trim() : value
+    const parts = raw.split(':')
+    let seconds = 0
+
+    if (parts.length === 2) {
+      seconds = Number(parts[0]) * 60 + Number(parts[1])
+    } else if (parts.length === 1) {
+      seconds = Number(parts[0])
+    } else {
+      return value
+    }
+
+    if (!Number.isFinite(seconds)) return value
+    const adjusted = seconds + penalty
+    const minutes = Math.floor(adjusted / 60)
+    const remaining = (adjusted - minutes * 60).toFixed(3).padStart(6, '0')
+    const formatted = minutes > 0
+      ? `${minutes}:${remaining}`
+      : remaining
+
+    return isGap ? `+${formatted}` : formatted
+  }
+
+  function hasLapResult(originalTime = '') {
+    return /\d+\s*vueltas?/i.test(String(originalTime || '').trim())
+  }
+
+  function parseRaceTime(originalTime = '') {
+    const value = String(originalTime || '').trim()
+    if (!value || hasLapResult(value)) return null
+    const raw = value.startsWith('+') ? value.slice(1).trim() : value
+    const parts = raw.split(':')
+    let seconds = 0
+    if (parts.length === 2) seconds = Number(parts[0]) * 60 + Number(parts[1])
+    else if (parts.length === 1) seconds = Number(parts[0])
+    else return null
+    return Number.isFinite(seconds) ? seconds : null
+  }
+
+  function getEffectiveTimePenalty(draft) {
+    return hasLapResult(draft.originalTime)
+      ? 0
+      : Math.max(0, Number(draft.timePenaltySeconds) || 0)
+  }
+
+  function getDraftPoints(draft, officialPosition) {
+    if (draft.status !== 'classified') return 0
+    const base = scoringByPosition[Number(officialPosition)] || 0
     const bonuses = (draft.isPole ? 1 : 0) + (draft.isFastestLap ? 1 : 0)
     const deduction = Math.max(0, Number(draft.pointsDeduction) || 0)
     return Math.max(0, base + bonuses - deduction)
-  }
+}
 
   function getDivisionLevel(name = '') {
     const match = name.match(/(1|2|3)/)
@@ -123,28 +149,32 @@ function AdminResults() {
   }
 
   function getReliefOptions(entry) {
-    const level = getDivisionLevel(divisions.find(item => item.id === selectedDivision)?.name)
-    if (!level) return []
-    return reliefCandidates.filter(candidate =>
-      candidate.team_id === entry.team_id &&
-      getDivisionLevel(candidate.divisions?.name) > level
-    )
-  }
+  const level = getDivisionLevel(
+    divisions.find(item => item.id === selectedDivision)?.name
+  )
 
-  function getDriverById(driverId) {
-    return driverCatalog.find(driver => driver.id === driverId)
-  }
+  if (!level || level >= 3) return []
+
+  return reliefCandidates.filter(candidate =>
+    candidate.team_id === entry.team_id &&
+    getDivisionLevel(candidate.divisions?.name) === level + 1
+  )
+}
 
   function addReserve() {
-    const name = reserveForm.name.trim()
-    if (!name || !reserveForm.gt7Id.trim() || !reserveForm.teamId) return
-    setReserveDrafts(current => [...current, {
+    const selectedDriver = driverCatalog.find(driver =>
+  driver.id === reserveForm.driverId &&
+  !seasonEntryDriverIds.includes(driver.id)
+)
+    if (!selectedDriver) return
+
+    setReserveDrafts(current => {
+      if (current.some(reserve => reserve.driverId === selectedDriver.id)) return current
+      return [...current, {
       id: `reserve-${Date.now()}-${current.length}`,
-      name,
-      gt7Id: reserveForm.gt7Id.trim(),
-      teamId: reserveForm.teamId,
-      teamName: teamsForReserve.find(team => team.id === reserveForm.teamId)?.name || 'Sin equipo',
-      participated: true,
+      driverId: selectedDriver.id,
+      name: selectedDriver.name,
+      gt7Id: selectedDriver.gt7_id || 'Sin GT7 ID',
       originalPosition: '',
       originalTime: '',
       originalDifference: '',
@@ -154,11 +184,12 @@ function AdminResults() {
       isFastestLap: false,
       timePenaltySeconds: '0',
       pointsDeduction: '0'
-    }])
-    setReserveForm({ name: '', gt7Id: '', teamId: '' })
+      }]
+    })
+    setReserveForm({ driverId: '' })
+    setReserveSearch('')
   }
 
-  const teamsForReserve = [...new Map(entries.filter(entry => entry.teams).map(entry => [entry.team_id, entry.teams])).values()]
 
   function getPhotoUrl(path) {
     if (!path) return null
@@ -258,70 +289,334 @@ function AdminResults() {
     }
   }
 
-  async function loadEntries(divisionId) {
-    if (!divisionId) {
-      setEntries([])
-      setReliefCandidates([])
-      setDriverCatalog([])
-      return
-    }
+  
 
-    setLoadingEntries(true)
-    setError('')
+async function loadEntries(divisionId) {
+  if (!divisionId || !selectedRace) {
     setEntries([])
     setReliefCandidates([])
     setDriverCatalog([])
+    setSeasonEntryDriverIds([])
+    setResultDrafts({})
+    setReserveDrafts([])
+    setHasExistingResults(false)
+    return
+  }
 
-    try {
-      const [mainResult, allEntriesResult, driversResult] = await Promise.all([
+  setLoadingEntries(true)
+  setError('')
+  setSuccess('')
+  setEntries([])
+  setReliefCandidates([])
+  setDriverCatalog([])
+  setResultDrafts({})
+  setReserveDrafts([])
+  setHasExistingResults(false)
+
+  try {
+    const [mainResult, allEntriesResult, driversResult, resultsResult] =
+      await Promise.all([
         supabase.from('season_entries').select(`
           id, season_id, division_id, driver_id, team_id, created_at,
           drivers ( id, name, country, photo_path, gt7_id, psn_id ),
           teams ( id, name, logo_path )
-        `).eq('season_id', SEASON_ID).eq('division_id', divisionId).order('created_at', { ascending: true }),
+        `)
+          .eq('season_id', SEASON_ID)
+          .eq('division_id', divisionId)
+          .order('created_at', { ascending: true }),
+
         supabase.from('season_entries').select(`
           id, season_id, division_id, driver_id, team_id,
           drivers ( id, name, country, photo_path, gt7_id, psn_id ),
           teams ( id, name, logo_path ),
           divisions ( id, name )
         `).eq('season_id', SEASON_ID),
-        supabase.from('drivers').select('id, name, gt7_id, country, photo_path').eq('is_active', true).order('name')
+
+        supabase.from('drivers')
+          .select('id, name, gt7_id, country, photo_path')
+          .eq('is_active', true)
+          .order('name'),
+
+        supabase.from('race_results')
+          .select(`
+            id, entry_id, driver_id, team_id,
+            original_position, race_time, time_gap,
+            status, participation_type,
+            is_pole_position, is_fastest_lap,
+            time_penalty_seconds
+          `)
+          .eq('race_id', selectedRace)
       ])
 
-      if (mainResult.error) throw mainResult.error
-      if (allEntriesResult.error) throw allEntriesResult.error
-      if (driversResult.error) throw driversResult.error
+    if (mainResult.error) throw mainResult.error
+    if (allEntriesResult.error) throw allEntriesResult.error
+    if (driversResult.error) throw driversResult.error
+    if (resultsResult.error) throw resultsResult.error
 
-      setEntries(mainResult.data || [])
-      setReliefCandidates((allEntriesResult.data || []).filter(item => item.division_id !== divisionId))
-      setDriverCatalog(driversResult.data || [])
-    } catch (err) {
-      console.error('Error cargando inscripciones:', err)
-      setError(err.message || 'No se pudieron cargar los pilotos inscritos.')
-    } finally {
-      setLoadingEntries(false)
+    const mainEntries = mainResult.data || []
+    const allEntries = allEntriesResult.data || []
+    const catalog = driversResult.data || []
+    const raceResults = resultsResult.data || []
+
+    setEntries(mainEntries)
+    setReliefCandidates(
+      allEntries.filter(item => item.division_id !== divisionId)
+    )
+    setDriverCatalog(catalog)
+    setSeasonEntryDriverIds(allEntries.map(item => item.driver_id))
+
+    // Recuperar deducciones existentes
+    const resultIds = raceResults.map(item => item.id)
+    let penaltiesByResult = {}
+
+    if (resultIds.length > 0) {
+      const { data: penalties, error: penaltiesError } = await supabase
+        .from('penalties')
+        .select(`
+          race_result_id,
+          driver_points_deduction,
+          team_points_deduction
+        `)
+        .in('race_result_id', resultIds)
+
+      if (penaltiesError) throw penaltiesError
+
+      penaltiesByResult = Object.fromEntries(
+        (penalties || []).map(item => [
+          item.race_result_id,
+          item
+        ])
+      )
     }
+
+    const drafts = {}
+    const reserves = []
+
+    raceResults.forEach(result => {
+      const penalty = penaltiesByResult[result.id]
+      const pointsDeduction =
+        penalty?.driver_points_deduction ?? 0
+
+      const resultIsDNS = result.status === 'dns'
+      const commonDraft = {
+        originalPosition: resultIsDNS ? '' : (result.original_position ?? ''),
+        originalTime: resultIsDNS ? '' : (result.race_time || result.time_gap || ''),
+        originalDifference: '',
+        status: result.status || 'classified',
+        participationType: resultIsDNS ? 'titular' : (result.participation_type || 'titular'),
+        reliefEntryId: '',
+        isPole: resultIsDNS ? false : (result.is_pole_position || false),
+        isFastestLap: resultIsDNS ? false : (result.is_fastest_lap || false),
+        timePenaltySeconds: resultIsDNS ? '0' : String(result.time_penalty_seconds ?? 0),
+        pointsDeduction: resultIsDNS ? '0' : String(pointsDeduction)
+      }
+
+      if (result.entry_id) {
+        const entry = mainEntries.find(
+          item => item.id === result.entry_id
+        )
+
+        if (!entry) return
+
+        if (result.participation_type === 'relevo') {
+          const reliefEntry = allEntries.find(
+            item => item.driver_id === result.driver_id
+          )
+
+          commonDraft.reliefEntryId = reliefEntry?.id || ''
+        }
+
+        drafts[result.entry_id] = commonDraft
+      } else {
+        const reserveDriver = catalog.find(
+          driver => driver.id === result.driver_id
+        )
+
+        if (!reserveDriver) return
+
+        reserves.push({
+          id: `reserve-${reserveDriver.id}`,
+          driverId: reserveDriver.id,
+          name: reserveDriver.name,
+          gt7Id: reserveDriver.gt7_id || 'Sin GT7 ID',
+          ...commonDraft,
+          participationType: 'reserva'
+        })
+      }
+    })
+
+    setResultDrafts(drafts)
+    setReserveDrafts(reserves)
+    setHasExistingResults(raceResults.length > 0)
+
+  } catch (err) {
+    console.error('Error cargando inscripciones y resultados:', err)
+    setError(err.message || 'No se pudieron cargar los resultados.')
+  } finally {
+    setLoadingEntries(false)
   }
+}
+
+
+async function saveRaceResults() {
+  if (!selectedRace) return
+
+  setError('')
+  setSuccess('')
+
+  const payload = []
+
+  for (const entry of entries) {
+    const draft = getResultDraft(entry.id)
+
+    let driverId = entry.driver_id
+
+    if (draft.participationType === 'relevo') {
+      const reliefEntry = reliefCandidates.find(
+        item => item.id === draft.reliefEntryId
+      )
+
+      if (!reliefEntry) {
+        setError(`Debes seleccionar el relevista para ${entry.drivers?.name}.`)
+        return
+      }
+
+      if (reliefEntry.team_id !== entry.team_id) {
+        setError('El relevista debe pertenecer al mismo equipo.')
+        return
+      }
+
+      driverId = reliefEntry.driver_id
+    }
+
+    if (
+      draft.participationType !== 'titular' &&
+      draft.participationType !== 'relevo'
+    ) {
+      setError('Se encontró un tipo de participación inválido.')
+      return
+    }
+
+    if (
+      draft.status === 'classified' &&
+      (!draft.originalPosition || Number(draft.originalPosition) <= 0)
+    ) {
+      setError(`Falta la posición de ${entry.drivers?.name}.`)
+      return
+    }
+
+    payload.push({
+      entry_id: entry.id,
+      driver_id: driverId,
+      team_id: entry.team_id,
+      original_position: draft.originalPosition
+        ? Number(draft.originalPosition)
+        : null,
+      original_time: draft.originalTime || null,
+original_difference: null,
+      status: draft.status,
+      participation_type: draft.participationType,
+      is_pole: draft.isPole,
+      is_fastest_lap: draft.isFastestLap,
+      time_penalty_seconds: getEffectiveTimePenalty(draft),
+      points_deduction: Number(draft.pointsDeduction) || 0
+    })
+  }
+
+  for (const reserve of reserveDrafts) {
+    if (
+      reserve.status === 'classified' &&
+      (!reserve.originalPosition || Number(reserve.originalPosition) <= 0)
+    ) {
+      setError(`Falta la posición de la reserva ${reserve.name}.`)
+      return
+    }
+
+    payload.push({
+      entry_id: null,
+      driver_id: reserve.driverId,
+      team_id: null,
+      original_position: reserve.originalPosition
+        ? Number(reserve.originalPosition)
+        : null,
+      original_time: reserve.originalTime || null,
+      original_difference: null,
+      status: reserve.status,
+      participation_type: 'reserva',
+      is_pole: reserve.isPole,
+      is_fastest_lap: reserve.isFastestLap,
+      time_penalty_seconds: getEffectiveTimePenalty(reserve),
+      points_deduction: Number(reserve.pointsDeduction) || 0
+    })
+  }
+
+  if (payload.length === 0) {
+    setError('No hay participantes para guardar.')
+    return
+  }
+
+  const driverIds = payload.map(item => item.driver_id)
+  if (new Set(driverIds).size !== driverIds.length) {
+    setError('Un mismo piloto no puede aparecer dos veces en esta carrera.')
+    return
+  }
+
+  const positions = payload
+    .filter(item => item.status === 'classified')
+    .map(item => item.original_position)
+
+  if (new Set(positions).size !== positions.length) {
+    setError('Hay posiciones repetidas. Revisa la captura.')
+    return
+  }
+
+  const confirmed = window.confirm(
+    '¿Confirmas guardar estos resultados? Se incluirán todos los pilotos inscritos y las reservas agregadas. Los resultados anteriores de esta carrera se actualizarán.'
+  )
+
+  if (!confirmed) return
+
+  setSavingResults(true)
+
+  try {
+    const { data, error: saveError } = await supabase.rpc(
+      'admin_save_race_results',
+      {
+        p_race_id: selectedRace,
+        p_results: payload
+      }
+    )
+
+    if (saveError) throw saveError
+
+    if (!data?.success) {
+      throw new Error(data?.message || 'No se pudieron guardar los resultados.')
+    }
+
+    setSuccess(
+      `Resultados guardados correctamente. Participantes registrados: ${data.saved_count}.`
+    )
+
+    await loadEntries(selectedDivision)
+
+  } catch (err) {
+    console.error('Error guardando resultados:', err)
+    setError(err.message || 'Ocurrió un error al guardar los resultados.')
+  } finally {
+    setSavingResults(false)
+  }
+}
+
 
   useEffect(() => {
     loadInitialData()
-
-    return () => {
-      setSelectedImages(current => {
-        current.forEach(image => {
-          URL.revokeObjectURL(image.preview)
-        })
-        return []
-      })
-    }
   }, [])
 
   useEffect(() => {
     if (selectedDivision) {
-      clearSelectedImages()
       setResultDrafts({})
       setReserveDrafts([])
-      setReserveForm({ name: '', gt7Id: '', teamId: '' })
+      setReserveForm({ name: '', gt7Id: '' })
       loadRaces(selectedDivision)
     } else {
       setRaces([])
@@ -343,6 +638,45 @@ function AdminResults() {
   const currentRace = races.find(
     race => race.id === selectedRace
   )
+  // Posiciones oficiales calculadas en vivo, incluyendo reservas.
+  // Los gaps se comparan respecto al ganador; las vueltas perdidas quedan al final.
+  const allRankedDrafts = [
+    ...entries.map((entry, index) => ({ key: entry.id, draft: getResultDraft(entry.id), index })),
+    ...reserveDrafts.map((reserve, index) => ({ key: reserve.id, draft: reserve, index: entries.length + index })),
+  ]
+
+  const classifiedForRanking = allRankedDrafts
+    .filter(item => item.draft.status === 'classified' && Number(item.draft.originalPosition) > 0)
+    .sort((a, b) => {
+      const aLaps = hasLapResult(a.draft.originalTime)
+      const bLaps = hasLapResult(b.draft.originalTime)
+      if (aLaps !== bLaps) return aLaps ? 1 : -1
+      if (aLaps && bLaps) {
+        return Number(a.draft.originalPosition) - Number(b.draft.originalPosition)
+      }
+
+      const aRaw = parseRaceTime(a.draft.originalTime)
+      const bRaw = parseRaceTime(b.draft.originalTime)
+      if (aRaw === null || bRaw === null) {
+        return Number(a.draft.originalPosition) - Number(b.draft.originalPosition)
+      }
+
+      const aWinner = Number(a.draft.originalPosition) === 1 && !String(a.draft.originalTime).trim().startsWith('+')
+      const bWinner = Number(b.draft.originalPosition) === 1 && !String(b.draft.originalTime).trim().startsWith('+')
+      const aScore = (aWinner ? 0 : aRaw) + getEffectiveTimePenalty(a.draft)
+      const bScore = (bWinner ? 0 : bRaw) + getEffectiveTimePenalty(b.draft)
+      return aScore - bScore || Number(a.draft.originalPosition) - Number(b.draft.originalPosition)
+    })
+
+  const officialPositionByKey = Object.fromEntries(
+    classifiedForRanking.map((item, index) => [item.key, index + 1])
+  )
+
+  const sortedEntries = [...entries].sort((a, b) => {
+    const posA = officialPositionByKey[a.id] ?? Number.MAX_SAFE_INTEGER
+    const posB = officialPositionByKey[b.id] ?? Number.MAX_SAFE_INTEGER
+    return posA - posB || entries.indexOf(a) - entries.indexOf(b)
+  })
 
   if (loading) {
     return (
@@ -424,10 +758,9 @@ function AdminResults() {
             <select
               value={selectedDivision}
               onChange={event => {
-                clearSelectedImages()
-                setResultDrafts({})
+                          setResultDrafts({})
                 setReserveDrafts([])
-                setReserveForm({ name: '', gt7Id: '', teamId: '' })
+                setReserveForm({ name: '', gt7Id: '' })
                 setSelectedDivision(event.target.value)
               }}
             >
@@ -446,10 +779,9 @@ function AdminResults() {
             <select
               value={selectedRace}
               onChange={event => {
-                clearSelectedImages()
-                setResultDrafts({})
+                          setResultDrafts({})
                 setReserveDrafts([])
-                setReserveForm({ name: '', gt7Id: '', teamId: '' })
+                setReserveForm({ name: '', gt7Id: '' })
                 setSelectedRace(event.target.value)
               }}
               disabled={!selectedDivision || loadingRaces}
@@ -514,116 +846,12 @@ function AdminResults() {
               </strong>
             </div>
 
-            <div>
+            <div className="admin-results-race-status-card">
               <ShieldCheck size={20} />
               <span>ESTADO</span>
               <strong>
                 {currentRace.status || 'Pendiente'}
               </strong>
-            </div>
-
-          </div>
-
-          {/* CARGA DE CAPTURAS: SOLO APARECE CON UNA CARRERA SELECCIONADA */}
-          <div className="admin-results-upload">
-
-            <div className="admin-results-section-heading">
-              <div>
-                <span>PROCESAMIENTO DE CARRERA</span>
-                <h2>CARGA DE RESULTADOS</h2>
-              </div>
-
-              <Upload size={23} />
-            </div>
-
-            <p className="admin-results-upload-description">
-              Estás preparando las capturas para la Fecha {currentRace.round_number},
-              {' '}{currentRace.circuits?.name || 'circuito seleccionado'}.
-              Puedes cargar varias imágenes de una misma carrera.
-            </p>
-
-            <label className="admin-results-dropzone">
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                onChange={handleImageSelection}
-              />
-
-              <div className="admin-results-upload-icon">
-                <Upload size={30} />
-              </div>
-
-              <strong>SELECCIONAR CAPTURAS</strong>
-
-              <span>
-                Selecciona una o varias imágenes de Gran Turismo 7.
-              </span>
-
-              <small>FORMATOS: JPG · PNG · WEBP</small>
-            </label>
-
-            <div className="admin-results-upload-summary">
-              <strong>{selectedImages.length}</strong>
-
-              <span>
-                {selectedImages.length === 1
-                  ? 'IMAGEN SELECCIONADA'
-                  : 'IMÁGENES SELECCIONADAS'}
-              </span>
-
-              {selectedImages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearSelectedImages}
-                >
-                  ELIMINAR TODAS
-                </button>
-              )}
-            </div>
-
-            {selectedImages.length > 0 && (
-              <div className="admin-results-image-grid">
-                {selectedImages.map((image, index) => (
-                  <div
-                    className="admin-results-image-card"
-                    key={image.id}
-                  >
-                    <img
-                      src={image.preview}
-                      alt={`Captura ${index + 1}`}
-                    />
-
-                    <div className="admin-results-image-info">
-                      <span>CAPTURA {index + 1}</span>
-
-                      <button
-                        type="button"
-                        onClick={() => removeSelectedImage(image.id)}
-                        aria-label={`Eliminar captura ${index + 1}`}
-                      >
-                        ELIMINAR
-                      </button>
-                    </div>
-
-                    <p>{image.file.name}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="admin-results-processing-info">
-              <ShieldCheck size={20} />
-
-              <div>
-                <strong>RECONOCIMIENTO AUTOMÁTICO</strong>
-
-                <p>
-                  Aquí procesaremos las capturas para detectar posiciones,
-                  identificadores GT7, tiempos y vueltas de diferencia.
-                  Los resultados serán revisados antes de guardarse.
-                </p>
-              </div>
             </div>
 
           </div>
@@ -636,7 +864,22 @@ function AdminResults() {
                 <h2>INGRESO DE RESULTADOS · PILOTOS DE LA LIGA</h2>
               </div>
 
-              <Users size={23} />
+              <div className="admin-results-heading-actions">
+                <button
+                type="button"
+                className="admin-results-save-button"
+                onClick={saveRaceResults}
+                disabled={savingResults || loadingEntries}
+              >
+                <span className="admin-results-save-icon">▣</span>
+                {savingResults
+                  ? 'GUARDANDO...'
+                  : hasExistingResults
+                    ? 'ACTUALIZAR RESULTADOS'
+                    : 'GUARDAR RESULTADOS'}
+              </button>
+                <Users size={23} />
+              </div>
             </div>
 
             {loadingEntries ? (
@@ -655,31 +898,38 @@ function AdminResults() {
                     <thead>
                       <tr>
                         <th>PILOTO</th><th>GT7 ID</th><th>EQUIPO</th>
-                        <th>PARTICIPÓ</th><th>POS. GT7</th><th>TIEMPO DE CARRERA</th><th>DIFERENCIA / VUELTAS</th>
+                      
+<th className="art-col-position">POS. GT7</th><th className="art-col-time">TIEMPO GT7</th><th className="art-col-adjusted">TIEMPO AJUSTADO</th>
                         <th>ESTADO</th><th>ROL / REEMPLAZO</th><th>POLE</th><th>V. RÁPIDA</th>
                         <th>PEN. TIEMPO (s)</th><th>DESC. PUNTOS</th><th>PTS. PRELIMINARES</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {entries.map(entry => {
+                      {sortedEntries.map(entry => {
                         const driver = entry.drivers
                         const team = entry.teams
                         const draft = getResultDraft(entry.id)
+                        const isDNS = draft.status === 'dns'
                         const reliefEntry = reliefCandidates.find(item => item.id === draft.reliefEntryId)
-                        const replacementDriver = getDriverById(draft.replacementDriverId)
                         const participantDriver = draft.participationType === 'relevo'
                           ? reliefEntry?.drivers || driver
-                          : draft.participationType === 'reemplazo'
-                            ? replacementDriver || driver
-                            : driver
-                        const disabled = !draft.participated
+                          : driver
                         return (
-                          <tr key={entry.id} className={disabled ? 'admin-results-not-participating' : ''}>
+                          <tr key={entry.id}>
                             <td>
                               <div className="admin-results-driver">
+                                <span
+                                  className={`admin-results-official-position ${
+                                    Number(officialPositionByKey[entry.id]) === 1 ? 'position-gold' :
+                                    Number(officialPositionByKey[entry.id]) === 2 ? 'position-silver' :
+                                    Number(officialPositionByKey[entry.id]) === 3 ? 'position-bronze' :
+                                    'position-standard'
+                                  }`}
+                                >
+                                  {officialPositionByKey[entry.id] ?? "—"}
+                                </span>
                                 {driver?.photo_path ? <img src={getPhotoUrl(driver.photo_path)} alt={driver.name} /> : <div className="admin-results-driver-placeholder">ORU</div>}
                                 <strong>{participantDriver?.name || 'Piloto sin identificar'}</strong>
-                                {draft.participationType === 'reemplazo' && <small>Reemplaza a {driver?.name}</small>}
                                 {draft.participationType === 'relevo' && <small>Relevo de {driver?.name}</small>}
                               </div>
                             </td>
@@ -690,32 +940,62 @@ function AdminResults() {
                                 {team?.name || 'Sin equipo'}
                               </div>
                             </td>
-                            <td className="admin-results-check-cell">
-                              <input type="checkbox" checked={draft.participated}
-                                onChange={event => updateResultDraft(entry.id, 'participated', event.target.checked)}
-                                aria-label={`Participó ${driver?.name || ''}`} />
-                            </td>
-                            <td><input className="admin-results-entry-input numeric" type="number" min="1" step="1" value={draft.originalPosition} disabled={disabled} placeholder="—" onChange={event => updateResultDraft(entry.id, 'originalPosition', event.target.value)} /></td>
-                            <td><input className="admin-results-entry-input time" type="text" value={draft.originalTime} disabled={disabled} placeholder="54:15.526" onChange={event => updateResultDraft(entry.id, 'originalTime', event.target.value)} /></td>
-                            <td><input className="admin-results-entry-input gap" type="text" value={draft.originalDifference} disabled={disabled} placeholder="+02.725 / 2 Vueltas" onChange={event => updateResultDraft(entry.id, 'originalDifference', event.target.value)} /></td>
+                            
+                            <td className="art-col-position"><input className="admin-results-entry-input numeric" style={{ width: '100%', maxWidth: 58 }} type="number" min="1" step="1" value={draft.originalPosition} disabled={isDNS} placeholder={isDNS ? '' : '—'} onChange={event => updateResultDraft(entry.id, 'originalPosition', event.target.value)} /></td>
+                            <td className="art-col-time">
+  <input
+    className="admin-results-entry-input time"
+    type="text"
+    value={draft.originalTime}
+    disabled={isDNS}
+    placeholder={isDNS ? '' : '54:15.526 / +02.725 / 2 Vueltas'}
+    onChange={event =>
+      updateResultDraft(entry.id, 'originalTime', event.target.value)
+    }
+  />
+</td>
+                            <td className="art-col-adjusted"><strong>{getAdjustedTime(draft.originalTime, getEffectiveTimePenalty(draft))}</strong></td>
                             <td>
-                              <select className="admin-results-entry-select" value={draft.status} disabled={disabled} onChange={event => updateResultDraft(entry.id, 'status', event.target.value)}>
+                              <select className="admin-results-entry-select" value={draft.status} onChange={event => {
+                                const nextStatus = event.target.value
+                                if (nextStatus === 'dns') {
+                                  setResultDrafts(current => ({
+                                    ...current,
+                                    [entry.id]: {
+                                      ...getResultDraft(entry.id),
+                                      status: 'dns',
+                                      originalPosition: '',
+                                      originalTime: '',
+                                      originalDifference: '',
+                                      participationType: 'titular',
+                                      reliefEntryId: '',
+                                      isPole: false,
+                                      isFastestLap: false,
+                                      timePenaltySeconds: '0',
+                                      pointsDeduction: '0'
+                                    }
+                                  }))
+                                } else {
+                                  updateResultDraft(entry.id, 'status', nextStatus)
+                                }
+                              }}>
                                 <option value="classified">Clasificado</option><option value="dnf">DNF</option><option value="dns">DNS</option><option value="dsq">DSQ</option>
                               </select>
                             </td>
                             <td className="admin-results-role-cell">
-                              <select className="admin-results-entry-select" value={draft.participationType} disabled={disabled}
+                              <select className="admin-results-entry-select" value={draft.participationType} disabled={isDNS}
                                 onChange={event => {
                                   updateResultDraft(entry.id, 'participationType', event.target.value)
                                   updateResultDraft(entry.id, 'reliefEntryId', '')
-                                  updateResultDraft(entry.id, 'replacementDriverId', '')
                                 }}>
                                 <option value="titular">Titular</option>
-                                <option value="relevo">Relevo</option>
-                                <option value="reemplazo">Reemplazado</option>
+                                {getReliefOptions(entry).length > 0 && (
+                                  <option value="relevo">Relevo</option>
+                                )}
+
                               </select>
                               {draft.participationType === 'relevo' && (
-                                <select className="admin-results-entry-select" value={draft.reliefEntryId} disabled={disabled}
+                                <select className="admin-results-entry-select" value={draft.reliefEntryId} disabled={isDNS}
                                   onChange={event => updateResultDraft(entry.id, 'reliefEntryId', event.target.value)}>
                                   <option value="">Seleccionar relevo...</option>
                                   {getReliefOptions(entry).map(candidate => (
@@ -725,56 +1005,172 @@ function AdminResults() {
                                   ))}
                                 </select>
                               )}
-                              {draft.participationType === 'reemplazo' && (
-                                <select className="admin-results-entry-select" value={draft.replacementDriverId} disabled={disabled}
-                                  onChange={event => updateResultDraft(entry.id, 'replacementDriverId', event.target.value)}>
-                                  <option value="">Reemplazado por...</option>
-                                  {driverCatalog.filter(driver => driver.id !== entry.driver_id).map(driver => (
-                                    <option key={driver.id} value={driver.id}>
-                                      {driver.name} · {driver.gt7_id || 'Sin GT7 ID'}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
+
                             </td>
-                            <td className="admin-results-check-cell"><input type="checkbox" checked={draft.isPole} disabled={disabled} onChange={event => updateResultDraft(entry.id, 'isPole', event.target.checked)} aria-label={`Pole de ${driver?.name || ''}`} /></td>
-                            <td className="admin-results-check-cell"><input type="checkbox" checked={draft.isFastestLap} disabled={disabled} onChange={event => updateResultDraft(entry.id, 'isFastestLap', event.target.checked)} aria-label={`Vuelta rápida de ${driver?.name || ''}`} /></td>
-                            <td><input className="admin-results-entry-input numeric" type="number" min="0" step="0.001" value={draft.timePenaltySeconds} disabled={disabled} onChange={event => updateResultDraft(entry.id, 'timePenaltySeconds', event.target.value)} /></td>
-                            <td><input className="admin-results-entry-input numeric" type="number" min="0" step="1" value={draft.pointsDeduction} disabled={disabled} onChange={event => updateResultDraft(entry.id, 'pointsDeduction', event.target.value)} /></td>
-                            <td className="admin-results-points-cell">{disabled ? '—' : getDraftPoints(draft)}</td>
+                            <td className="admin-results-check-cell"><input type="checkbox" checked={draft.isPole} disabled={isDNS} onChange={event => updateResultDraft(entry.id, 'isPole', event.target.checked)} aria-label={`Pole de ${driver?.name || ''}`} /></td>
+                            <td className="admin-results-check-cell"><input type="checkbox" checked={draft.isFastestLap} disabled={isDNS} onChange={event => updateResultDraft(entry.id, 'isFastestLap', event.target.checked)} aria-label={`Vuelta rápida de ${driver?.name || ''}`} /></td>
+                            <td><input className="admin-results-entry-input numeric" type="number" min="0" step="1" value={draft.timePenaltySeconds} disabled={isDNS || hasLapResult(draft.originalTime)} onChange={event => updateResultDraft(entry.id, 'timePenaltySeconds', event.target.value)} /></td>
+                            <td><input className="admin-results-entry-input numeric" type="number" min="0" step="1" value={draft.pointsDeduction} disabled={isDNS} onChange={event => updateResultDraft(entry.id, 'pointsDeduction', event.target.value)} /></td>
+                            <td className="admin-results-points-cell">{getDraftPoints(draft, officialPositionByKey[entry.id])}</td>
                           </tr>
                         )
                       })}
-                      {reserveDrafts.map(reserve => (
-                        <tr key={reserve.id} className="admin-results-reserve-row">
-                          <td><strong>{reserve.name}</strong><small>Reserva añadida manualmente</small></td>
-                          <td>{reserve.gt7Id}</td>
-                          <td>{reserve.teamName}</td>
-                          <td className="admin-results-check-cell"><input type="checkbox" checked disabled /></td>
-                          <td><input className="admin-results-entry-input numeric" type="number" min="1" value={reserve.originalPosition}
-                            onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, originalPosition: event.target.value } : item))} /></td>
-                          <td><input className="admin-results-entry-input time" type="text" value={reserve.originalTime}
-                            placeholder="54:15.526"
-                            onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, originalTime: event.target.value } : item))} /></td>
-                          <td><input className="admin-results-entry-input gap" type="text" value={reserve.originalDifference}
-                            placeholder="+02.725 / 2 Vueltas"
-                            onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, originalDifference: event.target.value } : item))} /></td>
-                          <td>
-                            <select className="admin-results-entry-select" value={reserve.status}
-                              onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, status: event.target.value } : item))}>
-                              <option value="classified">Clasificado</option><option value="dnf">DNF</option><option value="dns">DNS</option><option value="dsq">DSQ</option>
-                            </select>
-                          </td>
-                          <td><span className="admin-results-reserve-tag">Reserva</span></td>
-                          <td className="admin-results-check-cell"><input type="checkbox" checked={reserve.isPole} onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, isPole: event.target.checked } : item))} /></td>
-                          <td className="admin-results-check-cell"><input type="checkbox" checked={reserve.isFastestLap} onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, isFastestLap: event.target.checked } : item))} /></td>
-                          <td><input className="admin-results-entry-input numeric" type="number" min="0" step="0.001" value={reserve.timePenaltySeconds}
-                            onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, timePenaltySeconds: event.target.value } : item))} /></td>
-                          <td><input className="admin-results-entry-input numeric" type="number" min="0" value={reserve.pointsDeduction}
-                            onChange={event => setReserveDrafts(current => current.map(item => item.id === reserve.id ? { ...item, pointsDeduction: event.target.value } : item))} /></td>
-                          <td className="admin-results-points-cell">0</td>
-                        </tr>
-                      ))}
+                      {reserveDrafts.map(reserve => {
+                        const reserveIsDNS = reserve.status === 'dns'
+                        const updateReserve = (field, value) => {
+                          setReserveDrafts(current =>
+                            current.map(item =>
+                              item.id === reserve.id ? { ...item, [field]: value } : item
+                            )
+                          )
+                        }
+
+                        return (
+                          <tr key={reserve.id} className="admin-results-reserve-row">
+                            <td>
+                              <div className="admin-results-driver">
+                                <span
+                                  className={`admin-results-official-position ${
+                                    Number(officialPositionByKey[reserve.id]) === 1 ? 'position-gold' :
+                                    Number(officialPositionByKey[reserve.id]) === 2 ? 'position-silver' :
+                                    Number(officialPositionByKey[reserve.id]) === 3 ? 'position-bronze' :
+                                    'position-standard'
+                                  }`}
+                                >
+                                  {officialPositionByKey[reserve.id] ?? '—'}
+                                </span>
+                                <div className="admin-results-reserve-driver-name">
+                                  <strong>{reserve.name}</strong>
+                                  <small>Reserva añadida manualmente</small>
+                                </div>
+                              </div>
+                            </td>
+                            <td>{reserve.gt7Id}</td>
+                            <td>—</td>
+                            <td className="art-col-position">
+                              <input
+                                className="admin-results-entry-input numeric"
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={reserve.originalPosition}
+                                disabled={reserveIsDNS}
+                                placeholder={reserveIsDNS ? '' : '—'}
+                                onChange={event => updateReserve('originalPosition', event.target.value)}
+                              />
+                            </td>
+                            <td className="art-col-time">
+                              <input
+                                className="admin-results-entry-input time"
+                                type="text"
+                                value={reserve.originalTime}
+                                disabled={reserveIsDNS}
+                                placeholder={reserveIsDNS ? '' : '54:15.526 / +02.725 / 2 Vueltas'}
+                                onChange={event => updateReserve('originalTime', event.target.value)}
+                              />
+                            </td>
+                            <td className="art-col-adjusted">
+                              <strong>{getAdjustedTime(reserve.originalTime, getEffectiveTimePenalty(reserve))}</strong>
+                            </td>
+                            <td>
+                              <select
+                                className="admin-results-entry-select"
+                                value={reserve.status}
+                                onChange={event => {
+                                  const nextStatus = event.target.value
+                                  if (nextStatus === 'dns') {
+                                    setReserveDrafts(current =>
+                                      current.map(item =>
+                                        item.id === reserve.id
+                                          ? {
+                                              ...item,
+                                              status: 'dns',
+                                              originalPosition: '',
+                                              originalTime: '',
+                                              originalDifference: '',
+                                              isPole: false,
+                                              isFastestLap: false,
+                                              timePenaltySeconds: '0',
+                                              pointsDeduction: '0'
+                                            }
+                                          : item
+                                      )
+                                    )
+                                  } else {
+                                    updateReserve('status', nextStatus)
+                                  }
+                                }}
+                              >
+                                <option value="classified">Clasificado</option>
+                                <option value="dnf">DNF</option>
+                                <option value="dns">DNS</option>
+                                <option value="dsq">DSQ</option>
+                              </select>
+                            </td>
+                            <td className="admin-results-role-cell">
+                              <div className="admin-results-reserve-actions">
+                                <span className="admin-results-reserve-tag">Reserva</span>
+                                <button
+                                  type="button"
+                                  className="admin-results-remove-button"
+                                  onClick={() =>
+                                    setReserveDrafts(current =>
+                                      current.filter(item => item.id !== reserve.id)
+                                    )
+                                  }
+                                  title={`Eliminar reserva ${reserve.name}`}
+                                  aria-label={`Eliminar reserva ${reserve.name}`}
+                                >
+                                  <span>×</span>
+                                </button>
+                              </div>
+                            </td>
+                            <td className="admin-results-check-cell">
+                              <input
+                                type="checkbox"
+                                checked={reserve.isPole}
+                                disabled={reserveIsDNS}
+                                onChange={event => updateReserve('isPole', event.target.checked)}
+                                aria-label={`Pole de ${reserve.name}`}
+                              />
+                            </td>
+                            <td className="admin-results-check-cell">
+                              <input
+                                type="checkbox"
+                                checked={reserve.isFastestLap}
+                                disabled={reserveIsDNS}
+                                onChange={event => updateReserve('isFastestLap', event.target.checked)}
+                                aria-label={`Vuelta rápida de ${reserve.name}`}
+                              />
+                            </td>
+                            <td>
+                              <input
+                                className="admin-results-entry-input numeric"
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={reserve.timePenaltySeconds}
+                                disabled={reserveIsDNS || hasLapResult(reserve.originalTime)}
+                                onChange={event => updateReserve('timePenaltySeconds', event.target.value)}
+                              />
+                            </td>
+                            <td>
+                              <input
+                                className="admin-results-entry-input numeric"
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={reserve.pointsDeduction}
+                                disabled={reserveIsDNS}
+                                onChange={event => updateReserve('pointsDeduction', event.target.value)}
+                              />
+                            </td>
+                            <td className="admin-results-points-cell">
+                              {getDraftPoints(reserve, officialPositionByKey[reserve.id])}
+                            </td>
+                          </tr>
+                        )
+                      })}
                     </tbody>
                   </table>
 
@@ -785,24 +1181,49 @@ function AdminResults() {
                   )}
                 </div>
                 <div className="admin-results-entry-summary">
-                  <span>PARTICIPANTES MARCADOS: <strong>{Object.values(resultDrafts).filter(item => item.participated).length + reserveDrafts.length}</strong></span>
-                  <span>PUNTOS INDIVIDUALES PRELIMINARES: <strong>{entries.reduce((sum, entry) => sum + getDraftPoints(getResultDraft(entry.id)), 0)}</strong></span>
+                  <span>PILOTOS INCLUIDOS: <strong>{entries.length + reserveDrafts.length}</strong></span>
+                  <span>PUNTOS INDIVIDUALES PRELIMINARES: <strong>{entries.reduce(
+  (sum, entry) => sum + getDraftPoints(getResultDraft(entry.id), officialPositionByKey[entry.id]),
+  0
+) + reserveDrafts.reduce(
+  (sum, reserve) => sum + getDraftPoints(reserve, officialPositionByKey[reserve.id]),
+  0
+)}</strong></span>
                 </div>
                 <div className="admin-results-reserve-panel">
                   <h3>AGREGAR PILOTO RESERVA</h3>
                   <p>Para participantes que no aparecen en la lista de inscritos.</p>
                   <div className="admin-results-reserve-fields">
-                    <input value={reserveForm.name} placeholder="Nombre del piloto"
-                      onChange={event => setReserveForm(current => ({ ...current, name: event.target.value }))} />
-                    <input value={reserveForm.gt7Id} placeholder="ID de GT7"
-                      onChange={event => setReserveForm(current => ({ ...current, gt7Id: event.target.value }))} />
-                    <select value={reserveForm.teamId}
-                      onChange={event => setReserveForm(current => ({ ...current, teamId: event.target.value }))}>
-                      <option value="">Seleccionar equipo...</option>
-                      {teamsForReserve.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}
-                    </select>
+                    <input
+                      type="text"
+                      list="admin-results-reserve-drivers"
+                      value={reserveSearch}
+                      placeholder="Buscar piloto por nombre o GT7 ID..."
+                      onChange={event => {
+                        const value = event.target.value
+                        setReserveSearch(value)
+                        const selected = driverCatalog.find(driver =>
+                          !reserveDrafts.some(reserve => reserve.driverId === driver.id) &&
+                          `${driver.name} · ${driver.gt7_id || 'Sin GT7 ID'}` === value
+                        )
+                        setReserveForm({ driverId: selected?.id || '' })
+                      }}
+                    />
+                    <datalist id="admin-results-reserve-drivers">
+                      {driverCatalog
+  .filter(driver =>
+    !seasonEntryDriverIds.includes(driver.id) &&
+    !reserveDrafts.some(reserve => reserve.driverId === driver.id)
+  )
+                        .map(driver => (
+                          <option
+                            key={driver.id}
+                            value={`${driver.name} · ${driver.gt7_id || 'Sin GT7 ID'}`}
+                          />
+                        ))}
+                    </datalist>
                     <button type="button" onClick={addReserve}
-                      disabled={!reserveForm.name.trim() || !reserveForm.gt7Id.trim() || !reserveForm.teamId}>
+                      disabled={!reserveForm.driverId}>
                       AGREGAR RESERVA
                     </button>
                   </div>
@@ -810,14 +1231,23 @@ function AdminResults() {
                     <div className="admin-results-reserve-list">
                       {reserveDrafts.map(reserve => (
                         <div key={reserve.id}>
-                          <strong>{reserve.name}</strong> · {reserve.gt7Id} · {reserve.teamName}
-                          <span>Reserva · sin puntos</span>
+                          <strong>{reserve.name}</strong> · {reserve.gt7Id}
+                          <span>Reserva · puntos individuales</span>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
-                <p className="admin-results-table-help">Los relevos se seleccionan entre compañeros del mismo equipo inscritos en una liga inferior. Los reemplazos se vinculan al titular sustituido. Los datos son preliminares y todavía no se guardan en Supabase.</p>
+{success && (
+  <div className="admin-results-message success">
+    <ShieldCheck size={17} />
+    {success}
+  </div>
+)}
+                <p className="admin-results-table-help"> Los resultados se guardan en Supabase. Al actualizar una carrera,
+  se reemplazan los datos anteriores de sus participantes.
+  Los relevos representan únicamente a compañeros del mismo equipo.
+  Las reservas suman puntos individuales, sin puntos de equipo.</p>
               </>
             )}
 

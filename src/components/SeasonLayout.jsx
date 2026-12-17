@@ -14,9 +14,9 @@ function SeasonLayout() {
 
       {/* Navegación exclusiva de la temporada */}
       <nav className="season-nav">
-        <NavLink end to="/temporadas/9">General</NavLink>
+      <NavLink to="/temporadas/9/clasificaciones">Clasificaciones</NavLink>
         <NavLink to="/temporadas/9/calendario">Calendario</NavLink>
-        <NavLink to="/temporadas/9/clasificaciones">Clasificaciones</NavLink>
+        
         <NavLink to="/temporadas/9/pilotos">Nuestros pilotos</NavLink>
         <NavLink to="/temporadas/9/equipos">Equipos</NavLink>
       </nav>

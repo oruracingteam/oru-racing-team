@@ -105,12 +105,14 @@ function SiteHeader() {
             Clasificaciones
           </Link>
 
-          <Link
-            to="/temporadas/9/pilotos"
-            onClick={closeMenu}
-          >
-            Pilotos
-          </Link>
+          {/*
+<Link
+  to="/temporadas/9/pilotos"
+  onClick={closeMenu}
+>
+  Pilotos
+</Link>
+*/}
 
           <Link to="/noticias" onClick={closeMenu}>
             Noticias
