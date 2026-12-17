@@ -469,7 +469,7 @@ const latestSeasonPosition = latestSeasonHistory.length
 
           <section className="account-panel account-profile-hero" data-mobile-section="perfil">
             <div className="account-profile-hero-kicker">
-              <span>ORU RACING TEAM</span>
+              <span></span>
               <span className="account-profile-hero-status">
                 <span className="account-online-dot"></span>
                 CUENTA CONECTADA
