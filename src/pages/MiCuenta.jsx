@@ -11,7 +11,9 @@ import {
   Settings,
   LogOut,
   Users,
-  ChevronRight
+  ChevronRight,
+  Pencil,
+  X
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './MiCuenta.css'
@@ -37,6 +39,10 @@ const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const [activeMobileSection, setActiveMobileSection] = useState('perfil')
+  const [isEditingDriver, setIsEditingDriver] = useState(false)
+  const [driverForm, setDriverForm] = useState({ name: '', country: '', psn_id: '' })
+  const [savingDriver, setSavingDriver] = useState(false)
+  const [driverEditMessage, setDriverEditMessage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -305,6 +311,59 @@ if (entriesError) {
     navigate('/')
   }
 
+  function openDriverEditor() {
+    if (!driver) return
+    setDriverForm({
+      name: driver.name || '',
+      country: driver.country || '',
+      psn_id: driver.psn_id || ''
+    })
+    setDriverEditMessage('')
+    setIsEditingDriver(true)
+  }
+
+  async function handleDriverProfileSave(event) {
+    event.preventDefault()
+    if (!driver || !user || savingDriver) return
+
+    if (!driverForm.name.trim()) {
+      setDriverEditMessage('El nombre deportivo es obligatorio.')
+      return
+    }
+
+    setSavingDriver(true)
+    setDriverEditMessage('')
+
+    try {
+      // La actualización queda limitada al piloto vinculado a esta cuenta.
+      const { data: updatedDriver, error: updateError } = await supabase
+        .from('drivers')
+        .update({
+          name: driverForm.name.trim(),
+          country: driverForm.country.trim() || null,
+          psn_id: driverForm.psn_id.trim() || null
+        })
+        .eq('id', driver.id)
+        .eq('discord_user_id', user.id)
+        .select('id, name, country, photo_path, psn_id, is_active')
+        .maybeSingle()
+
+      if (updateError) throw updateError
+      if (!updatedDriver) {
+        throw new Error('No se pudo actualizar el perfil vinculado a tu cuenta.')
+      }
+
+      setDriver(updatedDriver)
+      setIsEditingDriver(false)
+      setDriverEditMessage('')
+    } catch (err) {
+      console.error('Error actualizando tu perfil deportivo:', err)
+      setDriverEditMessage(err.message || 'No se pudieron guardar los cambios.')
+    } finally {
+      setSavingDriver(false)
+    }
+  }
+
   const discordName =
     user?.user_metadata?.full_name ||
     user?.user_metadata?.name ||
@@ -391,14 +450,7 @@ const latestSeasonPosition = latestSeasonHistory.length
         {/* ENCABEZADO */}
 
         <div className="account-heading">
-          <div>
-            <span className="account-kicker">
-              ORU RACING TEAM / ÁREA PERSONAL
-            </span>
-            <h1>MI <span>CUENTA.</span></h1>
-            <p>Tu centro de actividad y trayectoria deportiva.</p>
-          </div>
-
+          
           <div className="account-heading-status">
             <span className="account-online-dot"></span>
             SESIÓN ACTIVA
@@ -455,6 +507,14 @@ const latestSeasonPosition = latestSeasonHistory.length
                       <span><Users size={14} /> PSN: {driver.psn_id || 'No registrado'}</span>
                     </div>
                     <span className="account-linked-status">PILOTO VINCULADO</span>
+                    <button
+                      type="button"
+                      className="account-edit-driver-button"
+                      onClick={openDriverEditor}
+                    >
+                      <Pencil size={15} />
+                      EDITAR MI PERFIL
+                    </button>
                   </>
                 ) : (
                   <>
@@ -595,42 +655,7 @@ const latestSeasonPosition = latestSeasonHistory.length
   </section>
 )}
 
-{claimRequests.length > 0 && (
-  <section className="account-panel account-request-panel" data-mobile-section="perfil">
-    <div className="account-panel-heading">
-      <span>04 / MIS SOLICITUDES</span>
-      <History size={17} />
-    </div>
 
-    <div className="account-request-list">
-      {claimRequests.map(request => (
-        <div key={request.id} className="account-request-item">
-          <div className="account-request-info">
-            <strong>
-              {request.requested_name ||
-                availableDrivers.find(item => item.id === request.driver_id)?.name ||
-                'Reclamación de piloto'}
-            </strong>
-
-            {request.admin_notes && (
-              <p>{request.admin_notes}</p>
-            )}
-          </div>
-
-          <span className={`account-request-status ${request.status}`}>
-            {request.status === 'pending'
-              ? 'PENDIENTE'
-              : request.status === 'approved'
-                ? 'APROBADA'
-                : request.status === 'rejected'
-                  ? 'RECHAZADA'
-                  : request.status?.toUpperCase()}
-          </span>
-        </div>
-      ))}
-    </div>
-  </section>
-)}
 
 
             <section className="account-panel account-actions-panel" data-mobile-section="perfil">
@@ -972,7 +997,93 @@ const latestSeasonPosition = latestSeasonHistory.length
 
           </aside>
 
+
         </div>
+
+        {isEditingDriver && (
+          <div
+            className="account-edit-modal-overlay"
+            onClick={() => !savingDriver && setIsEditingDriver(false)}
+          >
+            <section
+              className="account-edit-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="account-edit-driver-title"
+              onClick={event => event.stopPropagation()}
+            >
+              <header className="account-edit-modal-header">
+                <div>
+                  <span>ORU RACING TEAM</span>
+                  <h2 id="account-edit-driver-title">EDITAR MI PERFIL</h2>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Cerrar"
+                  onClick={() => setIsEditingDriver(false)}
+                  disabled={savingDriver}
+                >
+                  <X size={20} />
+                </button>
+              </header>
+
+              <form onSubmit={handleDriverProfileSave}>
+                <label>
+                  NOMBRE DEPORTIVO
+                  <input
+                    value={driverForm.name}
+                    onChange={event => setDriverForm(current => ({ ...current, name: event.target.value }))}
+                    maxLength={100}
+                    required
+                  />
+                </label>
+
+                <label>
+                  PAÍS
+                  <input
+                    value={driverForm.country}
+                    onChange={event => setDriverForm(current => ({ ...current, country: event.target.value }))}
+                    placeholder="Ej. Honduras"
+                    maxLength={80}
+                  />
+                </label>
+
+                <label>
+                  PLAYSTATION NETWORK ID
+                  <input
+                    value={driverForm.psn_id}
+                    onChange={event => setDriverForm(current => ({ ...current, psn_id: event.target.value }))}
+                    maxLength={100}
+                  />
+                </label>
+
+                {driverEditMessage && (
+                  <p className="account-edit-driver-message" role="alert">
+                    {driverEditMessage}
+                  </p>
+                )}
+
+                <div className="account-edit-modal-actions">
+                  <button
+                    type="button"
+                    className="account-action-button account-action-secondary"
+                    onClick={() => setIsEditingDriver(false)}
+                    disabled={savingDriver}
+                  >
+                    CANCELAR
+                  </button>
+                  <button
+                    type="submit"
+                    className="account-action-button account-action-primary"
+                    disabled={savingDriver}
+                  >
+                    {savingDriver ? 'GUARDANDO...' : 'GUARDAR CAMBIOS'}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
 
       </div>
     </div>

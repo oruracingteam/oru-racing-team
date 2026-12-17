@@ -1361,7 +1361,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
+  height: 120%;
   object-fit: cover;
   object-position: center top;
   color: #a6a6af;
@@ -1858,8 +1858,8 @@
     gap: 15px !important;
   }
   .account-hero-driver-photo-wrap {
-    width: 96px !important;
-    height: 116px !important;
+    width: 100px !important;
+    height: 180px !important;
   }
   .account-hero-driver-info h2 {
     font-size: 29px !important;
@@ -2008,5 +2008,272 @@
     width: 48px !important;
     height: 48px !important;
     flex-basis: 48px !important;
+  }
+}
+
+/* =========================================================
+   EDICIÓN DEL PERFIL DEPORTIVO PROPIO
+   Añadir al final de MiCuenta.css
+========================================================= */
+
+.account-edit-driver-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 1px solid #c52532;
+  border-radius: 5px;
+  background: #c52532;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.account-edit-driver-button:hover {
+  background: #a91f2a;
+  border-color: #a91f2a;
+}
+
+.account-edit-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(4px);
+}
+
+.account-edit-modal {
+  width: min(100%, 520px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid #383840;
+  border-top: 3px solid #c52532;
+  border-radius: 9px;
+  background: #19191f;
+  color: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+}
+
+.account-edit-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.account-edit-modal-header span {
+  color: #e04450;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.account-edit-modal-header h2 {
+  margin: 7px 0 0;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.account-edit-modal-header > button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid #3a3a42;
+  border-radius: 5px;
+  background: #292930;
+  color: #fff;
+  cursor: pointer;
+}
+
+.account-edit-modal form {
+  display: grid;
+  gap: 16px;
+}
+
+.account-edit-modal form > label {
+  display: grid;
+  gap: 8px;
+  color: #c7c7ce;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.account-edit-modal input {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  border: 1px solid #3b3b43;
+  border-radius: 5px;
+  outline: none;
+  background: #24242b;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.account-edit-modal input:focus {
+  border-color: #c52532;
+}
+
+.account-edit-driver-message {
+  margin: 0;
+  color: #ff858d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-edit-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.account-edit-modal-actions button {
+  min-height: 44px;
+}
+
+@media (max-width: 600px) {
+  .account-edit-driver-button {
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .account-edit-modal {
+    padding: 20px;
+  }
+
+  .account-edit-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .account-edit-modal-actions button {
+    width: 10%;
+  }
+}
+
+/* PERFIL DE PILOTO: ALINEACIÓN DE ETIQUETA Y BOTÓN */
+
+.account-profile-hero .account-hero-driver-info {
+  display: grid !important;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+}
+
+.account-profile-hero .account-hero-driver-info > .account-label,
+.account-profile-hero .account-hero-driver-info > h2,
+.account-profile-hero .account-hero-driver-info > .account-hero-details {
+  grid-column: 1 / -1;
+}
+
+/* Etiqueta pequeña a la izquierda */
+.account-profile-hero .account-linked-status {
+  grid-column: 1;
+  grid-row: 4;
+  justify-self: start;
+  margin: 12px 0 0 !important;
+  padding: 5px 7px !important;
+  font-size: 7px !important;
+  letter-spacing: .5px !important;
+  white-space: nowrap;
+}
+
+/* Botón alineado a la derecha */
+.account-edit-driver-button {
+  grid-column: 2;
+  grid-row: 4;
+  justify-self: end;
+  width: auto !important;
+  min-height: 42px;
+  margin: 12px 0 0 !important;
+  padding: 10px 14px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .account-profile-hero .account-hero-driver-info {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .account-edit-driver-button {
+    width: auto !important;
+    padding: 9px 10px;
+    font-size: 9px;
+  }
+}
+
+/* PERFIL DE PILOTO: ALINEACIÓN DE ETIQUETA Y BOTÓN */
+
+.account-profile-hero .account-hero-driver-info {
+  display: grid !important;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+}
+
+.account-profile-hero .account-hero-driver-info > .account-label,
+.account-profile-hero .account-hero-driver-info > h2,
+.account-profile-hero .account-hero-driver-info > .account-hero-details {
+  grid-column: 1 / -1;
+}
+
+/* Etiqueta pequeña a la izquierda */
+.account-profile-hero .account-linked-status {
+  grid-column: 2;
+  grid-row: 4;
+  justify-self: start;
+  margin: 12px 0 0 !important;
+  padding: 9px 7px !important;
+  font-size: 7px !important;
+  letter-spacing: .5px !important;
+  white-space: nowrap;
+}
+
+/* Botón alineado a la derecha */
+.account-edit-driver-button {
+  grid-column: 1;
+  grid-row: 4;
+  justify-self: end;
+  width: auto !important;
+  min-height: 42px;
+  margin: 12px 0 0 !important;
+  padding: 10px 14px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .account-profile-hero .account-hero-driver-info {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .account-edit-driver-button {
+    width: auto !important;
+    padding: 9px 10px;
+    font-size: 9px;
   }
 }
