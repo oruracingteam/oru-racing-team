@@ -455,7 +455,7 @@ const teamStandingsQuery = supabase
       <i></i> PRÓXIMAMENTE
     </span>
 
-    <h3>Una nueva historia</h3>
+    <h3>Una nueva temporada</h3>
 
     <p>
       Prepárate para nuevos desafíos, nuevas parrillas

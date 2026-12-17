@@ -259,3 +259,48 @@
     padding: 18px;
   }
 }
+
+@media (max-width: 760px) {
+  .admin-results-page {
+    width: calc(100vw - 20px) !important;
+    margin-left: calc(50% - 50vw + 10px);
+    padding-top: 25px;
+  }
+
+  .admin-results-table-wrapper {
+    border: 1px solid #292929;
+    border-radius: 7px;
+  }
+
+  .admin-results-entry-table {
+    min-width: 1450px !important;
+  }
+
+  .admin-results-entry-table th,
+  .admin-results-entry-table td {
+    padding: 9px 7px;
+  }
+
+  .admin-results-driver strong {
+    font-size: 12px;
+  }
+
+  .admin-results-entry-input,
+  .admin-results-entry-select {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .admin-results-entry-summary {
+    gap: 12px;
+  }
+
+  .admin-results-heading-actions {
+    flex-wrap: wrap;
+  }
+
+  .admin-results-heading-actions .admin-results-save-button {
+    width: 100%;
+    min-width: 0;
+  }
+}

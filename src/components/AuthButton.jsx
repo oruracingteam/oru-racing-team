@@ -50,6 +50,7 @@ function AuthButton() {
     }
 
     setAuthLoading(true)
+    
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',

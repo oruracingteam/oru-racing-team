@@ -27,12 +27,26 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Tabla: el ancho total corresponde a la suma de sus 13 columnas. */
+
+/* =========================================
+   TABLA RESPONSIVA CON DESPLAZAMIENTO
+========================================= */
+
+.admin-results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
 .admin-results-entry-table {
-  width: 100% !important;
-  min-width: 0 !important;
+  width: 100%;
+  min-width: 1450px !important;
   table-layout: fixed !important;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .admin-results-entry-table th,
@@ -40,19 +54,76 @@
   box-sizing: border-box;
   padding: 10px 9px;
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .admin-results-entry-table th {
   text-align: center;
-  white-space: normal;
   line-height: 1.35;
   font-size: 10px;
+  white-space: normal;
 }
 
-.admin-results-entry-table th:nth-child(-n+3),
-.admin-results-entry-table td:nth-child(-n+3) {
-  text-align: left;
+/* Anchos reales de las 13 columnas */
+.admin-results-entry-table th:nth-child(1),
+.admin-results-entry-table td:nth-child(1) { width: 230px; }
+
+.admin-results-entry-table th:nth-child(2),
+.admin-results-entry-table td:nth-child(2) { width: 130px; }
+
+.admin-results-entry-table th:nth-child(3),
+.admin-results-entry-table td:nth-child(3) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(4),
+.admin-results-entry-table td:nth-child(4) { width: 85px; }
+
+.admin-results-entry-table th:nth-child(5),
+.admin-results-entry-table td:nth-child(5) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(6),
+.admin-results-entry-table td:nth-child(6) { width: 150px; }
+
+.admin-results-entry-table th:nth-child(7),
+.admin-results-entry-table td:nth-child(7) { width: 105px; }
+
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(9),
+.admin-results-entry-table td:nth-child(9) { width: 75px; }
+
+.admin-results-entry-table th:nth-child(10),
+.admin-results-entry-table td:nth-child(10) { width: 85px; }
+
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table td:nth-child(11) { width: 125px; }
+
+.admin-results-entry-table th:nth-child(12),
+.admin-results-entry-table td:nth-child(12) { width: 125px; }
+
+.admin-results-entry-table th:nth-child(13),
+.admin-results-entry-table td:nth-child(13) { width: 90px; }
+
+/* Primera columna fija al desplazarse */
+.admin-results-entry-table th:first-child,
+.admin-results-entry-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #111;
+  box-shadow: 5px 0 9px rgba(0,0,0,.35);
 }
+
+.admin-results-entry-table th:first-child {
+  z-index: 4;
+}
+
+/* Campos de captura */
+.admin-results-entry-table input,
+.admin-results-entry-table select {
+  max-width: 100%;
+}
+
 
 /* 13 columnas: PILOTO, GT7 ID, EQUIPO, POS, TIEMPO, AJUSTADO,
    ESTADO, ROL, POLE, V. RÁPIDA, PEN. TIEMPO, DESC. PUNTOS, PTS. */
