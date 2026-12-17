@@ -1673,7 +1673,21 @@
 .oru-site .hero-section {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: hidden;.oru-site .hero-section {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 65%,
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 65%,
+    transparent 100%
+  );
+}
 
   background:
     radial-gradient(
@@ -1684,9 +1698,14 @@
     linear-gradient(
       110deg,
       #090909 0%,
-      #360f0f 55%,
+      #250c0c 55%,
       #160b0d 100%
+      
+      
     ) !important;
+
+    
+    
 }
 
 /* Textura diagonal discreta */
@@ -1777,4 +1796,45 @@
 
 .oru-site .hero-side-label {
   color: #77777d;
+}
+.oru-site .hero-section {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+}
+
+/* CAPA DE FONDO CON DESVANECIDO */
+.oru-site .hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 85% 5%,
+      rgba(133, 25, 4, .24) 0%,
+      transparent 80%
+    ),
+    linear-gradient(
+      110deg,
+      #090909 0%,
+      #250c0c 80%,
+      #160b0d 100%
+    );
+
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 80%,
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 80%,
+    transparent 100%
+  );
 }
