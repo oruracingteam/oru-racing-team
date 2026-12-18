@@ -169,9 +169,15 @@ function SiteHeader() {
                       to="/admin/usuarios"
                       onClick={closeMenu}
                     >
+
+                      <Link to="/admin/campeones" onClick={closeMenu}>
+  <Trophy size={16} />
+  GESTIÓN DE CAMPEONES
+</Link>
                       <UserCog size={16} />
                       GESTIÓN DE USUARIOS
                     </Link>
+                    
                   )}
 
                 </div>
