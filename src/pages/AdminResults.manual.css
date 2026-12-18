@@ -435,3 +435,19 @@
     font-size: 10px;
   }
 }
+
+.admin-results-replacement-panel { border-color: rgba(197,37,50,.35); }
+.admin-results-replacement-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 0; color:#d9dee7; font-size:12px; border-top:1px solid rgba(255,255,255,.08); }
+.admin-results-replacement-item b { color:#e4bd76; }
+.admin-results-replacement-item button { margin-left:auto; border:0; border-radius:5px; padding:6px 10px; color:#fff; background:#a51f2a; cursor:pointer; }
+
+.admin-results-replacement-item label { display:flex; flex-direction:column; gap:4px; color:#aeb4bf; font-size:10px; font-weight:700; }
+.admin-results-replacement-item input,.admin-results-replacement-item select { min-width:115px; padding:7px; border:1px solid rgba(255,255,255,.15); border-radius:5px; background:#171a20; color:#fff; font:inherit; }
+
+/* Reemplazos: se muestran como participantes normales dentro de la tabla. */
+.admin-results-replacement-row { background: rgba(35, 112, 164, .09); }
+.admin-results-replacement-row td:first-child { background: #111923 !important; }
+.admin-results-replacement-row small { display:block; margin-top:4px; color:#aeb4bf; font-size:10px; }
+.admin-results-replacement-note { margin-top:10px !important; }
+.admin-results-replacement-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid rgba(255,255,255,.08); color:#cbd2dc; font-size:12px; }
+.admin-results-replacement-item button { border:0; border-radius:5px; padding:7px 11px; color:#fff; background:#a91f2b; font-size:10px; font-weight:800; cursor:pointer; }

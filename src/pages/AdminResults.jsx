@@ -28,6 +28,8 @@ function AdminResults() {
   const [reserveDrafts, setReserveDrafts] = useState([])
   const [reserveForm, setReserveForm] = useState({ driverId: '' })
   const [reserveSearch, setReserveSearch] = useState('')
+  const [replacementDrafts, setReplacementDrafts] = useState([])
+  const [replacementForm, setReplacementForm] = useState({ entryId: '', driverId: '' })
   const [seasonEntryDriverIds, setSeasonEntryDriverIds] = useState([])
 const [savingResults, setSavingResults] = useState(false)
 const [completingRace, setCompletingRace] = useState(false)
@@ -193,6 +195,35 @@ const [success, setSuccess] = useState('')
   }
 
 
+  function addReplacement() {
+    const entry = entries.find(item => item.id === replacementForm.entryId)
+    const driver = driverCatalog.find(item => item.id === replacementForm.driverId)
+    if (!entry || !driver) return
+    if (replacementDrafts.some(item => item.entryId === entry.id)) {
+      setError('Esta inscripción ya tiene un reemplazo en esta carrera.')
+      return
+    }
+    const usedDrivers = [
+      ...entries.filter(item => item.id !== entry.id).map(item => getResultDraft(item.id).participationType === 'relevo'
+        ? reliefCandidates.find(candidate => candidate.id === getResultDraft(item.id).reliefEntryId)?.driver_id || item.driver_id
+        : item.driver_id),
+      ...reserveDrafts.map(item => item.driverId),
+      ...replacementDrafts.map(item => item.driverId)
+    ]
+    if (usedDrivers.includes(driver.id)) {
+      setError('Este piloto ya participa en la carrera.')
+      return
+    }
+    setResultDrafts(current => ({ ...current, [entry.id]: { ...getResultDraft(entry.id), status: 'dns', participationType: 'titular', originalPosition: '', originalTime: '', isPole: false, isFastestLap: false, timePenaltySeconds: '0', pointsDeduction: '0' } }))
+    setReplacementDrafts(current => [...current, {
+      entryId: entry.id, driverId: driver.id, name: driver.name, gt7Id: driver.gt7_id || 'Sin GT7 ID',
+      originalPosition: '', originalTime: '', originalDifference: '', status: 'classified',
+      isPole: false, isFastestLap: false, timePenaltySeconds: '0', pointsDeduction: '0'
+    }])
+    setReplacementForm({ entryId: '', driverId: '' })
+    setError('')
+  }
+
   function getPhotoUrl(path) {
     if (!path) return null
 
@@ -302,6 +333,7 @@ async function loadEntries(divisionId) {
     setSeasonEntryDriverIds([])
     setResultDrafts({})
     setReserveDrafts([])
+    setReplacementDrafts([])
     setHasExistingResults(false)
     return
   }
@@ -314,6 +346,7 @@ async function loadEntries(divisionId) {
   setDriverCatalog([])
   setResultDrafts({})
   setReserveDrafts([])
+  setReplacementDrafts([])
   setHasExistingResults(false)
 
   try {
@@ -345,7 +378,7 @@ async function loadEntries(divisionId) {
              id, entry_id, driver_id, team_id,
     original_position, finishing_position,
     race_time, time_gap,
-    status, participation_type,
+    status, participation_type, notes,
     is_pole_position, is_fastest_lap,
     time_penalty_seconds
           `)
@@ -395,8 +428,26 @@ async function loadEntries(divisionId) {
 
     const drafts = {}
     const reserves = []
+    const replacements = []
+    const replacementRows = raceResults.filter(result => result.participation_type === 'reemplazo' && result.entry_id)
+    const replacedEntryIds = new Set(raceResults.filter(result => result.notes?.startsWith('ORU_REPLACED_ENTRY:')).map(result => result.notes.split(':')[1]))
 
     raceResults.forEach(result => {
+      if (result.participation_type === 'reemplazo') {
+        const entry = mainEntries.find(item => item.id === result.entry_id)
+        const replacementDriver = catalog.find(driver => driver.id === result.driver_id)
+        if (entry && replacementDriver) replacements.push({
+          entryId: entry.id, driverId: replacementDriver.id, name: replacementDriver.name,
+          gt7Id: replacementDriver.gt7_id || 'Sin GT7 ID',
+          originalPosition: result.original_position ?? result.finishing_position ?? '',
+          originalTime: result.race_time || result.time_gap || '', status: result.status || 'classified',
+          isPole: result.is_pole_position || false, isFastestLap: result.is_fastest_lap || false,
+          timePenaltySeconds: String(result.time_penalty_seconds ?? 0),
+          pointsDeduction: String(penaltiesByResult[result.id]?.driver_points_deduction ?? 0)
+        })
+        return
+      }
+      if (result.notes?.startsWith('ORU_REPLACED_ENTRY:')) return
       const penalty = penaltiesByResult[result.id]
       const pointsDeduction =
         penalty?.driver_points_deduction ?? 0
@@ -451,8 +502,12 @@ async function loadEntries(divisionId) {
       }
     })
 
+    replacedEntryIds.forEach(entryId => {
+      drafts[entryId] = { originalPosition: '', originalTime: '', originalDifference: '', status: 'dns', participationType: 'titular', reliefEntryId: '', isPole: false, isFastestLap: false, timePenaltySeconds: '0', pointsDeduction: '0' }
+    })
     setResultDrafts(drafts)
     setReserveDrafts(reserves)
+    setReplacementDrafts(replacements)
     setHasExistingResults(raceResults.length > 0)
 
   } catch (err) {
@@ -516,6 +571,16 @@ async function saveRaceResults() {
 
   for (const entry of entries) {
     const draft = getResultDraft(entry.id)
+    const replacement = replacementDrafts.find(item => item.entryId === entry.id)
+    if (replacement) {
+      if (replacement.status === 'classified' && (!replacement.originalPosition || Number(replacement.originalPosition) <= 0)) {
+        setError(`Falta la posición del reemplazo ${replacement.name}.`)
+        return
+      }
+      payload.push({ entry_id: null, driver_id: entry.driver_id, team_id: entry.team_id, original_position: null, original_time: null, original_difference: null, status: 'dns', participation_type: 'titular', notes: `ORU_REPLACED_ENTRY:${entry.id}`, is_pole: false, is_fastest_lap: false, time_penalty_seconds: 0, points_deduction: 0 })
+      payload.push({ entry_id: entry.id, driver_id: replacement.driverId, team_id: entry.team_id, original_position: replacement.status === 'classified' ? Number(replacement.originalPosition) : null, original_time: replacement.originalTime || null, original_difference: null, status: replacement.status, participation_type: 'reemplazo', is_pole: replacement.isPole, is_fastest_lap: replacement.isFastestLap, time_penalty_seconds: getEffectiveTimePenalty(replacement), points_deduction: Number(replacement.pointsDeduction) || 0 })
+      continue
+    }
 
     let driverId = entry.driver_id
 
@@ -567,7 +632,8 @@ original_difference: null,
       is_pole: draft.isPole,
       is_fastest_lap: draft.isFastestLap,
       time_penalty_seconds: getEffectiveTimePenalty(draft),
-      points_deduction: Number(draft.pointsDeduction) || 0
+      points_deduction: Number(draft.pointsDeduction) || 0,
+      notes: null
     })
   }
 
@@ -594,7 +660,8 @@ original_difference: null,
       is_pole: reserve.isPole,
       is_fastest_lap: reserve.isFastestLap,
       time_penalty_seconds: getEffectiveTimePenalty(reserve),
-      points_deduction: Number(reserve.pointsDeduction) || 0
+      points_deduction: Number(reserve.pointsDeduction) || 0,
+      notes: null
     })
   }
 
@@ -664,6 +731,8 @@ original_difference: null,
     if (selectedDivision) {
       setResultDrafts({})
       setReserveDrafts([])
+      setReplacementDrafts([])
+      setReplacementForm({ entryId: '', driverId: '' })
       setReserveForm({ name: '', gt7Id: '' })
       loadRaces(selectedDivision)
     } else {
@@ -680,6 +749,7 @@ original_difference: null,
       setEntries([])
       setResultDrafts({})
       setReserveDrafts([])
+      setReplacementDrafts([])
     }
   }, [selectedRace, selectedDivision])
 
@@ -691,6 +761,7 @@ original_difference: null,
   const allRankedDrafts = [
     ...entries.map((entry, index) => ({ key: entry.id, draft: getResultDraft(entry.id), index })),
     ...reserveDrafts.map((reserve, index) => ({ key: reserve.id, draft: reserve, index: entries.length + index })),
+    ...replacementDrafts.map((replacement, index) => ({ key: `replacement-${replacement.entryId}`, draft: replacement, index: entries.length + reserveDrafts.length + index })),
   ]
 
   const classifiedForRanking = allRankedDrafts
@@ -720,11 +791,38 @@ original_difference: null,
     classifiedForRanking.map((item, index) => [item.key, index + 1])
   )
 
-  const sortedEntries = [...entries].sort((a, b) => {
-    const posA = officialPositionByKey[a.id] ?? Number.MAX_SAFE_INTEGER
-    const posB = officialPositionByKey[b.id] ?? Number.MAX_SAFE_INTEGER
-    return posA - posB || entries.indexOf(a) - entries.indexOf(b)
-  })
+  // Unificar titulares y reemplazos en una sola lista para que compartan
+  // el orden oficial: clasificados, DNF, DSQ y finalmente DNS.
+  const sortedEntries = [
+    ...entries.map((entry, index) => ({
+      ...entry,
+      _rowType: 'entry',
+      _draft: getResultDraft(entry.id),
+      _originalIndex: index
+    })),
+    ...replacementDrafts.map((replacement, index) => {
+      const originalEntry = entries.find(entry => entry.id === replacement.entryId)
+      const replacementDriver = driverCatalog.find(driver => driver.id === replacement.driverId)
+      return {
+        id: `replacement-${replacement.entryId}`,
+        _rowType: 'replacement',
+        _draft: replacement,
+        _replacement: replacement,
+        _originalEntry: originalEntry,
+        _replacementDriver: replacementDriver,
+        _originalIndex: entries.length + index
+      }
+    })
+  ].filter(row => row._rowType !== 'replacement' || row._originalEntry)
+    .sort((a, b) => {
+      const statusOrder = { classified: 0, dnf: 1, dsq: 2, dns: 3 }
+      const orderA = statusOrder[a._draft.status] ?? 4
+      const orderB = statusOrder[b._draft.status] ?? 4
+      if (orderA !== orderB) return orderA - orderB
+      const posA = officialPositionByKey[a.id] ?? Number.MAX_SAFE_INTEGER
+      const posB = officialPositionByKey[b.id] ?? Number.MAX_SAFE_INTEGER
+      return posA - posB || a._originalIndex - b._originalIndex
+    })
 
   if (loading) {
     return (
@@ -975,6 +1073,35 @@ original_difference: null,
                     </thead>
                     <tbody>
                       {sortedEntries.map(entry => {
+                        if (entry._rowType === 'replacement') {
+                          const replacement = entry._replacement
+                          const originalEntry = entry._originalEntry
+                          const replacementDriver = entry._replacementDriver
+                          const replacementKey = entry.id
+                          const updateReplacement = (field, value) => setReplacementDrafts(current => current.map(item => item.entryId === replacement.entryId ? { ...item, [field]: value } : item))
+                          const replacementDNS = replacement.status === 'dns'
+                          return (
+                            <tr key={replacementKey} className="admin-results-replacement-row">
+                              <td><div className="admin-results-driver">
+                                <span className={`admin-results-official-position ${Number(officialPositionByKey[replacementKey]) === 1 ? 'position-gold' : Number(officialPositionByKey[replacementKey]) === 2 ? 'position-silver' : Number(officialPositionByKey[replacementKey]) === 3 ? 'position-bronze' : 'position-standard'}`}>{officialPositionByKey[replacementKey] ?? '—'}</span>
+                                {replacementDriver?.photo_path ? <img src={getPhotoUrl(replacementDriver.photo_path)} alt={replacement.name} /> : <div className="admin-results-driver-placeholder">ORU</div>}
+                                <div><strong>{replacement.name}</strong><small>Reemplazo de {originalEntry.drivers?.name || 'titular'}</small></div>
+                              </div></td>
+                              <td>{replacement.gt7Id}</td>
+                              <td><div className="admin-results-team">{originalEntry.teams?.logo_path && <img src={getPhotoUrl(originalEntry.teams.logo_path)} alt={originalEntry.teams.name} />}{originalEntry.teams?.name || 'Sin equipo'}</div></td>
+                              <td className="art-col-position"><input className="admin-results-entry-input numeric" type="number" min="1" value={replacement.originalPosition} disabled={replacementDNS} onChange={event => updateReplacement('originalPosition', event.target.value)} /></td>
+                              <td className="art-col-time"><input className="admin-results-entry-input time" value={replacement.originalTime} disabled={replacementDNS} placeholder="Tiempo / diferencia" onChange={event => updateReplacement('originalTime', event.target.value)} /></td>
+                              <td className="art-col-adjusted"><strong>{getAdjustedTime(replacement.originalTime, getEffectiveTimePenalty(replacement))}</strong></td>
+                              <td><select className="admin-results-entry-select" value={replacement.status} onChange={event => updateReplacement('status', event.target.value)}><option value="classified">Clasificado</option><option value="dnf">DNF</option><option value="dns">DNS</option><option value="dsq">DSQ</option></select></td>
+                              <td className="admin-results-role-cell"><span className="admin-results-reserve-tag">REEMPLAZO</span></td>
+                              <td className="admin-results-check-cell"><input type="checkbox" checked={replacement.isPole} disabled={replacementDNS} onChange={event => updateReplacement('isPole', event.target.checked)} /></td>
+                              <td className="admin-results-check-cell"><input type="checkbox" checked={replacement.isFastestLap} disabled={replacementDNS} onChange={event => updateReplacement('isFastestLap', event.target.checked)} /></td>
+                              <td><input className="admin-results-entry-input numeric" type="number" min="0" value={replacement.timePenaltySeconds} disabled={replacementDNS || hasLapResult(replacement.originalTime)} onChange={event => updateReplacement('timePenaltySeconds', event.target.value)} /></td>
+                              <td><input className="admin-results-entry-input numeric" type="number" min="0" value={replacement.pointsDeduction} disabled={replacementDNS} onChange={event => updateReplacement('pointsDeduction', event.target.value)} /></td>
+                              <td className="admin-results-points-cell">{getDraftPoints(replacement, officialPositionByKey[replacementKey])}</td>
+                            </tr>
+                          )
+                        }
                         const driver = entry.drivers
                         const team = entry.teams
                         const draft = getResultDraft(entry.id)
@@ -1250,14 +1377,31 @@ original_difference: null,
                   )}
                 </div>
                 <div className="admin-results-entry-summary">
-                  <span>PILOTOS INCLUIDOS: <strong>{entries.length + reserveDrafts.length}</strong></span>
+                  <span>PILOTOS INCLUIDOS: <strong>{entries.length + reserveDrafts.length + replacementDrafts.length}</strong></span>
                   <span>PUNTOS INDIVIDUALES PRELIMINARES: <strong>{entries.reduce(
   (sum, entry) => sum + getDraftPoints(getResultDraft(entry.id), officialPositionByKey[entry.id]),
   0
-) + reserveDrafts.reduce(
+) + replacementDrafts.reduce((sum, replacement) => sum + getDraftPoints(replacement, officialPositionByKey[`replacement-${replacement.entryId}`]), 0) + reserveDrafts.reduce(
   (sum, reserve) => sum + getDraftPoints(reserve, officialPositionByKey[reserve.id]),
   0
 )}</strong></span>
+                </div>
+                <div className="admin-results-reserve-panel admin-results-replacement-panel">
+                  <h3>AÑADIR REEMPLAZO PARA ESTA CARRERA</h3>
+                  <p>El titular quedará como DNS. El reemplazo sumará puntos individuales y para el equipo del titular.</p>
+                  <div className="admin-results-reserve-fields">
+                    <select value={replacementForm.entryId} onChange={event => setReplacementForm(current => ({ ...current, entryId: event.target.value }))}>
+                      <option value="">Seleccionar titular...</option>
+                      {entries.filter(entry => !replacementDrafts.some(item => item.entryId === entry.id)).map(entry => <option key={entry.id} value={entry.id}>{entry.drivers?.name || 'Piloto'} · {entry.teams?.name || 'Sin equipo'}</option>)}
+                    </select>
+                    <select value={replacementForm.driverId} onChange={event => setReplacementForm(current => ({ ...current, driverId: event.target.value }))}>
+                      <option value="">Seleccionar piloto reemplazo...</option>
+                      {driverCatalog.filter(driver => driver.id !== entries.find(entry => entry.id === replacementForm.entryId)?.driver_id && !reserveDrafts.some(item => item.driverId === driver.id) && !replacementDrafts.some(item => item.driverId === driver.id) && !entries.some(entry => entry.id !== replacementForm.entryId && (entry.driver_id === driver.id || reliefCandidates.some(candidate => candidate.id === getResultDraft(entry.id).reliefEntryId && candidate.driver_id === driver.id)))).map(driver => <option key={driver.id} value={driver.id}>{driver.name} · {driver.gt7_id || 'Sin GT7 ID'}</option>)}
+                    </select>
+                    <button type="button" onClick={addReplacement} disabled={!replacementForm.entryId || !replacementForm.driverId}>AÑADIR REEMPLAZO</button>
+                  </div>
+                  {replacementDrafts.length > 0 && <p className="admin-results-replacement-note">Los reemplazos ya aparecen en la tabla superior. Puedes editar allí sus resultados o quitarlos desde aquí.</p>}
+                  {replacementDrafts.map(item => <div className="admin-results-replacement-item" key={item.entryId}><span>{entries.find(entry => entry.id === item.entryId)?.drivers?.name} → <strong>{item.name}</strong></span><button type="button" onClick={() => { setReplacementDrafts(current => current.filter(value => value.entryId !== item.entryId)); setResultDrafts(current => ({ ...current, [item.entryId]: { ...getResultDraft(item.entryId), status: 'classified' } })) }}>Quitar reemplazo</button></div>)}
                 </div>
                 <div className="admin-results-reserve-panel">
                   <h3>AGREGAR PILOTO RESERVA</h3>
