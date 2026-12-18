@@ -340,11 +340,12 @@ async function loadEntries(divisionId) {
 
         supabase.from('race_results')
           .select(`
-            id, entry_id, driver_id, team_id,
-            original_position, race_time, time_gap,
-            status, participation_type,
-            is_pole_position, is_fastest_lap,
-            time_penalty_seconds
+             id, entry_id, driver_id, team_id,
+    original_position, finishing_position,
+    race_time, time_gap,
+    status, participation_type,
+    is_pole_position, is_fastest_lap,
+    time_penalty_seconds
           `)
           .eq('race_id', selectedRace)
       ])
@@ -400,7 +401,9 @@ async function loadEntries(divisionId) {
 
       const resultIsDNS = result.status === 'dns'
       const commonDraft = {
-        originalPosition: resultIsDNS ? '' : (result.original_position ?? ''),
+        originalPosition: resultIsDNS
+  ? ''
+  : (result.original_position ?? result.finishing_position ?? ''),
         originalTime: resultIsDNS ? '' : (result.race_time || result.time_gap || ''),
         originalDifference: '',
         status: result.status || 'classified',
