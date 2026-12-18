@@ -488,6 +488,11 @@ const latestSeasonPosition = latestSeasonHistory.length
     )
   : null
 
+// Solicitud de registro pendiente: se recupera desde Supabase y persiste al recargar.
+const pendingNewDriverRequest = claimRequests.find(
+  request => request.request_type === 'new' && request.status === 'pending'
+)
+
   if (loading) {
     return (
       <div className="mi-cuenta-page">
@@ -773,7 +778,42 @@ const latestSeasonPosition = latestSeasonHistory.length
                 Gestiona tu perfil deportivo y tu sesión de ORU Racing Team.
               </p>
 
-              {!driver && (
+              {!driver && pendingNewDriverRequest && (
+                <div
+                  className="account-request-message"
+                  role="status"
+                  style={{
+                    margin: '18px 0',
+                    padding: '16px',
+                    border: '1px solid rgba(46, 190, 120, 0.55)',
+                    borderLeft: '4px solid #2ebe78',
+                    borderRadius: '8px',
+                    background: 'rgba(46, 190, 120, 0.09)'
+                  }}
+                >
+                  <strong style={{ display: 'block', marginBottom: '7px', color: '#42d68e' }}>
+                    ✓ SOLICITUD DE REGISTRO DE PILOTO ENVIADA
+                  </strong>
+                  <span style={{ display: 'block', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                    Tu solicitud fue recibida correctamente y está pendiente de aprobación administrativa.
+                  </span>
+                  <span style={{
+                    display: 'inline-block',
+                    marginTop: '10px',
+                    padding: '5px 9px',
+                    borderRadius: '4px',
+                    background: 'rgba(230, 170, 55, 0.14)',
+                    color: '#f0bd58',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em'
+                  }}>
+                    PENDIENTE DE REVISIÓN
+                  </span>
+                </div>
+              )}
+
+              {!driver && !pendingNewDriverRequest && (
                 <div className="account-action-buttons">
                   <button
                     type="button"
