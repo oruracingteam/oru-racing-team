@@ -810,9 +810,14 @@ const teamStandingsQuery = supabase
             </p>
           </div>
 
-          <a href="#discord" className="discord-button large">
-            ◉ Unirme a ORU Racing
-          </a>
+          <a
+  href="https://discord.gg/cG3g6rvbW"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="discord-button large"
+>
+  ◉ Unirme a ORU Racing
+</a>
         </section>
 
         {/* BUSCADOR */}
