@@ -207,3 +207,34 @@
     font-size: 9px;
   }
 }
+
+
+/* Corrección de alineación de las tarjetas del Salón de la Fama en móvil */
+@media (max-width: 650px) {
+  .hall-winner-main {
+    align-items: flex-start;
+  }
+
+  .hall-photo {
+    margin-top: 0;
+  }
+
+  .hall-driver-name {
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 0;
+  }
+
+  .hall-driver-name strong,
+  .hall-driver-name .hall-driver-country,
+  .hall-driver-ids,
+  .hall-driver-name .hall-driver-team {
+    width: 100%;
+    text-align: left;
+  }
+
+  .hall-winner-medal {
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+}
