@@ -7,13 +7,13 @@ import {
   Users,
   ClipboardList,
   UserCog,
-  Flag
+  Flag,
+  Trophy
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import AuthButton from './AuthButton'
 import SearchOverlay from '../pages/Search'
-
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -105,22 +105,13 @@ function SiteHeader() {
             Clasificaciones
           </Link>
 
-          {/*
-<Link
-  to="/temporadas/9/pilotos"
-  onClick={closeMenu}
->
-  Pilotos
-</Link>
-*/}
-
           <Link to="/noticias" onClick={closeMenu}>
             Noticias
           </Link>
 
           <Link to="/palmares" onClick={closeMenu}>
-  Palmarés
-</Link>
+            Palmarés
+          </Link>
 
           {canManage && (
             <div className="admin-nav-container">
@@ -143,19 +134,20 @@ function SiteHeader() {
 
                   <Link
                     to="/admin/solicitudes"
-                    
                     onClick={closeMenu}
                   >
                     <ClipboardList size={16} />
                     SOLICITUDES
                   </Link>
-<Link
-  to="/admin/resultados"
-  onClick={closeMenu}
->
-  <Flag size={16} />
-  GESTIÓN DE RESULTADOS
-</Link>
+
+                  <Link
+                    to="/admin/resultados"
+                    onClick={closeMenu}
+                  >
+                    <Flag size={16} />
+                    GESTIÓN DE RESULTADOS
+                  </Link>
+
                   <Link
                     to="/admin/pilotos"
                     onClick={closeMenu}
@@ -164,20 +156,22 @@ function SiteHeader() {
                     GESTIÓN DE PILOTOS
                   </Link>
 
+                  <Link
+                    to="/admin/campeones"
+                    onClick={closeMenu}
+                  >
+                    <Trophy size={16} />
+                    GESTIÓN DE CAMPEONES
+                  </Link>
+
                   {isOwner && (
                     <Link
                       to="/admin/usuarios"
                       onClick={closeMenu}
                     >
-
-                      <Link to="/admin/campeones" onClick={closeMenu}>
-  <Trophy size={16} />
-  GESTIÓN DE CAMPEONES
-</Link>
                       <UserCog size={16} />
                       GESTIÓN DE USUARIOS
                     </Link>
-                    
                   )}
 
                 </div>
