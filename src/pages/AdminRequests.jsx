@@ -194,6 +194,11 @@ const editRequests = requests.filter(
   item => item.request_type === 'edit'
 )
 
+const newDriverRequests = requests.filter(item => {
+  const type = item.request_type || (!item.driver_id ? 'new' : 'claim')
+  return type === 'new'
+})
+
   return (
     <div className="admin-requests-page">
       <div className="admin-requests-header">
@@ -240,6 +245,12 @@ const editRequests = requests.filter(
     <strong>{editRequests.length}</strong>
     <span>EDICIONES DE PERFIL</span>
   </div>
+</div>
+
+<div>
+  <UserRound size={22} />
+  <strong>{newDriverRequests.length}</strong>
+  <span>NUEVOS REGISTROS</span>
 </div>
 
       <section className="admin-requests-list">
@@ -351,7 +362,7 @@ const editRequests = requests.filter(
                       <td className="admin-table-actions">
                         {isPending ? (
                           <>
-                            {(request.driver_id || isEditRequest) && (
+                            {(request.driver_id || isEditRequest || isNewDriver) && (
                               <button
                                 className="admin-approve-button"
                                 disabled={isProcessing}

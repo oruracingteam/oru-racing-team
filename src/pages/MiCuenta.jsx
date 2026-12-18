@@ -18,6 +18,45 @@ import {
 import { supabase } from '../lib/supabase'
 import './MiCuenta.css'
 
+// Comprime imágenes en el navegador a WebP, con un máximo de 800 px por lado.
+async function compressPilotPhoto(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    throw new Error('Selecciona un archivo de imagen válido.')
+  }
+
+  const image = await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen.')) }
+    img.src = url
+  })
+
+  const canvas = document.createElement('canvas')
+  const scale = Math.min(1, 800 / Math.max(image.width, image.height))
+  canvas.width = Math.max(1, Math.round(image.width * scale))
+  canvas.height = Math.max(1, Math.round(image.height * scale))
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('No se pudo procesar la imagen.')
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+  const toBlob = quality => new Promise(resolve =>
+    canvas.toBlob(resolve, 'image/webp', quality)
+  )
+
+  let blob = null
+  for (const quality of [0.78, 0.68, 0.58, 0.48, 0.38]) {
+    blob = await toBlob(quality)
+    if (blob && blob.size <= 200 * 1024) break
+  }
+
+  if (!blob) throw new Error('No se pudo comprimir la imagen.')
+  if (blob.size > 200 * 1024) {
+    throw new Error('La imagen sigue siendo demasiado pesada. Selecciona una imagen más pequeña.')
+  }
+  return blob
+}
+
 function MiCuenta() {
   const navigate = useNavigate()
 
@@ -33,6 +72,9 @@ const [selectedDriverId, setSelectedDriverId] = useState('')
 const [requestedName, setRequestedName] = useState('')
 const [requestedCountry, setRequestedCountry] = useState('')
 const [requestedPsnId, setRequestedPsnId] = useState('')
+const [requestedGt7Id, setRequestedGt7Id] = useState('')
+const [requestedPhoto, setRequestedPhoto] = useState(null)
+const [requestedPhotoPreview, setRequestedPhotoPreview] = useState('')
 const [submittingRequest, setSubmittingRequest] = useState(false)
 const [requestMessage, setRequestMessage] = useState('')
 const [loading, setLoading] = useState(true)
@@ -89,7 +131,7 @@ const [loading, setLoading] = useState(true)
       // Cargar solicitudes realizadas por este usuario
 const { data: requests, error: requestsError } = await supabase
   .from('driver_claim_requests')
-  .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
+  .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
   .eq('user_id', currentUser.id)
   .order('created_at', { ascending: false })
 
@@ -224,76 +266,87 @@ if (entriesError) {
   }, [])
 
   async function handleRequestSubmit(event) {
-  event.preventDefault()
+    event.preventDefault()
+    if (submittingRequest || !user) return
 
-  if (submittingRequest || !user) return
+    setRequestMessage('')
 
-  setRequestMessage('')
+    if (claimRequests.some(request => request.status === 'pending')) {
+      setRequestMessage('Ya tienes una solicitud pendiente de revisión.')
+      return
+    }
+    if (requestMode === 'claim' && !selectedDriverId) {
+      setRequestMessage('Selecciona un piloto.')
+      return
+    }
+    if (requestMode === 'new' && !requestedName.trim()) {
+      setRequestMessage('Escribe el nombre del piloto.')
+      return
+    }
 
-  if (claimRequests.some(request => request.status === 'pending')) {
-    setRequestMessage('Ya tienes una solicitud pendiente de revisión.')
-    return
+    setSubmittingRequest(true)
+    let uploadedPhotoPath = null
+
+    try {
+      if (requestMode === 'new' && requestedPhoto) {
+        const compressedPhoto = await compressPilotPhoto(requestedPhoto)
+        uploadedPhotoPath = `pilots/pending-${user.id}-${Date.now()}.webp`
+        const { error: uploadError } = await supabase.storage
+          .from('oru-assets')
+          .upload(uploadedPhotoPath, compressedPhoto, {
+            contentType: 'image/webp',
+            cacheControl: '31536000',
+            upsert: false
+          })
+        if (uploadError) throw uploadError
+      }
+
+      const requestData = {
+        user_id: user.id,
+        driver_id: requestMode === 'claim' ? selectedDriverId : null,
+        request_type: requestMode,
+        requested_name: requestMode === 'new' ? requestedName.trim() : null,
+        requested_country: requestMode === 'new' ? requestedCountry.trim() || null : null,
+        requested_psn_id: requestMode === 'new' ? requestedPsnId.trim() || null : null,
+        requested_gt7_id: requestMode === 'new' ? requestedGt7Id.trim() || null : null,
+        requested_photo_path: requestMode === 'new' ? uploadedPhotoPath : null,
+        status: 'pending'
+      }
+
+      const { error: insertError } = await supabase
+        .from('driver_claim_requests')
+        .insert(requestData)
+      if (insertError) throw insertError
+
+      const { data: updatedRequests, error: reloadError } = await supabase
+        .from('driver_claim_requests')
+        .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+      if (reloadError) {
+        console.error('Solicitud enviada, pero no se pudo actualizar la lista:', reloadError)
+      } else {
+        setClaimRequests(updatedRequests || [])
+      }
+      setSelectedDriverId('')
+      setRequestedName('')
+      setRequestedCountry('')
+      setRequestedPsnId('')
+      setRequestedGt7Id('')
+      setRequestedPhoto(null)
+      setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return '' })
+      setRequestMode(null)
+      setRequestMessage('¡Solicitud enviada correctamente! Está pendiente de revisión.')
+    } catch (err) {
+      console.error('Error enviando solicitud:', err)
+      if (uploadedPhotoPath) {
+        await supabase.storage.from('oru-assets').remove([uploadedPhotoPath])
+      }
+      setRequestMessage(err.message || 'No se pudo enviar la solicitud. Comprueba los datos e inténtalo de nuevo.')
+    } finally {
+      setSubmittingRequest(false)
+    }
   }
-
-  if (requestMode === 'claim' && !selectedDriverId) {
-    setRequestMessage('Selecciona un piloto.')
-    return
-  }
-
-  if (requestMode === 'new' && !requestedName.trim()) {
-    setRequestMessage('Escribe el nombre del piloto.')
-    return
-  }
-
-  setSubmittingRequest(true)
-
-  const requestData = {
-    user_id: user.id,
-    driver_id: requestMode === 'claim' ? selectedDriverId : null,
-    requested_name: requestMode === 'new' ? requestedName.trim() : null,
-    requested_country: requestMode === 'new'
-      ? requestedCountry.trim() || null
-      : null,
-    requested_psn_id: requestMode === 'new'
-      ? requestedPsnId.trim() || null
-      : null,
-    status: 'pending'
-  }
-
-  const { error: insertError } = await supabase
-    .from('driver_claim_requests')
-    .insert(requestData)
-
-  if (insertError) {
-    console.error('Error enviando solicitud:', insertError)
-
-    setRequestMessage(
-      'No se pudo enviar la solicitud. Comprueba si ya tienes una solicitud pendiente.'
-    )
-
-    setSubmittingRequest(false)
-    return
-  }
-
-  const { data: updatedRequests, error: reloadError } = await supabase
-    .from('driver_claim_requests')
-    .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-
-  if (!reloadError) {
-    setClaimRequests(updatedRequests || [])
-  }
-
-  setSelectedDriverId('')
-  setRequestedName('')
-  setRequestedCountry('')
-  setRequestedPsnId('')
-  setRequestMode(null)
-  setRequestMessage('¡Solicitud enviada correctamente! Está pendiente de revisión.')
-
-  setSubmittingRequest(false)
-}
   async function handleLogout() {
     if (loggingOut) return
 
@@ -360,13 +413,15 @@ if (entriesError) {
 
       const { data: updatedRequests, error: reloadError } = await supabase
         .from('driver_claim_requests')
-        .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
+        .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
 
-      if (reloadError) throw reloadError
-
-      setClaimRequests(updatedRequests || [])
+      if (reloadError) {
+        console.error('Solicitud enviada, pero no se pudo actualizar la lista:', reloadError)
+      } else {
+        setClaimRequests(updatedRequests || [])
+      }
       setIsEditingDriver(false)
       setRequestMessage('¡Solicitud de edición enviada correctamente! Los cambios se aplicarán cuando un administrador la apruebe.')
       setDriverEditMessage('')
@@ -643,6 +698,41 @@ const latestSeasonPosition = latestSeasonHistory.length
             onChange={event => setRequestedPsnId(event.target.value)}
             placeholder="Tu PSN ID"
           />
+
+          <label htmlFor="requested-gt7">GT7 ID</label>
+          <input
+            id="requested-gt7"
+            value={requestedGt7Id}
+            onChange={event => setRequestedGt7Id(event.target.value)}
+            placeholder="Tu GT7 ID"
+            maxLength={100}
+          />
+
+          <label htmlFor="requested-photo">Fotografía del piloto (opcional)</label>
+          <input
+            id="requested-photo"
+            type="file"
+            accept="image/*"
+            onChange={event => {
+              const file = event.target.files?.[0] || null
+              setRequestedPhoto(file)
+              setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return file ? URL.createObjectURL(file) : '' })
+              setRequestMessage('')
+            }}
+          />
+          <small>Se convertirá a WebP, se ajustará a 800 × 800 px y se limitará a 200 KB.</small>
+          {requestedPhotoPreview && (
+            <div className="account-request-photo-preview">
+              <img src={requestedPhotoPreview} alt="Vista previa de la fotografía del piloto" style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8 }} />
+              <button
+                type="button"
+                className="account-action-button account-action-secondary"
+                onClick={() => { setRequestedPhoto(null); setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return '' }); const input = document.getElementById('requested-photo'); if (input) input.value = '' }}
+              >
+                QUITAR FOTO
+              </button>
+            </div>
+          )}
         </>
       )}
 
@@ -661,7 +751,7 @@ const latestSeasonPosition = latestSeasonHistory.length
       <button
         type="button"
         className="account-action-button account-action-secondary"
-        onClick={() => setRequestMode(null)}
+        onClick={() => { setRequestMode(null); setRequestedPhoto(null); setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return '' }) }}
         disabled={submittingRequest}
       >
         CANCELAR
