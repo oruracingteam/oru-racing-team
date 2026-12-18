@@ -190,7 +190,7 @@ function Palmares() {
           <div className="palmares-section-heading hall-heading">
             <div>
               <span className="palmares-section-kicker">EL LEGADO</span>
-              <h2><Crown /> Salón de la Fama</h2>
+              <h2><Crown /> SALÓN DE LOS CAMPEONES</h2>
               <p>Los campeones que han hecho historia en ORU.</p>
             </div>
             <span className="palmares-count">{champions.length} TÍTULOS</span>
