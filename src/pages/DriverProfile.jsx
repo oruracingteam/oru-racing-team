@@ -53,11 +53,13 @@ function DriverProfile() {
   const [driver, setDriver] = useState(null)
   const [history, setHistory] = useState([])
   const [statistics, setStatistics] = useState({
-    points: 0,
-    victories: 0,
-    podiums: 0,
-    races: 0
-  })
+  points: 0,
+  victories: 0,
+  podiums: 0,
+  races: 0,
+  fastestLaps: 0,
+  poles: 0
+})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -293,6 +295,14 @@ const penaltyMap = Object.fromEntries(
           result => Number(result.finishing_position) === 1
         ).length
 
+        const totalFastestLaps = allPilotResults.filter(
+  result => result.is_fastest_lap === true
+).length
+
+const totalPoles = allPilotResults.filter(
+  result => result.is_pole_position === true
+).length
+
         const totalPodiums = classifiedResults.filter(
           result => Number(result.finishing_position) <= 3 &&
             Number(result.finishing_position) >= 1
@@ -303,11 +313,13 @@ const penaltyMap = Object.fromEntries(
         setDriver(driverData)
         setHistory(historyData)
         setStatistics({
-          points: totalPoints,
-          victories: totalVictories,
-          podiums: totalPodiums,
-          races: allPilotResults.length
-        })
+  points: totalPoints,
+  victories: totalVictories,
+  podiums: totalPodiums,
+  races: allPilotResults.length,
+  fastestLaps: totalFastestLaps,
+  poles: totalPoles
+})
 
       } catch (err) {
         console.error('Error cargando perfil:', err)
@@ -435,14 +447,14 @@ const penaltyMap = Object.fromEntries(
 
           <div className="public-driver-stats-grid">
             <div className="public-driver-stat">
-              <strong>{statistics.points}</strong>
-              <span>Puntos</span>
-            </div>
+  <strong>{statistics.fastestLaps}</strong>
+  <span>Vueltas rápidas</span>
+</div>
 
-            <div className="public-driver-stat">
-              <strong>{statistics.victories}</strong>
-              <span>Victorias</span>
-            </div>
+<div className="public-driver-stat">
+  <strong>{statistics.poles}</strong>
+  <span>Pole positions</span>
+</div>
 
             <div className="public-driver-stat">
               <strong>{statistics.podiums}</strong>

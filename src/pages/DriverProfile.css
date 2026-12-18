@@ -154,29 +154,34 @@
   font-size: 20px;
 }
 
+
 /* ESTADÍSTICAS */
 
 .public-driver-stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 25px;
 }
 
 .public-driver-stat {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 8px;
+  text-align: center;
 }
 
 .public-driver-stat strong {
   color: #fff;
   font-size: 32px;
+  line-height: 1.1;
 }
 
 .public-driver-stat span {
   color: #b9b9c0;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .public-driver-stats-note {
@@ -322,16 +327,21 @@
     padding: 19px;
   }
 
-  .public-driver-stats-grid {
-    gap: 12px;
+   .public-driver-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
   }
 
-  .public-driver-stat {
-    padding: 8px;
+   .public-driver-stat {
+    padding: 10px 5px;
   }
 
-  .public-driver-stat strong {
+   .public-driver-stat strong {
     font-size: 27px;
+  }
+
+.public-driver-stat span {
+    font-size: 12px;
   }
 
   .public-driver-season {

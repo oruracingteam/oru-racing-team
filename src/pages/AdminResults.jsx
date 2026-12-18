@@ -536,9 +536,9 @@ original_difference: null,
       entry_id: null,
       driver_id: reserve.driverId,
       team_id: null,
-      original_position: reserve.originalPosition
-        ? Number(reserve.originalPosition)
-        : null,
+      original_position: reserve.status === 'classified'
+  ? officialPositionByKey[reserve.id] ?? null
+  : null,
       original_time: reserve.originalTime || null,
       original_difference: null,
       status: reserve.status,

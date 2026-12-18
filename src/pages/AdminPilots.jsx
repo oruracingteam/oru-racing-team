@@ -9,9 +9,49 @@ import {
   X,
   Save,
   AlertCircle,
-  UserRound
+  UserRound,
+  UserPlus
 } from 'lucide-react'
 import './AdminPilots.css'
+
+
+async function compressPilotPhoto(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    throw new Error('Selecciona un archivo de imagen válido.')
+  }
+
+  const image = await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen.')) }
+    img.src = url
+  })
+
+  const canvas = document.createElement('canvas')
+  const scale = Math.min(1, 800 / Math.max(image.width, image.height))
+  canvas.width = Math.max(1, Math.round(image.width * scale))
+  canvas.height = Math.max(1, Math.round(image.height * scale))
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('No se pudo procesar la imagen.')
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+  const toBlob = quality => new Promise(resolve =>
+    canvas.toBlob(resolve, 'image/webp', quality)
+  )
+
+  let blob = null
+  for (const quality of [0.78, 0.68, 0.58, 0.48, 0.38]) {
+    blob = await toBlob(quality)
+    if (blob && blob.size <= 200 * 1024) break
+  }
+
+  if (!blob) throw new Error('No se pudo comprimir la imagen.')
+  if (blob.size > 200 * 1024) {
+    throw new Error('La imagen sigue siendo demasiado pesada. Selecciona una imagen más pequeña.')
+  }
+  return blob
+}
 
 function AdminPilots() {
   const [loading, setLoading] = useState(true)
@@ -22,6 +62,15 @@ function AdminPilots() {
   const [success, setSuccess] = useState('')
   const [selectedPilot, setSelectedPilot] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [creatingPilot, setCreatingPilot] = useState(false)
+  const [newPilotForm, setNewPilotForm] = useState({
+    name: '',
+    country: '',
+    psn_id: '',
+    gt7_id: ''
+  })
+  const [newPilotPhoto, setNewPilotPhoto] = useState(null)
+  const [newPilotPhotoPreview, setNewPilotPhotoPreview] = useState('')
   const [changeLogs, setChangeLogs] = useState([])
 const [loadingLogs, setLoadingLogs] = useState(false)
 const [logsError, setLogsError] = useState('')
@@ -247,6 +296,101 @@ if (updateError) throw updateError
     }
   }
 
+
+  function openCreatePilot() {
+    setError('')
+    setSuccess('')
+    setNewPilotForm({ name: '', country: '', psn_id: '', gt7_id: '' })
+    setNewPilotPhoto(null)
+    setNewPilotPhotoPreview(current => {
+      if (current) URL.revokeObjectURL(current)
+      return ''
+    })
+    setCreatingPilot(true)
+  }
+
+  function closeCreatePilot() {
+    if (saving) return
+    setCreatingPilot(false)
+    setNewPilotPhoto(null)
+    setNewPilotPhotoPreview(current => {
+      if (current) URL.revokeObjectURL(current)
+      return ''
+    })
+  }
+
+  async function handleCreatePilot(event) {
+    event.preventDefault()
+    if (saving) return
+
+    if (!newPilotForm.name.trim()) {
+      setError('El nombre del piloto es obligatorio.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+    setSuccess('')
+    let uploadedPhotoPath = null
+
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser()
+      if (authError || !authData.user) throw new Error('Tu sesión no está disponible.')
+
+      const { data: adminAccess, error: adminError } = await supabase.rpc('is_oru_admin')
+      if (adminError || adminAccess !== true) throw new Error('No tienes permisos de administrador.')
+
+      if (newPilotPhoto) {
+        const compressedPhoto = await compressPilotPhoto(newPilotPhoto)
+        const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.webp`
+        uploadedPhotoPath = `pilots/${uniqueName}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('oru-assets')
+          .upload(uploadedPhotoPath, compressedPhoto, {
+            contentType: 'image/webp',
+            cacheControl: '31536000',
+            upsert: false
+          })
+        if (uploadError) throw uploadError
+      }
+
+      const { data, error: insertError } = await supabase
+        .from('drivers')
+        .insert({
+          name: newPilotForm.name.trim(),
+          country: newPilotForm.country.trim() || null,
+          psn_id: newPilotForm.psn_id.trim() || null,
+          gt7_id: newPilotForm.gt7_id.trim() || null,
+          photo_path: uploadedPhotoPath,
+          is_active: true
+        })
+        .select('id, name, country, photo_path, is_active, psn_id, gt7_id')
+        .single()
+
+      if (insertError) throw insertError
+
+      setPilots(current => [...current, data].sort((a, b) => a.name.localeCompare(b.name, 'es')))
+      setSearch('')
+      setCreatingPilot(false)
+      setNewPilotForm({ name: '', country: '', psn_id: '', gt7_id: '' })
+      setNewPilotPhoto(null)
+      setNewPilotPhotoPreview(current => {
+        if (current) URL.revokeObjectURL(current)
+        return ''
+      })
+      setSuccess(`El piloto ${data.name} se creó correctamente.`)
+    } catch (err) {
+      console.error('Error creando piloto:', err)
+      if (uploadedPhotoPath) {
+        await supabase.storage.from('oru-assets').remove([uploadedPhotoPath])
+      }
+      setError(err.message || 'No se pudo crear el piloto.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   if (loading) {
     return (
       <section className="admin-pilots-page">
@@ -340,14 +484,25 @@ if (updateError) throw updateError
           <p>Administra la información de los pilotos registrados.</p>
         </div>
 
-        <button
-          className="admin-pilots-refresh"
-          onClick={loadPilots}
-          disabled={loading}
-        >
-          <RefreshCw size={16} />
-          ACTUALIZAR
-        </button>
+        <div className="admin-pilots-header-actions">
+          <button
+            className="admin-pilots-edit"
+            type="button"
+            onClick={openCreatePilot}
+            disabled={saving}
+          >
+            <UserPlus size={15} />
+            CREAR PILOTO
+          </button>
+          <button
+            className="admin-pilots-refresh"
+            onClick={loadPilots}
+            disabled={loading || saving}
+          >
+            <RefreshCw size={16} />
+            ACTUALIZAR
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -455,6 +610,120 @@ if (updateError) throw updateError
           </div>
         )}
       </div>
+
+      {creatingPilot && (
+        <div className="admin-pilots-modal-overlay" onClick={closeCreatePilot}>
+          <div
+            className="admin-pilots-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="admin-pilots-modal-header">
+              <div>
+                <span>ORU RACING TEAM · ADMINISTRACIÓN</span>
+                <h2>CREAR PILOTO</h2>
+              </div>
+              <button type="button" onClick={closeCreatePilot} disabled={saving}>
+                <X size={21} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreatePilot}>
+              <div className="admin-pilots-modal-content">
+                <label>
+                  NOMBRE DEPORTIVO *
+                  <input
+                    value={newPilotForm.name}
+                    onChange={event => setNewPilotForm(current => ({ ...current, name: event.target.value }))}
+                    placeholder="Nombre completo"
+                    required
+                    maxLength={120}
+                  />
+                </label>
+
+                <label>
+                  PAÍS
+                  <input
+                    value={newPilotForm.country}
+                    onChange={event => setNewPilotForm(current => ({ ...current, country: event.target.value }))}
+                    placeholder="Ej. Honduras"
+                  />
+                </label>
+
+                <label>
+                  PLAYSTATION NETWORK ID
+                  <input
+                    value={newPilotForm.psn_id}
+                    onChange={event => setNewPilotForm(current => ({ ...current, psn_id: event.target.value }))}
+                    placeholder="PSN ID"
+                  />
+                </label>
+
+                <label>
+                  GRAN TURISMO 7 ID
+                  <input
+                    value={newPilotForm.gt7_id}
+                    onChange={event => setNewPilotForm(current => ({ ...current, gt7_id: event.target.value }))}
+                    placeholder="GT7 ID"
+                    maxLength={100}
+                  />
+                </label>
+
+                <label>
+                  FOTOGRAFÍA DEL PILOTO (OPCIONAL)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={event => {
+                      const file = event.target.files?.[0] || null
+                      setNewPilotPhoto(file)
+                      setNewPilotPhotoPreview(current => {
+                        if (current) URL.revokeObjectURL(current)
+                        return file ? URL.createObjectURL(file) : ''
+                      })
+                    }}
+                  />
+                  <small>Se convertirá a WebP, se ajustará a 800 × 800 px y se limitará a 200 KB.</small>
+                </label>
+
+                {newPilotPhotoPreview && (
+                  <div className="admin-pilots-edit-identity">
+                    <img src={newPilotPhotoPreview} alt="Vista previa de la fotografía" />
+                    <div>
+                      <strong>Vista previa</strong>
+                      <button
+                        type="button"
+                        className="admin-pilots-cancel"
+                        onClick={() => {
+                          setNewPilotPhoto(null)
+                          setNewPilotPhotoPreview(current => {
+                            if (current) URL.revokeObjectURL(current)
+                            return ''
+                          })
+                        }}
+                        disabled={saving}
+                      >
+                        QUITAR FOTO
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="admin-pilots-modal-actions">
+                <button type="button" className="admin-pilots-cancel" onClick={closeCreatePilot} disabled={saving}>
+                  CANCELAR
+                </button>
+                <button type="submit" className="admin-pilots-save" disabled={saving}>
+                  <Save size={16} />
+                  {saving ? 'CREANDO...' : 'CREAR PILOTO'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {selectedPilot && (
         <div

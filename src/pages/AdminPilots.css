@@ -775,3 +775,20 @@
     grid-template-columns: 1fr;
   }
 }
+.admin-pilots-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .admin-pilots-header-actions {
+    width: 100%;
+  }
+
+  .admin-pilots-header-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+}

@@ -118,6 +118,10 @@ function SiteHeader() {
             Noticias
           </Link>
 
+          <Link to="/palmares" onClick={closeMenu}>
+  Palmarés
+</Link>
+
           {canManage && (
             <div className="admin-nav-container">
               <button
