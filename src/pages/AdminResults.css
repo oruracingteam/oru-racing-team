@@ -259,3 +259,603 @@
     padding: 18px;
   }
 }
+/* =========================================================
+   GESTIÓN DE RESULTADOS — ESTILOS MANUALES
+   Tabla de 13 columnas, una sola definición de anchos.
+========================================================= */
+
+/* Área de trabajo */
+.admin-results-page {
+  width: calc(90vw - 48px) !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+
+.admin-results-page .admin-results-race-panel,
+.admin-results-page .admin-results-entries,
+.admin-results-page .admin-results-upload {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tabla: el ancho total corresponde a la suma de sus 13 columnas. */
+.admin-results-entry-table {
+  width: 1835px !important;
+  min-width: 1835px !important;
+  table-layout: fixed !important;
+  border-collapse: collapse;
+}
+
+.admin-results-entry-table th,
+.admin-results-entry-table td {
+  box-sizing: border-box;
+  padding: 10px 9px;
+  vertical-align: middle;
+}
+
+.admin-results-entry-table th {
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+  font-size: 10px;
+}
+
+.admin-results-entry-table th:nth-child(-n+3),
+.admin-results-entry-table td:nth-child(-n+3) {
+  text-align: left;
+}
+
+/* 13 columnas: PILOTO, GT7 ID, EQUIPO, POS, TIEMPO, AJUSTADO,
+   ESTADO, ROL, POLE, V. RÁPIDA, PEN. TIEMPO, DESC. PUNTOS, PTS. */
+.admin-results-entry-table th:nth-child(1),
+.admin-results-entry-table td:nth-child(1) { width: 260px; }
+
+.admin-results-entry-table th:nth-child(2),
+.admin-results-entry-table td:nth-child(2) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(3),
+.admin-results-entry-table td:nth-child(3) { width: 165px; }
+
+.admin-results-entry-table th:nth-child(4),
+.admin-results-entry-table td:nth-child(4) { width: 90px; }
+
+.admin-results-entry-table th:nth-child(5),
+.admin-results-entry-table td:nth-child(5) { width: 180px; }
+
+.admin-results-entry-table th:nth-child(6),
+.admin-results-entry-table td:nth-child(6) { width: 190px; }
+
+.admin-results-entry-table th:nth-child(7),
+.admin-results-entry-table td:nth-child(7) { width: 105px; }
+
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) { width: 165px; }
+
+.admin-results-entry-table th:nth-child(9),
+.admin-results-entry-table td:nth-child(9) { width: 65px; }
+
+.admin-results-entry-table th:nth-child(10),
+.admin-results-entry-table td:nth-child(10) { width: 85px; }
+
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table td:nth-child(11) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(12),
+.admin-results-entry-table td:nth-child(12) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(13),
+.admin-results-entry-table td:nth-child(13) { width: 95px; }
+
+/* Campos de captura */
+.admin-results-entry-input,
+.admin-results-entry-select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 8px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  color: #f3f4f6;
+  background: #171a20;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-results-entry-input.time { min-width: 0; }
+.admin-results-entry-input.numeric { min-width: 0; }
+
+.admin-results-entry-input:disabled,
+.admin-results-entry-select:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+.admin-results-entry-table td:nth-child(4) input,
+.admin-results-entry-table td:nth-child(5) input,
+.admin-results-entry-table td:nth-child(11) input,
+.admin-results-entry-table td:nth-child(12) input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table th:nth-child(12) {
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.admin-results-entry-table td:nth-child(6) {
+  text-align: left;
+  padding-left: 20px;
+}
+
+.admin-results-entry-table td:nth-child(6) strong {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Pilotos y equipos */
+.admin-results-driver {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 5px;
+}
+
+.admin-results-driver img {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.admin-results-driver strong {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.admin-results-driver-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  border-radius: 50%;
+  background: #252a32;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-results-team {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-results-team img {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Posición oficial y podio */
+.admin-results-official-position {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #080808;
+  border: 1px solid #303030;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.admin-results-official-position.position-gold {
+  color: #493300;
+  background: linear-gradient(145deg, #ffe49a, #d6a52c);
+  border-color: #f4d477;
+  box-shadow: 0 0 9px rgba(230,183,65,.18);
+}
+
+.admin-results-official-position.position-silver {
+  color: #30343a;
+  background: linear-gradient(145deg, #f0f2f4, #aeb7c1);
+  border-color: #dce1e6;
+}
+
+.admin-results-official-position.position-bronze {
+  color: #492714;
+  background: linear-gradient(145deg, #e9ad7c, #a85d32);
+  border-color: #d18a5c;
+}
+
+.admin-results-official-position.position-standard {
+  color: #fff;
+  background: #080808;
+  border-color: #303030;
+}
+
+/* Estado, rol y relevos */
+.admin-results-role-cell {
+  width: 165px;
+  max-width: 165px;
+  box-sizing: border-box;
+}
+
+.admin-results-role-cell select + select {
+  margin-top: 7px;
+}
+
+.admin-results-check-cell {
+  text-align: center;
+}
+
+.admin-results-check-cell input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #d52b39;
+  cursor: pointer;
+}
+
+.admin-results-check-cell input:disabled {
+  cursor: not-allowed;
+  opacity: .3;
+}
+
+.admin-results-points-cell {
+  color: #fff !important;
+  font-weight: 800;
+  text-align: center;
+}
+
+.admin-results-not-participating { opacity: .78; }
+
+/* Reservas */
+.admin-results-reserve-row {
+  background: rgba(214,164,75,.035);
+}
+
+.admin-results-reserve-driver-name {
+  min-width: 0;
+}
+
+.admin-results-reserve-driver-name small,
+.admin-results-reserve-row td:first-child small {
+  display: block;
+  margin-top: 4px;
+  color: #aeb4bf;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-results-reserve-tag {
+  color: #e4bd76;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.admin-results-reserve-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-results-remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: 1px solid rgba(213,43,57,.45);
+  border-radius: 5px;
+  color: #fff;
+  background: rgba(213,43,57,.15);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.admin-results-remove-button:hover { background: #b51f2b; }
+
+.admin-results-reserve-panel {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+}
+
+.admin-results-reserve-panel h3 {
+  margin: 0 0 5px;
+  color: #f3f4f6;
+  font-size: 12px;
+}
+
+.admin-results-reserve-panel p {
+  margin: 0 0 12px;
+  color: #9ba3af;
+  font-size: 12px;
+}
+
+.admin-results-reserve-fields {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 9px;
+}
+
+.admin-results-reserve-fields input,
+.admin-results-reserve-fields select {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  color: #f3f4f6;
+  background: #171a20;
+}
+
+.admin-results-reserve-fields button {
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #b51f2b;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-results-reserve-fields button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.admin-results-reserve-list { display: none; }
+
+/* Resumen */
+.admin-results-entry-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.035);
+  color: #aeb4bf;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-results-entry-summary strong {
+  margin-left: 5px;
+  color: #fff;
+  font-size: 17px;
+}
+
+.admin-results-table-help {
+  margin: 9px 0 0;
+  color: #9ba3af;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Botón guardar */
+.admin-results-page button[type="submit"],
+.admin-results-page .admin-results-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 230px;
+  padding: 14px 28px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 7px;
+  color: #fff;
+  background: linear-gradient(135deg, #c52532, #941923);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(197,37,50,.18);
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.admin-results-page button[type="submit"]:hover,
+.admin-results-page .admin-results-save-button:hover {
+  background: linear-gradient(135deg, #e12d3c, #b51f2b);
+  box-shadow: 0 6px 18px rgba(197,37,50,.3);
+  transform: translateY(-1px);
+}
+
+.admin-results-page button[type="submit"]:active,
+.admin-results-page .admin-results-save-button:active {
+  transform: translateY(0);
+}
+
+.admin-results-page button[type="submit"]:disabled,
+.admin-results-page .admin-results-save-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.admin-results-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-results-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.admin-results-heading-actions .admin-results-save-button {
+  min-width: 230px;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .admin-results-page {
+    width: calc(100vw - 24px);
+    margin-left: calc(50% - 50vw + 12px);
+  }
+}
+
+@media (max-width: 850px) {
+  .admin-results-reserve-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-results-section-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-results-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+
+/* =========================================================
+   FIX: RELEVOS Y COLUMNAS DE LA TABLA
+   Mantiene las columnas legibles; en pantallas estrechas
+   la tabla se desplaza horizontalmente en lugar de comprimirse.
+========================================================= */
+
+.admin-results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-results-entry-table {
+  width: 1875px !important;
+  min-width: 1875px !important;
+  table-layout: fixed !important;
+}
+
+/* Dar más espacio al selector de rol y relevista */
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) {
+  width: 205px !important;
+  min-width: 205px !important;
+}
+
+.admin-results-role-cell {
+  width: 205px !important;
+  min-width: 205px !important;
+  max-width: 205px !important;
+  vertical-align: middle;
+}
+
+.admin-results-role-cell .admin-results-entry-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-results-role-cell .admin-results-entry-select + .admin-results-entry-select {
+  margin-top: 7px;
+}
+
+/* Evitar que la aclaración del relevo invada la columna GT7 ID */
+.admin-results-driver {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-results-driver strong {
+  min-width: 0;
+  max-width: calc(100% - 90px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-results-driver small {
+  display: block;
+  flex: 0 0 calc(100% - 90px);
+  min-width: 0;
+  margin-left: 85px;
+  margin-top: -5px;
+  color: #aeb4bf;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* En móvil no reducir las columnas: permitir desplazamiento horizontal */
+@media (max-width: 900px) {
+  .admin-results-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-results-entry-table {
+    width: 1875px !important;
+    min-width: 1875px !important;
+    table-layout: fixed !important;
+  }
+
+  .admin-results-entry-table th,
+  .admin-results-entry-table td {
+    white-space: normal;
+  }
+
+  .admin-results-role-cell {
+    min-width: 205px !important;
+    width: 205px !important;
+  }
+}

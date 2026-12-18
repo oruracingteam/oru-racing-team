@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Trophy,
   Users,
+  CheckCircle2,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './AdminResults.css'
@@ -29,6 +30,7 @@ function AdminResults() {
   const [reserveSearch, setReserveSearch] = useState('')
   const [seasonEntryDriverIds, setSeasonEntryDriverIds] = useState([])
 const [savingResults, setSavingResults] = useState(false)
+const [completingRace, setCompletingRace] = useState(false)
 const [hasExistingResults, setHasExistingResults] = useState(false)
 const [success, setSuccess] = useState('')
 
@@ -462,6 +464,48 @@ async function loadEntries(divisionId) {
 }
 
 
+async function markRaceCompleted() {
+  if (!selectedRace || !currentRace) return
+
+  if (!hasExistingResults) {
+    setError('Primero debes guardar los resultados de esta carrera.')
+    return
+  }
+
+  const confirmed = window.confirm(
+    '¿Confirmas marcar esta carrera como completada? Esta acción actualizará su estado oficial.'
+  )
+
+  if (!confirmed) return
+
+  setError('')
+  setSuccess('')
+  setCompletingRace(true)
+
+  try {
+    const { error: updateError } = await supabase
+      .from('races')
+      .update({ status: 'completed' })
+      .eq('id', selectedRace)
+
+    if (updateError) throw updateError
+
+    setRaces(current => current.map(race =>
+      race.id === selectedRace
+        ? { ...race, status: 'completed' }
+        : race
+    ))
+
+    setSuccess('La carrera ha sido marcada como completada correctamente.')
+  } catch (err) {
+    console.error('Error completando carrera:', err)
+    setError(err.message || 'No se pudo marcar la carrera como completada.')
+  } finally {
+    setCompletingRace(false)
+  }
+}
+
+
 async function saveRaceResults() {
   if (!selectedRace) return
 
@@ -870,18 +914,39 @@ original_difference: null,
 
               <div className="admin-results-heading-actions">
                 <button
-                type="button"
-                className="admin-results-save-button"
-                onClick={saveRaceResults}
-                disabled={savingResults || loadingEntries}
-              >
-                <span className="admin-results-save-icon">▣</span>
-                {savingResults
-                  ? 'GUARDANDO...'
-                  : hasExistingResults
-                    ? 'ACTUALIZAR RESULTADOS'
-                    : 'GUARDAR RESULTADOS'}
-              </button>
+                  type="button"
+                  className="admin-results-save-button"
+                  onClick={saveRaceResults}
+                  disabled={savingResults || loadingEntries || completingRace}
+                >
+                  <span className="admin-results-save-icon">▣</span>
+                  {savingResults
+                    ? 'GUARDANDO...'
+                    : hasExistingResults
+                      ? 'ACTUALIZAR RESULTADOS'
+                      : 'GUARDAR RESULTADOS'}
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-results-complete-button"
+                  onClick={markRaceCompleted}
+                  disabled={
+                    completingRace || savingResults || loadingEntries ||
+                    !hasExistingResults || currentRace.status === 'completed'
+                  }
+                  title={currentRace.status === 'completed'
+                    ? 'Esta carrera ya está completada'
+                    : 'Marcar esta carrera como completada'}
+                >
+                  <CheckCircle2 size={16} />
+                  {completingRace
+                    ? 'COMPLETANDO...'
+                    : currentRace.status === 'completed'
+                      ? 'CARRERA COMPLETADA'
+                      : 'MARCAR COMO COMPLETADA'}
+                </button>
+
                 <Users size={23} />
               </div>
             </div>
