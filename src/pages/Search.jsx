@@ -390,7 +390,7 @@ function Search({ isOpen, onClose }) {
                       <Link
                         to={
                           season.number === 9
-                            ? '/temporadas/9'
+                            ? '/temporadas/9/clasificaciones'
                             : '/campeonatos'
                         }
                         className="global-search-simple-result"

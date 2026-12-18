@@ -12,17 +12,13 @@
 
   min-height: 100vh;
 
-   background:
-    radial-gradient(
-      ellipse at 85% 5%,
-      rgba(133, 25, 4, .24) 0%,
-      transparent 80%
-    ),
-    linear-gradient(
-      110deg,
-      #090909 0%,
-      #250c0c 55%,
-      #160b0d 100%
+   background: linear-gradient(
+    90deg,
+    #2e0d12 0%,
+    #2c0a10 10%,
+    #1d080b 35%,
+    #010225 65%,
+    #030116 100%
 ) !important;
 }
 

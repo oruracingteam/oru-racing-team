@@ -40,7 +40,7 @@ const [loading, setLoading] = useState(true)
   const [loggingOut, setLoggingOut] = useState(false)
   const [activeMobileSection, setActiveMobileSection] = useState('perfil')
   const [isEditingDriver, setIsEditingDriver] = useState(false)
-  const [driverForm, setDriverForm] = useState({ name: '', country: '', psn_id: '' })
+  const [driverForm, setDriverForm] = useState({ name: '', country: '', psn_id: '', gt7_id: '' })
   const [savingDriver, setSavingDriver] = useState(false)
   const [driverEditMessage, setDriverEditMessage] = useState('')
 
@@ -76,7 +76,7 @@ const [loading, setLoading] = useState(true)
 
         supabase
           .from('drivers')
-          .select('id, name, country, photo_path, psn_id, is_active')
+          .select('id, name, country, photo_path, psn_id, gt7_id, is_active')
           .eq('discord_user_id', currentUser.id)
           .maybeSingle()
       ])
@@ -89,7 +89,7 @@ const [loading, setLoading] = useState(true)
       // Cargar solicitudes realizadas por este usuario
 const { data: requests, error: requestsError } = await supabase
   .from('driver_claim_requests')
-  .select('id, driver_id, requested_name, status, created_at, admin_notes')
+  .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
   .eq('user_id', currentUser.id)
   .order('created_at', { ascending: false })
 
@@ -277,7 +277,7 @@ if (entriesError) {
 
   const { data: updatedRequests, error: reloadError } = await supabase
     .from('driver_claim_requests')
-    .select('id, driver_id, requested_name, status, created_at, admin_notes')
+    .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
@@ -316,7 +316,8 @@ if (entriesError) {
     setDriverForm({
       name: driver.name || '',
       country: driver.country || '',
-      psn_id: driver.psn_id || ''
+      psn_id: driver.psn_id || '',
+      gt7_id: driver.gt7_id || ''
     })
     setDriverEditMessage('')
     setIsEditingDriver(true)
@@ -331,34 +332,47 @@ if (entriesError) {
       return
     }
 
+    if (claimRequests.some(request => request.status === 'pending')) {
+      setDriverEditMessage('Ya tienes una solicitud pendiente de revisión. Espera a que sea atendida antes de enviar otra.')
+      return
+    }
+
     setSavingDriver(true)
     setDriverEditMessage('')
 
     try {
-      // La actualización queda limitada al piloto vinculado a esta cuenta.
-      const { data: updatedDriver, error: updateError } = await supabase
-        .from('drivers')
-        .update({
-          name: driverForm.name.trim(),
-          country: driverForm.country.trim() || null,
-          psn_id: driverForm.psn_id.trim() || null
-        })
-        .eq('id', driver.id)
-        .eq('discord_user_id', user.id)
-        .select('id, name, country, photo_path, psn_id, is_active')
-        .maybeSingle()
-
-      if (updateError) throw updateError
-      if (!updatedDriver) {
-        throw new Error('No se pudo actualizar el perfil vinculado a tu cuenta.')
+      const requestData = {
+        user_id: user.id,
+        driver_id: driver.id,
+        request_type: 'edit',
+        requested_name: driverForm.name.trim(),
+        requested_country: driverForm.country.trim() || null,
+        requested_psn_id: driverForm.psn_id.trim() || null,
+        requested_gt7_id: driverForm.gt7_id.trim() || null,
+        status: 'pending'
       }
 
-      setDriver(updatedDriver)
+      const { error: insertError } = await supabase
+        .from('driver_claim_requests')
+        .insert(requestData)
+
+      if (insertError) throw insertError
+
+      const { data: updatedRequests, error: reloadError } = await supabase
+        .from('driver_claim_requests')
+        .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, status, created_at, admin_notes')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+
+      if (reloadError) throw reloadError
+
+      setClaimRequests(updatedRequests || [])
       setIsEditingDriver(false)
+      setRequestMessage('¡Solicitud de edición enviada correctamente! Los cambios se aplicarán cuando un administrador la apruebe.')
       setDriverEditMessage('')
     } catch (err) {
-      console.error('Error actualizando tu perfil deportivo:', err)
-      setDriverEditMessage(err.message || 'No se pudieron guardar los cambios.')
+      console.error('Error enviando solicitud de edición del perfil:', err)
+      setDriverEditMessage(err.message || 'No se pudo enviar la solicitud de cambios.')
     } finally {
       setSavingDriver(false)
     }
@@ -505,6 +519,7 @@ const latestSeasonPosition = latestSeasonHistory.length
                     <div className="account-hero-details">
                       <span><Flag size={14} /> {driver.country || 'País no registrado'}</span>
                       <span><Users size={14} /> PSN: {driver.psn_id || 'No registrado'}</span>
+                       <span><Users size={14} /> GT7 ID: {driver.gt7_id || 'No registrado'}</span>
                     </div>
                     <span className="account-linked-status">PILOTO VINCULADO</span>
                     <button
@@ -723,6 +738,52 @@ const latestSeasonPosition = latestSeasonHistory.length
                 <LogOut size={16} />
                 {loggingOut ? 'CERRANDO SESIÓN...' : 'CERRAR SESIÓN'}
               </button>
+            </section>
+
+            <section className="account-panel account-requests-panel" data-mobile-section="perfil">
+              <div className="account-panel-heading">
+                <span>MIS SOLICITUDES</span>
+                <History size={17} />
+              </div>
+
+              {claimRequests.length ? (
+                <div className="account-requests-list">
+                  {claimRequests.map(request => (
+                    <article className="account-request-item" key={request.id}>
+                      <div>
+                        <strong>
+                          {request.request_type === 'edit'
+                            ? 'Edición de perfil deportivo'
+                            : request.driver_id
+                              ? 'Reclamo de piloto'
+                              : `Nuevo piloto: ${request.requested_name || 'Sin nombre'}`}
+                        </strong>
+                        <small>
+                          {request.created_at
+                            ? new Date(request.created_at).toLocaleDateString('es-HN')
+                            : ''}
+                        </small>
+                      </div>
+                      <span className={`account-request-status account-request-status-${request.status}`}>
+                        {request.status === 'pending'
+                          ? 'PENDIENTE'
+                          : request.status === 'approved'
+                            ? 'APROBADA'
+                            : request.status === 'rejected'
+                              ? 'RECHAZADA'
+                              : request.status?.toUpperCase() || 'SIN ESTADO'}
+                      </span>
+                      {request.admin_notes && (
+                        <p className="account-request-admin-notes">
+                          Nota del administrador: {request.admin_notes}
+                        </p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="account-actions-description">Todavía no has enviado solicitudes.</p>
+              )}
             </section>
 
           </aside>
@@ -1050,6 +1111,16 @@ const latestSeasonPosition = latestSeasonHistory.length
                   <input
                     value={driverForm.psn_id}
                     onChange={event => setDriverForm(current => ({ ...current, psn_id: event.target.value }))}
+                    maxLength={100}
+                  />
+                </label>
+
+                <label>
+                  GRAN TURISMO 7 ID
+                  <input
+                    value={driverForm.gt7_id}
+                    onChange={event => setDriverForm(current => ({ ...current, gt7_id: event.target.value }))}
+                    placeholder="Tu GT7 ID"
                     maxLength={100}
                   />
                 </label>

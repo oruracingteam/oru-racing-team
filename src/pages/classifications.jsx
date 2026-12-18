@@ -12,6 +12,10 @@ function Classifications() {
   const [selectedPilot, setSelectedPilot] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [seasonId, setSeasonId] = useState(null)
+  const [raceHistory, setRaceHistory] = useState([])
+  const [historyLoading, setHistoryLoading] = useState(false)
+  const [historyError, setHistoryError] = useState('')
 
   function getAssetUrl(path) {
     if (!path) return null
@@ -105,6 +109,8 @@ const formattedDrivers = (driverStandings || []).map(row => {
 
 formattedDrivers.sort((a, b) =>
   (a.division_id || '').localeCompare(b.division_id || '') ||
+  (a.participation_type === 'titular' ? 0 : 1) -
+  (b.participation_type === 'titular' ? 0 : 1) ||
   b.points - a.points ||
   (a.driver?.name || a.driver_name || '').localeCompare(
     b.driver?.name || b.driver_name || ''
@@ -146,6 +152,7 @@ formattedTeams.forEach((row, index) => {
 
       setSeasonNumber(Number(season.season_number))
       setSeasonYear(season.year || null)
+      setSeasonId(season.id)
       setDivisions(divisionData || [])
       setActiveDivision(divisionData?.[0]?.id || '')
       setDrivers(formattedDrivers)
@@ -155,6 +162,161 @@ formattedTeams.forEach((row, index) => {
 
     loadClassifications()
   }, [])
+
+useEffect(() => {
+  let cancelled = false
+
+  async function loadPilotHistory() {
+    if (!selectedPilot || !seasonId || !selectedPilot.driver_id || !selectedPilot.division_id) {
+      setRaceHistory([])
+      return
+    }
+
+    setHistoryLoading(true)
+    setHistoryError('')
+
+    try {
+      // Buscar todas las inscripciones de este piloto en esta división.
+      const { data: entries, error: entriesError } = await supabase
+        .from('season_entries')
+        .select('id')
+        .eq('season_id', seasonId)
+        .eq('division_id', selectedPilot.division_id)
+        .eq('driver_id', selectedPilot.driver_id)
+
+      if (entriesError) throw entriesError
+
+      if (!entries || entries.length === 0) {
+        if (!cancelled) setRaceHistory([])
+        return
+      }
+
+      const entryIds = entries.map(entry => entry.id)
+
+      // Obtener todas las carreras de la división, incluidas las futuras.
+      const { data: races, error: racesError } = await supabase
+        .from('races')
+        .select('*')
+        .eq('season_id', seasonId)
+        .eq('division_id', selectedPilot.division_id)
+        .order('round_number', { ascending: true })
+
+      if (racesError) throw racesError
+
+      if (!races || races.length === 0) {
+        if (!cancelled) setRaceHistory([])
+        return
+      }
+
+      const raceIds = races.map(race => race.id)
+
+      // Consultar resultados de todas las carreras para saber cuáles ya se disputaron.
+      const { data: results, error: resultsError } = await supabase
+        .from('race_results')
+        .select(`
+  id,
+  race_id,
+  entry_id,
+  finishing_position,
+  status,
+  driver_points,
+  points_awarded,
+  time_penalty_seconds,
+  is_pole_position,
+  is_fastest_lap,
+  race_time,
+  time_gap,
+  original_result
+`)
+        .in('race_id', raceIds)
+
+      if (resultsError) throw resultsError
+
+      const resultIds = (results || []).map(result => result.id)
+
+let penalties = []
+
+if (resultIds.length > 0) {
+  const { data, error: penaltiesError } = await supabase
+    .from('penalties')
+    .select(`
+      race_result_id,
+      driver_points_deduction,
+      team_points_deduction
+    `)
+    .in('race_result_id', resultIds)
+
+  if (penaltiesError) throw penaltiesError
+
+  penalties = data || []
+}
+
+const penaltyMap = Object.fromEntries(
+  penalties.map(penalty => [penalty.race_result_id, penalty])
+)
+
+      const allResults = results || []
+
+      const pilotResults = allResults.filter(result =>
+        entryIds.includes(result.entry_id)
+      )
+
+      const history = races.map(race => {
+        const raceResults = allResults.filter(
+          result => result.race_id === race.id
+        )
+
+        const pilotResult = pilotResults.find(
+          result => result.race_id === race.id
+        )
+
+        const completed = raceResults.length > 0
+
+        const penalty = pilotResult
+  ? penaltyMap[pilotResult.id] || null
+  : null
+
+return {
+  id: race.id,
+  round: race.round_number,
+  name:
+    race.track_name ||
+    race.track ||
+    race.circuit_name ||
+    race.name ||
+    `Fecha ${race.round_number}`,
+  completed: raceResults.length > 0,
+  result: pilotResult
+    ? {
+        ...pilotResult,
+        penalty: penaltyMap[pilotResult.id] || null
+      }
+    : null
+}
+      })
+
+      if (!cancelled) {
+        setRaceHistory(history)
+      }
+    } catch (err) {
+      console.error('Error cargando historial del piloto:', err)
+
+      if (!cancelled) {
+        setHistoryError('No se pudo cargar el historial de carreras.')
+      }
+    } finally {
+      if (!cancelled) {
+        setHistoryLoading(false)
+      }
+    }
+  }
+
+  loadPilotHistory()
+
+  return () => {
+    cancelled = true
+  }
+}, [selectedPilot, seasonId])
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -199,16 +361,34 @@ formattedTeams.forEach((row, index) => {
     return ''
   }
 
+function getRaceStatus(result, completed) {
+  if (!completed) return 'PENDIENTE'
+  if (!result) return 'SIN REGISTRO'
+
+  const status = (result.status || '').toLowerCase()
+
+  if (status === 'dnf') return 'DNF'
+  if (status === 'dns') return 'DNS'
+  if (status === 'classified') return 'COMPLETADA'
+
+  return status ? status.toUpperCase() : 'COMPLETADA'
+}
+
+function getRacePosition(result) {
+  if (!result) return '—'
+
+  if (result.status === 'dns') return '—'
+  if (result.finishing_position == null) return '—'
+
+  return `P${result.finishing_position}`
+}
+
   const seasonLabel = seasonNumber ? `TEMPORADA ${seasonNumber}` : 'TEMPORADA'
   const yearLabel = seasonYear || (seasonNumber === 9 ? 2026 : '')
 
   return (
     <section className="content-section standings-section">
-      <div className="section-heading">
-        <div>
-
-        </div>
-      </div>
+      
 
       <div className="classification-tabs">
         <button className={activeTab === 'drivers' ? 'active' : ''} onClick={() => setActiveTab('drivers')}>Pilotos</button>
@@ -223,14 +403,7 @@ formattedTeams.forEach((row, index) => {
         <>
           {activeTab === 'drivers' ? (
             <section className="team-standings">
-              <div className="team-standings-heading">
-                <div>
-                  <span className="section-kicker">CAMPEONATO DE PILOTOS</span>
-                  <h3>Clasificación <span>individual.</span></h3>
-                  <p>Posiciones oficiales por división.</p>
-                </div>
-                <div className="team-trophy">🏆</div>
-              </div>
+              
 
               <div className="classification-divisions">
                 {divisions.map(division => (
@@ -313,14 +486,7 @@ formattedTeams.forEach((row, index) => {
             </section>
           ) : (
             <section className="team-standings">
-              <div className="team-standings-heading">
-                <div>
-                  
-                  <h3>Campeonato de <span>Equipos.</span></h3>
-                  <p>Puntos acumulados de las tres divisiones.</p>
-                </div>
-                <div className="team-trophy">🏆</div>
-              </div>
+              
 
               {teams.length === 0 ? (
                 <div className="team-standings-message">Todavía no hay puntos registrados.</div>
@@ -363,28 +529,159 @@ formattedTeams.forEach((row, index) => {
               <span>ORU RACING TEAM</span>
               <span className="driver-modal-season">{seasonLabel}</span>
             </div>
-            <div className="driver-modal-content">
-              <div className="driver-modal-photo-container">
-                {selectedPilot.driver?.photo_path
-                  ? <img className="driver-modal-photo" src={getAssetUrl(selectedPilot.driver.photo_path)} alt={selectedPilot.driver.name} />
-                  : <div className="driver-modal-photo-placeholder">ORU</div>}
-              </div>
-              <div className="driver-modal-info">
-                <span className="driver-modal-kicker">
-                  {selectedPilot.status === 'descalificado' ? 'PILOTO DESCALIFICADO'
-                    : selectedPilot.participation_type === 'relevo' ? 'PILOTO RELEVO' : 'PILOTO OFICIAL'}
-                </span>
-                <h2>{selectedPilot.driver?.name || selectedPilot.driver_name}</h2>
-                <div className="driver-modal-divider" />
-                <div className="driver-modal-data">
-                  <div><span>PLAYSTATION NETWORK ID</span><strong>{selectedPilot.driver?.psn_id || '—'}</strong></div>
-                  <div><span>ESCUDERÍA</span><strong>{selectedPilot.team?.name || '—'}</strong></div>
-                  <div><span>DIVISIÓN</span><strong>{selectedPilot.division?.name || '—'}</strong></div>
-                  <div><span>NÚMERO DE AUTO</span><strong>{selectedPilot.car_number ?? '—'}</strong></div>
-                </div>
-              </div>
+            
+<div className="driver-modal-content">
+  <div className="driver-modal-photo-container">
+    {selectedPilot.driver?.photo_path
+      ? <img
+          className="driver-modal-photo"
+          src={getAssetUrl(selectedPilot.driver.photo_path)}
+          alt={selectedPilot.driver.name}
+        />
+      : <div className="driver-modal-photo-placeholder">ORU</div>}
+  </div>
+
+  <div className="driver-modal-info">
+    <span className="driver-modal-kicker">
+      {selectedPilot.status === 'descalificado'
+        ? 'PILOTO DESCALIFICADO'
+        : selectedPilot.participation_type === 'relevo'
+          ? 'PILOTO RELEVO'
+          : 'PILOTO OFICIAL'}
+    </span>
+
+    <h2>{selectedPilot.driver?.name || selectedPilot.driver_name}</h2>
+    <div className="driver-modal-divider" />
+
+    <div className="driver-modal-data">
+      <div>
+        <span>PLAYSTATION NETWORK ID</span>
+        <strong>{selectedPilot.driver?.psn_id || '—'}</strong>
+      </div>
+      <div>
+        <span>ESCUDERÍA</span>
+        <strong>{selectedPilot.team?.name || '—'}</strong>
+      </div>
+      <div>
+        <span>DIVISIÓN</span>
+        <strong>{selectedPilot.division?.name || '—'}</strong>
+      </div>
+      <div>
+        <span>NÚMERO DE AUTO</span>
+        <strong>{selectedPilot.car_number ?? '—'}</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div className="driver-history">
+  <div className="driver-history-heading">
+    <div>
+      <span className="driver-history-kicker">TRAYECTORIA</span>
+      <h3>Historial de <span>carreras.</span></h3>
+    </div>
+    <span className="driver-history-count">
+      {raceHistory.length} FECHAS
+    </span>
+  </div>
+
+  {historyLoading ? (
+    <div className="driver-history-message">Cargando resultados...</div>
+  ) : historyError ? (
+    <div className="driver-history-message error">{historyError}</div>
+  ) : raceHistory.length === 0 ? (
+    <div className="driver-history-message">
+      No hay fechas registradas para esta división.
+    </div>
+  ) : (
+    <div className="driver-history-list">
+      {raceHistory.map((race, index) => {
+        const result = race.result
+        const status = getRaceStatus(result, race.completed)
+
+        return (
+          <div className="driver-history-row" key={race.id}>
+            <div className="driver-history-round">
+              <span>FECHA</span>
+              <strong>{String(race.round ?? index + 1).padStart(2, '0')}</strong>
             </div>
-            <div className="driver-modal-footer">ORU SUPER FORMULA {yearLabel}</div>
+
+            
+<div className="driver-history-race">
+  <strong>{race.name}</strong>
+
+  <div className="driver-history-status-line">
+    <span className={`driver-history-status ${
+      !race.completed ? 'pending'
+        : result?.status === 'dnf' ? 'dnf'
+        : result?.status === 'dns' ? 'dns'
+        : result ? 'completed' : 'unregistered'
+    }`}>
+      {status}
+    </span>
+
+    {result && (
+      <span className="driver-history-time">
+        {result.race_time || result.time_gap || result.original_result || ''}
+      </span>
+    )}
+  </div>
+</div>
+
+
+            
+<div className="driver-history-result">
+  <span>POSICIÓN</span>
+  <strong>{getRacePosition(result)}</strong>
+</div>
+
+<div className="driver-history-result">
+  <span>PUNTOS</span>
+  <strong>{result ? Number(result.points_awarded || 0) : '—'}</strong>
+</div>
+
+<div className="driver-history-result">
+  <span>PEN. TIEMPO</span>
+  <strong className={Number(result?.time_penalty_seconds) > 0 ? 'penalty-value' : ''}>
+    {Number(result?.time_penalty_seconds) > 0
+      ? `+${Number(result.time_penalty_seconds)} s`
+      : '—'}
+  </strong>
+</div>
+
+<div className="driver-history-result">
+  <span>DESC. PUNTOS</span>
+  <strong className={Number(result?.penalty?.driver_points_deduction) > 0 ? 'penalty-value' : ''}>
+    {Number(result?.penalty?.driver_points_deduction) > 0
+      ? `−${Number(result.penalty.driver_points_deduction)} pts`
+      : '—'}
+  </strong>
+</div>
+
+<div className="driver-history-awards">
+  {result?.is_fastest_lap && (
+    <span className="driver-history-award fastest-lap">VR</span>
+  )}
+  {result?.is_pole_position && (
+    <span className="driver-history-award pole">POLE</span>
+  )}
+</div>
+
+
+
+
+            {result && (
+              <div className="driver-history-time">
+                {result.race_time || result.time_gap || result.original_result || ''}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )}
+</div>
+
           </div>
         </div>
       )}

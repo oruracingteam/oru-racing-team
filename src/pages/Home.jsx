@@ -296,10 +296,9 @@ const teamStandingsQuery = supabase
             </p>
             
             <p>
-              <strong>Somos una comunidad enfocada en Gran Turismo 7, con campeonatos, noticias y eventos para todos los niveles.</strong>
+              <strong>Descubre campeonatos, noticias y eventos.</strong>
             </p>
 
-            
 
             <div className="hero-actions">
               <a href="#campeonatos" className="primary-button">
@@ -311,10 +310,7 @@ const teamStandingsQuery = supabase
               </a>
             </div>
 
-            <div className="hero-caption">
-              <span>ORU RACING TEAM</span>
-              <span>EST. SIMRACING COMMUNITY</span>
-            </div>
+            
           </div>
  
 
@@ -367,7 +363,7 @@ const teamStandingsQuery = supabase
 
 </div>
 
-          <div className="hero-side-label">PUSH BEYOND LIMITS</div>
+          <div className="hero-side-label">PON A PRUEBA TUS LÍMITES</div>
         </section>
 
         {/* ACCESOS RÁPIDOS */}
@@ -390,11 +386,11 @@ const teamStandingsQuery = supabase
             <b></b>
           </a>
 
-          <a href="/temporadas/9/pilotos">
+          <a href="/temporadas/9/clasificación">
             <span className="stat-icon"><Users /></span>
             <span>
               <strong>Pilotos</strong>
-              <small>Conoce a la comunidad</small>
+              <small>Pilotos activos</small>
             </span>
             <b></b>
           </a>
@@ -413,7 +409,7 @@ const teamStandingsQuery = supabase
         <section className="content-section championship-section" id="campeonatos">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">COMPETICIONES ORU</span>
+              
               <h2>Campeonatos <span>destacados.</span></h2>
             </div>
 
@@ -551,9 +547,6 @@ const teamStandingsQuery = supabase
               {/* CAMPEONATO DE PILOTOS */}
               <div className="home-standings-heading home-section-heading">
                 <div className="home-heading-title">
-                  <span className="section-kicker">
-                    01 / CAMPEONATO DE PILOTOS
-                  </span>
 
                   <h3>CLASIFICACIÓN <span>POR LIGAS</span></h3>
 
@@ -667,16 +660,14 @@ const teamStandingsQuery = supabase
               <div className="home-teams-preview">
                 <div className="home-standings-heading home-section-heading">
                   <div className="home-heading-title">
-                    <span className="section-kicker">
-                      02 / CAMPEONATO DE EQUIPOS
-                    </span>
+                    
 
                     <h3>
                       CLASIFICACIÓN <span>DE ESCUDERÍAS</span>
                     </h3>
 
                     <p>
-                      Los tres equipos que lideran la clasificación general.
+                      Los equipos que lideran la clasificación general.
                     </p>
                   </div>
                 </div>

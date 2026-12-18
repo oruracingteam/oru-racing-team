@@ -98,14 +98,7 @@ function Drivers() {
       </div>
 
       <div className="drivers-division">
-        <div className="drivers-division-heading">
-          <div className="team-heading-info">
-            <h3>Miembros de ORU Racing Team</h3>
-          </div>
-
-          <span>{drivers.length} MIEMBROS ACTIVOS</span>
-        </div>
-
+  
         {drivers.length === 0 ? (
           <div className="team-standings-message">
             Todavía no hay miembros activos registrados.

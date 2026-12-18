@@ -5685,3 +5685,460 @@ body {
     font-size: 8px;
   }
 }
+
+/* =========================================
+   HISTORIAL DE CARRERAS DEL PILOTO
+========================================= */
+
+.driver-history {
+  padding: 25px 30px 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.driver-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.driver-history-kicker {
+  color: #e53935;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.driver-history-heading h3 {
+  margin: 7px 0 0;
+  color: white;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 27px;
+  text-transform: uppercase;
+}
+
+.driver-history-heading h3 span {
+  color: #e32636;
+}
+
+.driver-history-count {
+  color: #888;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.driver-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.driver-history-row {
+  display: grid;
+  grid-template-columns: 55px minmax(120px, 1fr) 75px 65px auto;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  background: #1d1d1d;
+  border: 1px solid #303030;
+  border-radius: 4px;
+}
+
+.driver-history-round,
+.driver-history-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.driver-history-round span,
+.driver-history-result span {
+  color: #777;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.driver-history-round strong {
+  color: #e32636;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+}
+
+.driver-history-result strong {
+  color: white;
+  font-size: 13px;
+}
+
+.driver-history-race {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.driver-history-race > strong {
+  color: white;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.driver-history-status {
+  padding: 4px 7px;
+  border-radius: 3px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.driver-history-status.completed {
+  color: #75d69a;
+  background: rgba(57, 165, 103, 0.12);
+}
+
+.driver-history-status.pending {
+  color: #e5b75b;
+  background: rgba(229, 183, 91, 0.12);
+}
+
+.driver-history-status.dnf,
+.driver-history-status.dns {
+  color: #ed7373;
+  background: rgba(215, 25, 32, 0.13);
+}
+
+.driver-history-status.unregistered {
+  color: #aaa;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.driver-history-award {
+  padding: 5px 7px;
+  border: 1px solid rgba(215, 25, 32, 0.5);
+  border-radius: 3px;
+  color: #ed4654;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.driver-history-time {
+  grid-column: 2 / -1;
+  color: #888;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.driver-history-message {
+  padding: 20px;
+  border: 1px solid #303030;
+  border-radius: 4px;
+  background: #1d1d1d;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+.driver-history-message.error {
+  color: #ed7373;
+}
+
+/* Ajustes para móviles */
+
+@media (max-width: 600px) {
+  .driver-history {
+    padding: 22px 20px;
+  }
+
+  .driver-history-row {
+    grid-template-columns: 42px minmax(0, 1fr) 55px 48px;
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .driver-history-race > strong {
+    font-size: 11px;
+  }
+
+  .driver-history-round strong {
+    font-size: 19px;
+  }
+
+  .driver-history-result strong {
+    font-size: 12px;
+  }
+
+  .driver-history-time {
+    grid-column: 2 / -1;
+  }
+}
+/* DISTRIBUCIÓN CORRECTA DEL PERFIL Y SU HISTORIAL */
+
+.driver-modal {
+  width: min(1100px, 95vw);
+  max-width: 1100px;
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.driver-modal-content {
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 30px;
+}
+
+.driver-modal-photo-container {
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+.driver-history {
+  width: 100%;
+}
+
+.driver-history-row {
+  grid-template-columns: 65px minmax(160px, 1fr) 90px 80px auto;
+}
+
+@media (max-width: 600px) {
+  .driver-modal {
+    width: 100%;
+    max-height: 94vh;
+  }
+
+  .driver-modal-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ALINEACIÓN DEL HISTORIAL DE CARRERAS */
+
+.driver-history-row {
+  display: grid;
+  grid-template-columns: 65px minmax(160px, 1fr) 90px 80px 120px;
+  align-items: center;
+  gap: 16px;
+  min-height: 105px;
+}
+
+.driver-history-round,
+.driver-history-race,
+.driver-history-result {
+  align-self: center;
+}
+
+.driver-history-awards {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.driver-history-award {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.driver-history-award.fastest-lap {
+  background: #7136bd;
+}
+
+.driver-history-award.pole {
+  background: #16834b;
+}
+
+.driver-history-time {
+  grid-column: 2 / -1;
+  justify-self: center;
+  align-self: center;
+  text-align: center;
+  width: 100%;
+  margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+  .driver-history-row {
+    grid-template-columns: 42px minmax(0, 1fr) 55px 48px;
+    gap: 9px;
+  }
+
+  .driver-history-awards {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* MEJORAR LEGIBILIDAD DEL HISTORIAL */
+
+.driver-history-heading h3 {
+  font-size: 32px;
+}
+
+.driver-history-count {
+  font-size: 11px;
+}
+
+.driver-history-round span,
+.driver-history-result span {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.driver-history-round strong {
+  font-size: 28px;
+}
+
+.driver-history-race > strong {
+  font-size: 15px;
+}
+
+.driver-history-status {
+  font-size: 10px;
+  padding: 6px 9px;
+}
+
+.driver-history-result strong {
+  font-size: 17px;
+}
+
+.driver-history-time {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.driver-history-award {
+  min-width: 48px;
+  height: 40px;
+  font-size: 11px;
+}
+
+.driver-history-row {
+  min-height: 115px;
+  padding: 16px 20px;
+}
+
+@media (max-width: 600px) {
+  .driver-history-round strong {
+    font-size: 23px;
+  }
+
+  .driver-history-race > strong {
+    font-size: 13px;
+  }
+
+  .driver-history-result strong {
+    font-size: 14px;
+  }
+
+  .driver-history-time {
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   AJUSTE FINAL: COLUMNAS FIJAS EN HISTORIAL
+   Penalizaciones sin desplazar VR / POLE
+========================================= */
+
+.driver-history-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.driver-history-row {
+  display: grid;
+  grid-template-columns: 65px minmax(150px, 1fr) 85px 75px 105px 105px 115px;
+  align-items: center;
+  gap: 14px;
+  min-height: 115px;
+  padding: 16px 20px;
+}
+
+.driver-history-round,
+.driver-history-race,
+.driver-history-result,
+.driver-history-awards {
+  min-width: 0;
+}
+
+.driver-history-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.driver-history-result span {
+  white-space: nowrap;
+}
+
+.driver-history-result strong {
+  white-space: nowrap;
+}
+
+.driver-history-result .penalty-value {
+  color: #f0b65a;
+}
+
+.driver-history-awards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.driver-history-time {
+  grid-column: 2 / 3;
+  justify-self: start;
+  align-self: start;
+  text-align: left;
+  width: auto;
+  margin-top: 8px;
+  color: #888;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .driver-history-list {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .driver-history-row {
+    min-width: 850px;
+    grid-template-columns: 55px minmax(140px, 1fr) 75px 70px 95px 95px 105px;
+    gap: 10px;
+    padding: 14px;
+  }
+}
+.driver-history-status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.driver-history-time {
+  grid-column: auto;
+  justify-self: auto;
+  align-self: center;
+  width: auto;
+  margin: 0;
+  color: #888;
+  font-size: 12px;
+  font-weight: 500;
+}

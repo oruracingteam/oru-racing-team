@@ -117,23 +117,6 @@ function Calendar() {
   return (
     <section className="content-section calendar-page">
 
-      <div className="calendar-heading">
-        <div>
-          
-
-          <h2>FECHAS Y <span>RESULTADOS.</span></h2>
-
-          <p>
-            Calendario oficial de competición · Gran Turismo 7
-          </p>
-        </div>
-
-        <div className="calendar-total">
-          <strong>{weekends.length.toString().padStart(2, '0')}</strong>
-          <span>GRANDES PREMIOS</span>
-        </div>
-      </div>
-
       {loading ? (
         <div className="calendar-message">
           Cargando calendario...

@@ -11,11 +11,11 @@
   /* Mismo degradado cromático que el archivo histórico de Campeonatos */
   background: linear-gradient(
     90deg,
-    #3f1119 0%,
-    #381017 10%,
-    #2e0d13 35%,
-    #040527 65%,
-    #060131 100%
+    #2e0d12 0%,
+    #2c0a10 10%,
+    #1d080b 35%,
+    #010225 65%,
+    #030116 100%
   );
 }
 

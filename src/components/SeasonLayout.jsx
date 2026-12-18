@@ -7,8 +7,8 @@ function SeasonLayout() {
 
       {/* Identidad de la temporada */}
       <section className="season-heading">
-        <span className="section-kicker">ORU RACING TEAM</span>
-        <h1>TEMPORADA <span>9.</span></h1>
+        <span className="section-kicker">TEMPORADA 9</span>
+        <h1>SUPER FÓRMULA <span>2026 </span></h1>
         <p>ORU Super Formula 2026 · Gran Turismo 7</p>
       </section>
 
@@ -18,7 +18,7 @@ function SeasonLayout() {
         <NavLink to="/temporadas/9/calendario">Calendario</NavLink>
         
         <NavLink to="/temporadas/9/pilotos">Nuestros pilotos</NavLink>
-        <NavLink to="/temporadas/9/equipos">Equipos</NavLink>
+      
       </nav>
 
       <main>

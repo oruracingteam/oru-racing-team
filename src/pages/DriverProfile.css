@@ -338,3 +338,192 @@
     padding: 15px;
   }
 }
+
+/* HISTORIAL INDIVIDUAL DE CARRERAS */
+
+.public-driver-race-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.public-driver-race {
+  display: grid;
+  grid-template-columns: 65px minmax(140px, 1fr) 90px 80px 120px;
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+  background: #1d1d1f;
+  border: 1px solid #343438;
+  border-radius: 5px;
+}
+
+.public-driver-race-round,
+.public-driver-race-result,
+.public-driver-race-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-driver-race-round span,
+.public-driver-race-result span {
+  color: #888;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.public-driver-race-round strong {
+  color: #e32636;
+  font-size: 24px;
+}
+
+.public-driver-race-info > strong {
+  color: white;
+  font-size: 14px;
+}
+
+.public-driver-race-result strong {
+  color: white;
+  font-size: 16px;
+}
+
+.public-driver-race-status {
+  width: fit-content;
+  padding: 5px 8px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.public-driver-race-status.completed {
+  color: #75d69a;
+  background: rgba(57, 165, 103, 0.15);
+}
+
+.public-driver-race-status.pending {
+  color: #e5b75b;
+  background: rgba(229, 183, 91, 0.13);
+}
+
+.public-driver-race-status.dnf,
+.public-driver-race-status.dns {
+  color: #ed7373;
+  background: rgba(215, 25, 32, 0.13);
+}
+
+.public-driver-race-status.unregistered {
+  color: #aaa;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.public-driver-race-awards {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.public-driver-race-awards span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 4px;
+  color: white;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.public-driver-race-awards .fastest-lap {
+  background: #7136bd;
+}
+
+.public-driver-race-awards .pole {
+  background: #16834b;
+}
+
+.public-driver-race-time {
+  grid-column: 2 / -1;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .public-driver-race {
+    grid-template-columns: 42px minmax(0, 1fr) 55px 48px;
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .public-driver-race-awards {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .public-driver-race-time {
+    grid-column: 2 / -1;
+  }
+}
+
+/* DISTRIBUCIÓN DEL HISTORIAL DEL PERFIL PÚBLICO */
+
+.public-driver-race {
+  display: grid;
+  grid-template-columns: 55px minmax(150px, 1fr) 75px 65px 105px 105px 110px;
+  align-items: center;
+  gap: 13px;
+}
+
+.public-driver-race-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.public-driver-race-status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.public-driver-race-time {
+  grid-column: auto;
+  justify-self: auto;
+  align-self: center;
+  width: auto;
+  margin: 0;
+  color: #888;
+  font-size: 12px;
+  text-align: left;
+}
+
+.public-driver-race-penalty {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.public-driver-race-awards {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 850px) {
+  .public-driver-race-list {
+    overflow-x: auto;
+  }
+
+  .public-driver-race {
+    min-width: 850px;
+  }
+}
