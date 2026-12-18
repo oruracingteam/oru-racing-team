@@ -11,7 +11,9 @@ import {
   XCircle,
   CalendarDays,
   Globe,
-  Gamepad2
+  Gamepad2,
+  Eye,
+  X
 } from 'lucide-react'
 import './AdminRequests.css'
 
@@ -21,6 +23,7 @@ function AdminRequests() {
   const [requests, setRequests] = useState([])
   const [error, setError] = useState('')
   const [processingId, setProcessingId] = useState(null)
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
 
   async function loadRequests() {
     setLoading(true)
@@ -88,11 +91,19 @@ function AdminRequests() {
         profiles = data || []
       }
 
-      const enrichedRequests = rows.map(request => ({
-        ...request,
-        driver: drivers.find(item => item.id === request.driver_id),
-        profile: profiles.find(item => item.id === request.user_id)
-      }))
+      const enrichedRequests = rows.map(request => {
+        const photoPath = request.requested_photo_path
+        const photoUrl = photoPath
+          ? supabase.storage.from('oru-assets').getPublicUrl(photoPath).data.publicUrl
+          : null
+
+        return {
+          ...request,
+          photoUrl,
+          driver: drivers.find(item => item.id === request.driver_id),
+          profile: profiles.find(item => item.id === request.user_id)
+        }
+      })
 
       setRequests(enrichedRequests)
     } catch (err) {
@@ -253,6 +264,42 @@ const newDriverRequests = requests.filter(item => {
   <span>NUEVOS REGISTROS</span>
 </div>
 
+      {selectedPhoto && (
+        <div
+          className="admin-photo-modal"
+          role="presentation"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <div
+            className="admin-photo-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Fotografía de ${selectedPhoto.name}`}
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="admin-photo-modal-header">
+              <div>
+                <span>ORU RACING TEAM · PERFIL DE PILOTO</span>
+                <h2>{selectedPhoto.name}</h2>
+              </div>
+              <button
+                type="button"
+                className="admin-photo-modal-close"
+                onClick={() => setSelectedPhoto(null)}
+                aria-label="Cerrar fotografía"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <img
+              src={selectedPhoto.url}
+              alt={`Fotografía de ${selectedPhoto.name}`}
+              className="admin-photo-modal-image"
+            />
+          </div>
+        </div>
+      )}
+
       <section className="admin-requests-list">
         <div className="admin-section-heading">
           <h2>SOLICITUDES RECIBIDAS</h2>
@@ -273,6 +320,7 @@ const newDriverRequests = requests.filter(item => {
                   <th>PSN ID</th>
                   <th>GT7 ID</th>
                   <th>PAÍS</th>
+                  <th>FOTOGRAFÍA</th>
                   <th>TIPO</th>
                   <th>FECHA</th>
                   <th>ESTADO</th>
@@ -328,6 +376,23 @@ const newDriverRequests = requests.filter(item => {
 
                       <td>{country || 'No registrado'}</td>
 
+                      <td className="admin-table-photo">
+                        {request.photoUrl ? (
+                          <button
+                            type="button"
+                            className="admin-view-photo-button"
+                            onClick={() => setSelectedPhoto({
+                              url: request.photoUrl,
+                              name: driverName
+                            })}
+                          >
+                            <Eye size={14} />
+                            VER
+                          </button>
+                        ) : (
+                          <span className="admin-no-photo">SIN FOTO</span>
+                        )}
+                      </td>
 
                       <td>
   <span className="admin-table-type">
