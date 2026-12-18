@@ -490,7 +490,12 @@ const latestSeasonPosition = latestSeasonHistory.length
 
 // Solicitud de registro pendiente: se recupera desde Supabase y persiste al recargar.
 const pendingNewDriverRequest = claimRequests.find(
-  request => request.request_type === 'new' && request.status === 'pending'
+  request =>
+    request.status === 'pending' &&
+    (
+      request.request_type === 'new' ||
+      (!request.driver_id && request.requested_name)
+    )
 )
 
   if (loading) {
