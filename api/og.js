@@ -27,7 +27,7 @@ function pageMetadata(pathname) {
     return {
       title: 'Palmarés | ORU Racing Team',
       description: 'Conoce el Salón de la Fama, los campeones y los récords históricos de ORU Racing Team.',
-      image: DEFAULT_IMAGE
+      image: `${SITE_URL}/palmares-og.jpg`
     }
   }
 
