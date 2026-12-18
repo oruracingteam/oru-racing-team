@@ -6142,3 +6142,135 @@ body {
   font-size: 12px;
   font-weight: 500;
 }
+
+/* =========================================
+   MENÚ MÓVIL LATERAL ORU
+   Panel deslizable desde la izquierda
+========================================= */
+
+@media (max-width: 700px) {
+  /* Fondo oscuro detrás del panel */
+  body:has(.main-nav.open)::before {
+    content: "";
+    position: fixed;
+    inset: 70px 0 0;
+    z-index: 999;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(2px);
+    animation: oruMenuBackdropIn 0.28s ease both;
+  }
+
+  .site-header {
+    z-index: 1000;
+  }
+
+  .main-nav {
+    display: flex;
+    position: fixed;
+    top: 70px;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: min(82vw, 340px);
+    height: calc(100dvh - 70px);
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 22px 18px 32px;
+    margin: 0;
+    background: linear-gradient(160deg, #19191d 0%, #111 75%);
+    border: 0;
+    border-right: 1px solid rgba(229, 29, 62, 0.35);
+    box-shadow: 18px 0 45px rgba(0, 0, 0, 0.38);
+    transform: translateX(-105%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 1001;
+  }
+
+  .main-nav.open {
+    display: flex;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .main-nav > a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 54px;
+    padding: 15px 12px;
+    color: #e5e5e5;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    transition: color 0.2s ease, background 0.2s ease, padding 0.2s ease;
+  }
+
+  .main-nav > a:hover,
+  .main-nav > a:focus-visible {
+    padding-left: 17px;
+    color: #fff;
+    background: rgba(213, 29, 55, 0.12);
+  }
+
+  .admin-nav-container {
+    width: 100%;
+    margin-top: 18px;
+    align-items: stretch;
+  }
+
+  .admin-nav-trigger {
+    width: 100%;
+    min-height: 54px;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 11px;
+  }
+
+  .admin-nav-trigger > svg:last-child {
+    margin-left: auto;
+  }
+
+  .admin-nav-dropdown {
+    position: static;
+    width: 100%;
+    margin-top: 9px;
+    padding: 7px;
+    background: rgba(8, 8, 10, 0.65);
+    border: 1px solid #34343c;
+    border-radius: 6px;
+    box-shadow: none;
+  }
+
+  .admin-nav-dropdown a {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 10px;
+  }
+}
+
+@keyframes oruMenuBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @media (max-width: 700px) {
+    .main-nav {
+      transition-duration: 0.01ms;
+    }
+  }
+}
