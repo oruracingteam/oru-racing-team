@@ -43,7 +43,7 @@ function Palmares() {
           { data: teams, error: teamError },
           { data: championships, error: championshipError }
         ] = await Promise.all([
-          supabase.from('drivers').select('id,name,country,photo_path,gt7_id,is_active').order('name'),
+          supabase.from('drivers').select('id,name,country,photo_path,psn_id,gt7_id,is_active').order('name'),
           supabase.from('season_champions').select('id,season_id,division_id,driver_id,team_id,category'),
           supabase.from('race_results').select('driver_id,finishing_position,status,is_pole_position,is_fastest_lap'),
           supabase.from('seasons').select('id,name,year,season_number,championship_id'),
@@ -221,8 +221,15 @@ function Palmares() {
                           </div>
                           <div className="hall-driver-name">
                             <strong>{champion.driver.name}</strong>
-                            {champion.driver.country && <span><CountryFlag country={champion.driver.country} size={15} /> {champion.driver.country}</span>}
-                            {champion.team?.name && <small>{champion.team.name}</small>}
+                            <span className="hall-driver-country">
+                              {champion.driver.country && <CountryFlag country={champion.driver.country} size={15} />}
+                              {champion.driver.country || 'País no registrado'}
+                            </span>
+                            <div className="hall-driver-ids">
+                              <small><b>PSN ID</b> {champion.driver.psn_id || '—'}</small>
+                              <small><b>GT7 ID</b> {champion.driver.gt7_id || '—'}</small>
+                            </div>
+                            {champion.team?.name && <small className="hall-driver-team">{champion.team.name}</small>}
                           </div>
                           <div className="hall-winner-medal"><Crown size={23} /></div>
                         </div>
