@@ -227,9 +227,10 @@ const [success, setSuccess] = useState('')
       setIsAdmin(true)
 
       const { data, error: divisionsError } = await supabase
-        .from('divisions')
-        .select('id, name')
-        .order('name', { ascending: true })
+  .from('divisions')
+  .select('id, name')
+  .eq('season_id', SEASON_ID)
+  .order('name', { ascending: true })
 
       if (divisionsError) throw divisionsError
 
