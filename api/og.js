@@ -156,3 +156,4 @@ export default async function handler(req, res) {
     res.status(500).send('No se pudo generar la vista previa.')
   }
 }
+
