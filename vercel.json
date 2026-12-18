@@ -1,6 +1,71 @@
-
 {
   "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Googlebot).*"
+        }
+      ],
+      "destination": "/api/og?path=/"
+    },
+    {
+      "source": "/palmares",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Googlebot).*"
+        }
+      ],
+      "destination": "/api/og?path=/palmares"
+    },
+    {
+      "source": "/campeonatos",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Googlebot).*"
+        }
+      ],
+      "destination": "/api/og?path=/campeonatos"
+    },
+    {
+      "source": "/noticias",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Googlebot).*"
+        }
+      ],
+      "destination": "/api/og?path=/noticias"
+    },
+    {
+      "source": "/temporadas/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Googlebot).*"
+        }
+      ],
+      "destination": "/api/og?path=/temporadas/:path*"
+    },
+    {
+      "source": "/pilotos/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Googlebot).*"
+        }
+      ],
+      "destination": "/api/og?path=/pilotos/:id"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
