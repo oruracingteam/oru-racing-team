@@ -314,20 +314,26 @@ if (entriesError) {
       }
 
       const { error: insertError } = await supabase
-        .from('driver_claim_requests')
-        .insert(requestData)
-      if (insertError) throw insertError
+  .from('driver_claim_requests')
+  .insert(requestData)
 
-      const { data: updatedRequests, error: reloadError } = await supabase
-        .from('driver_claim_requests')
-        .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-      if (reloadError) {
-        console.error('Solicitud enviada, pero no se pudo actualizar la lista:', reloadError)
-      } else {
-        setClaimRequests(updatedRequests || [])
-      }
+console.log('MODO DE SOLICITUD:', requestMode)
+console.log('DATOS DE SOLICITUD:', requestData)
+console.log('DETALLE SUPABASE:', insertError)
+
+if (insertError) throw insertError
+
+const { data: updatedRequests, error: reloadError } = await supabase
+  .from('driver_claim_requests')
+  .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
+  .eq('user_id', user.id)
+  .order('created_at', { ascending: false })
+
+if (reloadError) {
+  console.error('Solicitud enviada, pero no se pudo actualizar la lista:', reloadError)
+} else {
+  setClaimRequests(updatedRequests || [])
+}
       setSelectedDriverId('')
       setRequestedName('')
       setRequestedCountry('')
