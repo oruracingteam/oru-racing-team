@@ -362,8 +362,8 @@
 
 .calendar-results-table th:nth-child(1),
 .calendar-results-table td:nth-child(1) {
-  width: 220px;
-  max-width: 220px;
+  width: 200px;
+  max-width: 200px;
 }
 
 .calendar-results-table th:nth-child(2),
