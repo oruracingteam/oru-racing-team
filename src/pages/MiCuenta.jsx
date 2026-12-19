@@ -179,79 +179,143 @@ if (!driverData) {
       }
 
       if (driverData) {
-        const { data: standings, error: standingsError } =
-          await supabase
-            .from('season_final_driver_standings')
-            .select('season_id, division_id, team_id, position, points')
-            .eq('driver_id', driverData.id)
-            .order('position', { ascending: true })
+        // Los resultados se consultan por driver_id para incluir titulares,
+        // relevos, reservas y reemplazos manuales.
+        const { data: rawResults, error: resultsError } = await supabase
+          .from('race_results')
+          .select('*')
+          .eq('driver_id', driverData.id)
 
         if (!active) return
-        // Buscar las participaciones del piloto en todas las temporadas
-const { data: entries, error: entriesError } = await supabase
-  .from('season_entries')
-  .select('id')
-  .eq('driver_id', driverData.id)
 
-if (!active) return
-
-if (entriesError) {
-  console.error('Error cargando participaciones:', entriesError)
-} else if (entries?.length) {
-  const entryIds = entries.map(item => item.id)
-
-  const { data: results, error: resultsError } = await supabase
-    .from('race_results')
-    .select('finishing_position')
-    .in('entry_id', entryIds)
-
-  if (!active) return
-
-  if (resultsError) {
-    console.error('Error cargando resultados:', resultsError)
-  } else {
-    setRaceResults(results || [])
-  }
-} else {
-  setRaceResults([])
-}
-
-        if (standingsError) {
-          console.error('Error cargando historial:', standingsError)
-          setError('No se pudo cargar el historial deportivo.')
-        } else if (standings?.length) {
-          const seasonIds = [...new Set(standings.map(item => item.season_id))]
-          const divisionIds = [...new Set(standings.map(item => item.division_id))]
-          const teamIds = [...new Set(standings.map(item => item.team_id))]
-
-          const [
-            { data: seasons },
-            { data: divisions },
-            { data: teams }
-          ] = await Promise.all([
-            supabase.from('seasons')
-              .select('id, name, season_number')
-              .in('id', seasonIds),
-
-            supabase.from('divisions')
-              .select('id, name')
-              .in('id', divisionIds),
-
-            supabase.from('teams')
-              .select('id, name')
-              .in('id', teamIds)
-          ])
+        if (resultsError) {
+          console.error('Error cargando resultados del piloto:', resultsError)
+          setError('No se pudieron cargar tus resultados deportivos.')
+          setRaceResults([])
+          setHistory([])
+        } else if (rawResults?.length) {
+          const raceIds = [...new Set(rawResults.map(item => item.race_id).filter(Boolean))]
+          const { data: races, error: racesError } = await supabase
+            .from('races')
+            .select('*, circuits ( name )')
+            .in('id', raceIds)
 
           if (!active) return
+          if (racesError) {
+            console.error('Error relacionando carreras y temporadas:', racesError)
+            setError('Se encontraron resultados, pero no se pudieron relacionar con sus temporadas.')
+            setRaceResults(rawResults)
+            setHistory([])
+          } else {
+            const raceMap = new Map((races || []).map(item => [item.id, item]))
+            const seasonIds = [...new Set((races || []).map(item => item.season_id).filter(Boolean))]
+            const divisionIds = [...new Set((races || []).map(item => item.division_id).filter(Boolean))]
+            const teamIds = [...new Set(rawResults.map(item => item.team_id).filter(Boolean))]
 
-          const enrichedHistory = standings.map(item => ({
-            ...item,
-            season: seasons?.find(value => value.id === item.season_id),
-            division: divisions?.find(value => value.id === item.division_id),
-            team: teams?.find(value => value.id === item.team_id)
-          }))
+            const [seasonsResponse, divisionsResponse, teamsResponse, standingsResponse, allSeasonRacesResponse] = await Promise.all([
+              seasonIds.length
+                ? supabase.from('seasons').select('id, name, season_number').in('id', seasonIds)
+                : Promise.resolve({ data: [], error: null }),
+              divisionIds.length
+                ? supabase.from('divisions').select('id, name').in('id', divisionIds)
+                : Promise.resolve({ data: [], error: null }),
+              teamIds.length
+                ? supabase.from('teams').select('id, name').in('id', teamIds)
+                : Promise.resolve({ data: [], error: null }),
+              supabase.from('season_final_driver_standings')
+                .select('season_id, division_id, driver_id, team_id, position, points')
+                .in('season_id', seasonIds),
+              seasonIds.length
+                ? supabase.from('races')
+                    .select('id, season_id, division_id')
+                    .in('season_id', seasonIds)
+                : Promise.resolve({ data: [], error: null })
+            ])
 
-          setHistory(enrichedHistory)
+            if (!active) return
+            const seasons = seasonsResponse.data || []
+            const divisions = divisionsResponse.data || []
+            const teams = teamsResponse.data || []
+            const standings = standingsResponse.data || []
+            const allSeasonRaces = allSeasonRacesResponse.data || []
+            const allSeasonRaceIds = allSeasonRaces.map(item => item.id).filter(Boolean)
+            const { data: allSeasonRaceResultsData, error: allSeasonRaceResultsError } = allSeasonRaceIds.length
+              ? await supabase.from('race_results')
+                  .select('race_id, driver_id, driver_points, points_awarded, status')
+                  .in('race_id', allSeasonRaceIds)
+              : { data: [], error: null }
+            if (allSeasonRaceResultsError) {
+              console.error('No se pudo calcular la posición provisional:', allSeasonRaceResultsError)
+            }
+            const allSeasonRaceResults = allSeasonRaceResultsData || []
+            const allSeasonRaceMap = new Map(allSeasonRaces.map(item => [item.id, item]))
+
+            const enrichedResults = rawResults.map(result => {
+              const race = raceMap.get(result.race_id) || {}
+              const season = seasons.find(item => item.id === race.season_id) || null
+              const division = divisions.find(item => item.id === race.division_id) || null
+              const team = teams.find(item => item.id === result.team_id) || null
+              return { ...result, race, season, division, team }
+            }).sort((a, b) => {
+              const aDate = new Date(a.race?.race_date || a.race?.scheduled_at || a.created_at || 0).getTime()
+              const bDate = new Date(b.race?.race_date || b.race?.scheduled_at || b.created_at || 0).getTime()
+              return bDate - aDate
+            })
+
+            setRaceResults(enrichedResults)
+
+            // Agrupar actividad por temporada, división y equipo.
+            const groups = new Map()
+            for (const result of enrichedResults) {
+              if (!result.race?.season_id) continue
+              const key = `${result.race.season_id}-${result.race.division_id || 'sin-division'}-${result.team_id || 'sin-equipo'}`
+              if (!groups.has(key)) {
+                const standing = standings.find(item =>
+                  item.season_id === result.race.season_id &&
+                  item.division_id === result.race.division_id &&
+                  item.driver_id === driverData.id
+                )
+                // Si no existe una clasificación final publicada, calcular
+                // la posición provisional sumando los puntos de todos los pilotos
+                // de esa temporada y división.
+                const pointsByDriver = new Map()
+                for (const row of allSeasonRaceResults) {
+                  const rowRace = allSeasonRaceMap.get(row.race_id)
+                  if (!rowRace || rowRace.season_id !== result.race.season_id ||
+                      rowRace.division_id !== result.race.division_id || !row.driver_id) continue
+                  const currentPoints = pointsByDriver.get(row.driver_id) || 0
+                  pointsByDriver.set(
+                    row.driver_id,
+                    currentPoints + Number(row.driver_points ?? row.points_awarded ?? 0)
+                  )
+                }
+                const provisionalRanking = [...pointsByDriver.entries()]
+                  .sort((a, b) => b[1] - a[1])
+                const provisionalPosition = provisionalRanking.findIndex(([id]) => id === driverData.id) + 1
+                groups.set(key, {
+                  season_id: result.race.season_id,
+                  division_id: result.race.division_id || null,
+                  team_id: result.team_id || null,
+                  season: result.season,
+                  division: result.division,
+                  team: result.team,
+                  position: standing?.position ?? (provisionalPosition > 0 ? provisionalPosition : null),
+                  points: 0,
+                  races_count: 0
+                })
+              }
+              const group = groups.get(key)
+              group.points += Number(result.driver_points ?? result.points_awarded ?? 0)
+              if (result.status !== 'dns') group.races_count += 1
+            }
+
+            setHistory([...groups.values()].sort((a, b) =>
+              Number(b.season?.season_number || 0) - Number(a.season?.season_number || 0)
+            ))
+          }
+        } else {
+          setRaceResults([])
+          setHistory([])
         }
       }
 
@@ -455,15 +519,14 @@ if (reloadError) {
 const totalRaces = raceResults.length
 
 const totalVictories = raceResults.filter(
-  item => Number(item.finishing_position) === 1
+  item => item.status === 'classified' && Number(item.finishing_position) === 1
 ).length
 
 const totalPodiums = raceResults.filter(
-  item => {
-    const position = Number(item.finishing_position)
-    return position >= 1 && position <= 3
-  }
+  item => item.status === 'classified' && Number(item.finishing_position) >= 1 && Number(item.finishing_position) <= 3
 ).length
+
+const totalPoles = raceResults.filter(item => item.is_pole_position === true).length
 
 // Identificar la temporada más reciente
 const latestSeasonNumber = history.reduce(
@@ -487,11 +550,12 @@ const latestSeasonPoints = latestSeasonHistory.reduce(
 )
 
 // Mejor posición registrada en esa temporada
-const latestSeasonPosition = latestSeasonHistory.length
-  ? Math.min(
-      ...latestSeasonHistory.map(item => Number(item.position))
-        .filter(position => position > 0)
-    )
+const latestSeasonPositions = latestSeasonHistory
+  .map(item => Number(item.position))
+  .filter(position => Number.isFinite(position) && position > 0)
+
+const latestSeasonPosition = latestSeasonPositions.length
+  ? Math.min(...latestSeasonPositions)
   : null
 
 // Solicitud de registro pendiente: se recupera desde Supabase y persiste al recargar.
@@ -955,57 +1019,92 @@ const pendingNewDriverRequest = claimRequests.find(
               </div>
 
               {driver ? (
-                history.length > 0 ? (
-                  <div className="account-history-list">
-
-                    {history.map((item, index) => (
-                      <article
-                        className="account-history-card"
-                        key={`${item.season_id}-${item.division_id}-${index}`}
+                <>
+                  {raceResults.length > 0 ? (
+                    <>
+                      <div
+                        className="account-recent-races-heading"
+                        style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '22px 0 14px' }}
                       >
-                        <div className="account-history-position">
-                          {item.position ? `${item.position}º` : '—'}
-                        </div>
+                        <span className="account-label">ÚLTIMAS CARRERAS</span>
+                        <small style={{ color: '#a6a6b0', fontSize: '0.78rem' }}>
+                          Tus 5 participaciones más recientes, sin importar la temporada.
+                        </small>
+                      </div>
+                      <div className="account-history-list account-race-results-list">
+                        {raceResults.slice(0, 5).map(result => (
+                        <article className="account-history-card" key={result.id}>
+                          <div className="account-history-position">
+                            {result.status === 'classified' && result.finishing_position
+                              ? `${result.finishing_position}º`
+                              : result.status === 'dns' ? 'DNS' : result.status === 'dnf' ? 'DNF' : result.status === 'dsq' ? 'DSQ' : '—'}
+                          </div>
+                          <div className="account-history-info">
+                            <span className="account-kicker">
+                              {result.season?.season_number ? `TEMPORADA ${result.season.season_number}` : 'RESULTADO REGISTRADO'}
+                              {result.participation_type && result.participation_type !== 'titular'
+                                ? ` · ${result.participation_type.toUpperCase()}` : ''}
+                            </span>
+                            <h3>
+                              {result.race?.circuits?.name || result.race?.name || result.race?.race_name || result.race?.title || `Carrera ${result.race?.round_number || ''}`}
+                            </h3>
+                            <p>
+                              {result.season?.name || 'Temporada'}
+                              {' · '}{result.division?.name || 'División'}
+                              {' · '}{result.team?.name || 'Equipo'}
+                            </p>
+                          </div>
+                          <div className="account-history-points">
+                            <strong>{Number(result.driver_points ?? result.points_awarded ?? 0).toLocaleString('es-HN')}</strong>
+                            <span>PUNTOS</span>
+                          </div>
+                        </article>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="account-empty-state">
+                      <History size={30} />
+                      <h3>Todavía no hay actividad</h3>
+                      <p>Cuando se registren tus resultados, aparecerán aquí carrera por carrera.</p>
+                    </div>
+                  )}
 
-                        <div className="account-history-info">
-                          <span className="account-kicker">
-                            TEMPORADA {item.season?.season_number ?? ''}
-                          </span>
-
-                          <h3>
-                            {item.season?.name || 'Temporada'}
-                          </h3>
-
-                          <p>
-                            {item.team?.name || 'Equipo no disponible'}
-                            {' · '}
-                            {item.division?.name || 'División no disponible'}
-                          </p>
-                        </div>
-
-                        <div className="account-history-points">
-                          <strong>{item.points ?? 0}</strong>
-                          <span>PUNTOS</span>
-                        </div>
-
-                        <ChevronRight
-                          className="account-history-arrow"
-                          size={17}
-                        />
-                      </article>
-                    ))}
-
-                  </div>
-                ) : (
-                  <div className="account-empty-state">
-                    <History size={30} />
-                    <h3>Todavía no hay actividad</h3>
-                    <p>
-                      Tus clasificaciones aparecerán aquí cuando
-                      existan resultados registrados.
-                    </p>
-                  </div>
-                )
+                  {history.length > 0 && (
+                    <div className="account-history-list">
+                      {history.map((item, index) => (
+                        <article
+                          className="account-history-card account-season-link"
+                          key={`${item.season_id}-${item.division_id}-${item.team_id}-${index}`}
+                          style={{ cursor: item.season?.season_number ? 'pointer' : 'default' }}
+                          role="link"
+                          tabIndex={0}
+                          onClick={() => item.season?.season_number && navigate(`/temporadas/${item.season.season_number}/clasificaciones`)}
+                          onKeyDown={event => {
+                            if ((event.key === 'Enter' || event.key === ' ') && item.season?.season_number) {
+                              event.preventDefault()
+                              navigate(`/temporadas/${item.season.season_number}/clasificaciones`)
+                            }
+                          }}
+                        >
+                          <div className="account-history-position">
+                            {item.position ? `${item.position}º` : '—'}
+                          </div>
+                          <div className="account-history-info">
+                            <span className="account-kicker">TEMPORADA {item.season?.season_number ?? ''}</span>
+                            <h3>{item.season?.name || 'Temporada'}</h3>
+                            <p>{item.team?.name || 'Equipo no disponible'}{' · '}{item.division?.name || 'División no disponible'}</p>
+                          </div>
+                          <div className="account-history-points">
+                            <strong>{Number(item.points || 0).toLocaleString('es-HN')}</strong>
+                            <span>PUNTOS</span>
+                          </div>
+                          <ChevronRight className="account-history-arrow" size={17} />
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : (
                 <div className="account-empty-state">
                   <Trophy size={30} />
@@ -1031,7 +1130,19 @@ const pendingNewDriverRequest = claimRequests.find(
               </div>
 
               {latestHistory ? (
-                <div className="account-latest-season">
+                <div
+                  className="account-latest-season account-season-link"
+                  style={{ cursor: latestHistory.season?.season_number ? 'pointer' : 'default' }}
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => latestHistory.season?.season_number && navigate(`/temporadas/${latestHistory.season.season_number}/clasificaciones`)}
+                  onKeyDown={event => {
+                    if ((event.key === 'Enter' || event.key === ' ') && latestHistory.season?.season_number) {
+                      event.preventDefault()
+                      navigate(`/temporadas/${latestHistory.season.season_number}/clasificaciones`)
+                    }
+                  }}
+                >
                   <div className="account-season-icon">
                     <Trophy size={25} />
                   </div>
@@ -1113,7 +1224,7 @@ const pendingNewDriverRequest = claimRequests.find(
     <Flag size={18} />
   </div>
   <div>
-    <strong>—</strong>
+    <strong>{totalPoles}</strong>
     <span>POLES</span>
   </div>
 </div>
