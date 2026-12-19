@@ -11,51 +11,10 @@ import {
   Settings,
   LogOut,
   Users,
-  ChevronRight,
-  Pencil,
-  X
+  ChevronRight
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './MiCuenta.css'
-
-// Comprime imágenes en el navegador a WebP, con un máximo de 800 px por lado.
-async function compressPilotPhoto(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    throw new Error('Selecciona un archivo de imagen válido.')
-  }
-
-  const image = await new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen.')) }
-    img.src = url
-  })
-
-  const canvas = document.createElement('canvas')
-  const scale = Math.min(1, 800 / Math.max(image.width, image.height))
-  canvas.width = Math.max(1, Math.round(image.width * scale))
-  canvas.height = Math.max(1, Math.round(image.height * scale))
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('No se pudo procesar la imagen.')
-  context.drawImage(image, 0, 0, canvas.width, canvas.height)
-
-  const toBlob = quality => new Promise(resolve =>
-    canvas.toBlob(resolve, 'image/webp', quality)
-  )
-
-  let blob = null
-  for (const quality of [0.78, 0.68, 0.58, 0.48, 0.38]) {
-    blob = await toBlob(quality)
-    if (blob && blob.size <= 200 * 1024) break
-  }
-
-  if (!blob) throw new Error('No se pudo comprimir la imagen.')
-  if (blob.size > 200 * 1024) {
-    throw new Error('La imagen sigue siendo demasiado pesada. Selecciona una imagen más pequeña.')
-  }
-  return blob
-}
 
 function MiCuenta() {
   const navigate = useNavigate()
@@ -72,19 +31,12 @@ const [selectedDriverId, setSelectedDriverId] = useState('')
 const [requestedName, setRequestedName] = useState('')
 const [requestedCountry, setRequestedCountry] = useState('')
 const [requestedPsnId, setRequestedPsnId] = useState('')
-const [requestedGt7Id, setRequestedGt7Id] = useState('')
-const [requestedPhoto, setRequestedPhoto] = useState(null)
-const [requestedPhotoPreview, setRequestedPhotoPreview] = useState('')
 const [submittingRequest, setSubmittingRequest] = useState(false)
 const [requestMessage, setRequestMessage] = useState('')
 const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const [activeMobileSection, setActiveMobileSection] = useState('perfil')
-  const [isEditingDriver, setIsEditingDriver] = useState(false)
-  const [driverForm, setDriverForm] = useState({ name: '', country: '', psn_id: '', gt7_id: '' })
-  const [savingDriver, setSavingDriver] = useState(false)
-  const [driverEditMessage, setDriverEditMessage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -118,7 +70,7 @@ const [loading, setLoading] = useState(true)
 
         supabase
           .from('drivers')
-          .select('id, name, country, photo_path, psn_id, gt7_id, is_active')
+          .select('id, name, country, photo_path, psn_id, is_active')
           .eq('discord_user_id', currentUser.id)
           .maybeSingle()
       ])
@@ -131,7 +83,7 @@ const [loading, setLoading] = useState(true)
       // Cargar solicitudes realizadas por este usuario
 const { data: requests, error: requestsError } = await supabase
   .from('driver_claim_requests')
-  .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
+  .select('id, driver_id, requested_name, status, created_at, admin_notes')
   .eq('user_id', currentUser.id)
   .order('created_at', { ascending: false })
 
@@ -179,80 +131,132 @@ if (!driverData) {
       }
 
       if (driverData) {
-        const { data: standings, error: standingsError } =
-          await supabase
-            .from('season_final_driver_standings')
-            .select('season_id, division_id, team_id, position, points')
-            .eq('driver_id', driverData.id)
-            .order('position', { ascending: true })
+        // Consultar los resultados directamente por driver_id. Esto incluye
+        // titulares, relevos, reservas y reemplazos manuales.
+        const { data: results, error: resultsError } = await supabase
+          .from('race_results')
+          .select('id, race_id, driver_id, team_id, finishing_position, status, driver_points, participation_type, is_pole_position')
+          .eq('driver_id', driverData.id)
 
         if (!active) return
-        // Buscar las participaciones del piloto en todas las temporadas
-const { data: entries, error: entriesError } = await supabase
-  .from('season_entries')
-  .select('id')
-  .eq('driver_id', driverData.id)
 
-if (!active) return
+        if (resultsError) {
+          console.error('Error cargando resultados:', resultsError)
+          setError('No se pudieron cargar los resultados del piloto.')
+          setRaceResults([])
+          setHistory([])
+        } else {
+          const driverResults = results || []
+          setRaceResults(driverResults)
 
-if (entriesError) {
-  console.error('Error cargando participaciones:', entriesError)
-} else if (entries?.length) {
-  const entryIds = entries.map(item => item.id)
-
-  const { data: results, error: resultsError } = await supabase
-    .from('race_results')
-    .select('finishing_position')
-    .in('entry_id', entryIds)
-
-  if (!active) return
-
-  if (resultsError) {
-    console.error('Error cargando resultados:', resultsError)
-  } else {
-    setRaceResults(results || [])
-  }
-} else {
-  setRaceResults([])
-}
-
-        if (standingsError) {
-          console.error('Error cargando historial:', standingsError)
-          setError('No se pudo cargar el historial deportivo.')
-        } else if (standings?.length) {
-          const seasonIds = [...new Set(standings.map(item => item.season_id))]
-          const divisionIds = [...new Set(standings.map(item => item.division_id))]
-          const teamIds = [...new Set(standings.map(item => item.team_id))]
-
+          const raceIds = [...new Set(driverResults.map(item => item.race_id).filter(Boolean))]
           const [
-            { data: seasons },
-            { data: divisions },
-            { data: teams }
+            { data: races, error: racesError },
+            { data: standings, error: standingsError }
           ] = await Promise.all([
-            supabase.from('seasons')
-              .select('id, name, season_number')
-              .in('id', seasonIds),
-
-            supabase.from('divisions')
-              .select('id, name')
-              .in('id', divisionIds),
-
-            supabase.from('teams')
-              .select('id, name')
-              .in('id', teamIds)
+            raceIds.length
+              ? supabase.from('races')
+                  .select('id, season_id, division_id, round_number')
+                  .in('id', raceIds)
+              : Promise.resolve({ data: [], error: null }),
+            supabase.from('season_final_driver_standings')
+              .select('season_id, division_id, team_id, position, points')
+              .eq('driver_id', driverData.id)
           ])
 
           if (!active) return
 
-          const enrichedHistory = standings.map(item => ({
-            ...item,
-            season: seasons?.find(value => value.id === item.season_id),
-            division: divisions?.find(value => value.id === item.division_id),
-            team: teams?.find(value => value.id === item.team_id)
-          }))
+          if (racesError) {
+            console.error('Error cargando carreras del historial:', racesError)
+            setError('No se pudieron relacionar los resultados con sus carreras.')
+            setHistory([])
+          } else {
+            const raceById = Object.fromEntries((races || []).map(item => [item.id, item]))
+            const seasonIds = [...new Set((races || []).map(item => item.season_id).filter(Boolean))]
+            const divisionIds = [...new Set((races || []).map(item => item.division_id).filter(Boolean))]
+            const teamIds = [...new Set(driverResults.map(item => item.team_id).filter(Boolean))]
 
-          setHistory(enrichedHistory)
+            const [
+              { data: seasons, error: seasonsError },
+              { data: divisions, error: divisionsError },
+              { data: teams, error: teamsError }
+            ] = await Promise.all([
+              seasonIds.length
+                ? supabase.from('seasons').select('id, name, season_number').in('id', seasonIds)
+                : Promise.resolve({ data: [], error: null }),
+              divisionIds.length
+                ? supabase.from('divisions').select('id, name').in('id', divisionIds)
+                : Promise.resolve({ data: [], error: null }),
+              teamIds.length
+                ? supabase.from('teams').select('id, name').in('id', teamIds)
+                : Promise.resolve({ data: [], error: null })
+            ])
+
+            if (!active) return
+
+            if (seasonsError || divisionsError || teamsError) {
+              console.error('Error cargando datos del historial:', seasonsError || divisionsError || teamsError)
+              setError('No se pudieron cargar los datos de temporadas, divisiones o equipos.')
+              setHistory([])
+            } else {
+              // Agrupar los resultados por temporada, división y equipo.
+              const grouped = new Map()
+
+              driverResults.forEach(result => {
+                const race = raceById[result.race_id]
+                if (!race?.season_id || !race?.division_id) return
+
+                const key = `${race.season_id}-${race.division_id}-${result.team_id || 'no-team'}`
+                if (!grouped.has(key)) {
+                  grouped.set(key, {
+                    season_id: race.season_id,
+                    division_id: race.division_id,
+                    team_id: result.team_id,
+                    points: 0,
+                    races_count: 0,
+                    results: []
+                  })
+                }
+
+                const item = grouped.get(key)
+                item.points += Number(result.driver_points || 0)
+                item.races_count += 1
+                item.results.push(result)
+              })
+
+              const finalStandings = standings || []
+              const enrichedHistory = [...grouped.values()].map(item => {
+                const finalStanding = finalStandings.find(value =>
+                  value.season_id === item.season_id &&
+                  value.division_id === item.division_id &&
+                  (!item.team_id || value.team_id === item.team_id)
+                )
+
+                return {
+                  ...item,
+                  position: finalStanding?.position ?? null,
+                  // Si hay una clasificación final, conserva sus puntos;
+                  // de lo contrario usa la suma de puntos de las carreras.
+                  points: finalStanding?.points ?? item.points,
+                  season: seasons?.find(value => value.id === item.season_id),
+                  division: divisions?.find(value => value.id === item.division_id),
+                  team: teams?.find(value => value.id === item.team_id)
+                }
+              }).sort((a, b) =>
+                Number(b.season?.season_number || 0) - Number(a.season?.season_number || 0)
+              )
+
+              if (standingsError) {
+                console.warn('No se pudo consultar la clasificación final; se mostrarán puntos calculados desde los resultados.', standingsError)
+              }
+
+              setHistory(enrichedHistory)
+            }
+          }
         }
+      } else {
+        setHistory([])
+        setRaceResults([])
       }
 
       if (active) setLoading(false)
@@ -266,93 +270,76 @@ if (entriesError) {
   }, [])
 
   async function handleRequestSubmit(event) {
-    event.preventDefault()
-    if (submittingRequest || !user) return
+  event.preventDefault()
 
-    setRequestMessage('')
+  if (submittingRequest || !user) return
 
-    if (claimRequests.some(request => request.status === 'pending')) {
-      setRequestMessage('Ya tienes una solicitud pendiente de revisión.')
-      return
-    }
-    if (requestMode === 'claim' && !selectedDriverId) {
-      setRequestMessage('Selecciona un piloto.')
-      return
-    }
-    if (requestMode === 'new' && !requestedName.trim()) {
-      setRequestMessage('Escribe el nombre del piloto.')
-      return
-    }
+  setRequestMessage('')
 
-    setSubmittingRequest(true)
-    let uploadedPhotoPath = null
-
-    try {
-      if (requestMode === 'new' && requestedPhoto) {
-        const compressedPhoto = await compressPilotPhoto(requestedPhoto)
-        uploadedPhotoPath = `pilots/pending-${user.id}-${Date.now()}.webp`
-        const { error: uploadError } = await supabase.storage
-          .from('oru-assets')
-          .upload(uploadedPhotoPath, compressedPhoto, {
-            contentType: 'image/webp',
-            cacheControl: '31536000',
-            upsert: false
-          })
-        if (uploadError) throw uploadError
-      }
-
-      const requestData = {
-        user_id: user.id,
-        driver_id: requestMode === 'claim' ? selectedDriverId : null,
-        request_type: requestMode,
-        requested_name: requestMode === 'new' ? requestedName.trim() : null,
-        requested_country: requestMode === 'new' ? requestedCountry.trim() || null : null,
-        requested_psn_id: requestMode === 'new' ? requestedPsnId.trim() || null : null,
-        requested_gt7_id: requestMode === 'new' ? requestedGt7Id.trim() || null : null,
-        requested_photo_path: requestMode === 'new' ? uploadedPhotoPath : null,
-        status: 'pending'
-      }
-
-      const { error: insertError } = await supabase
-  .from('driver_claim_requests')
-  .insert(requestData)
-
-console.log('MODO DE SOLICITUD:', requestMode)
-console.log('DATOS DE SOLICITUD:', requestData)
-console.log('DETALLE SUPABASE:', insertError)
-
-if (insertError) throw insertError
-
-const { data: updatedRequests, error: reloadError } = await supabase
-  .from('driver_claim_requests')
-  .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
-  .eq('user_id', user.id)
-  .order('created_at', { ascending: false })
-
-if (reloadError) {
-  console.error('Solicitud enviada, pero no se pudo actualizar la lista:', reloadError)
-} else {
-  setClaimRequests(updatedRequests || [])
-}
-      setSelectedDriverId('')
-      setRequestedName('')
-      setRequestedCountry('')
-      setRequestedPsnId('')
-      setRequestedGt7Id('')
-      setRequestedPhoto(null)
-      setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return '' })
-      setRequestMode(null)
-      setRequestMessage('¡Solicitud enviada correctamente! Está pendiente de revisión.')
-    } catch (err) {
-      console.error('Error enviando solicitud:', err)
-      if (uploadedPhotoPath) {
-        await supabase.storage.from('oru-assets').remove([uploadedPhotoPath])
-      }
-      setRequestMessage(err.message || 'No se pudo enviar la solicitud. Comprueba los datos e inténtalo de nuevo.')
-    } finally {
-      setSubmittingRequest(false)
-    }
+  if (claimRequests.some(request => request.status === 'pending')) {
+    setRequestMessage('Ya tienes una solicitud pendiente de revisión.')
+    return
   }
+
+  if (requestMode === 'claim' && !selectedDriverId) {
+    setRequestMessage('Selecciona un piloto.')
+    return
+  }
+
+  if (requestMode === 'new' && !requestedName.trim()) {
+    setRequestMessage('Escribe el nombre del piloto.')
+    return
+  }
+
+  setSubmittingRequest(true)
+
+  const requestData = {
+    user_id: user.id,
+    driver_id: requestMode === 'claim' ? selectedDriverId : null,
+    requested_name: requestMode === 'new' ? requestedName.trim() : null,
+    requested_country: requestMode === 'new'
+      ? requestedCountry.trim() || null
+      : null,
+    requested_psn_id: requestMode === 'new'
+      ? requestedPsnId.trim() || null
+      : null,
+    status: 'pending'
+  }
+
+  const { error: insertError } = await supabase
+    .from('driver_claim_requests')
+    .insert(requestData)
+
+  if (insertError) {
+    console.error('Error enviando solicitud:', insertError)
+
+    setRequestMessage(
+      'No se pudo enviar la solicitud. Comprueba si ya tienes una solicitud pendiente.'
+    )
+
+    setSubmittingRequest(false)
+    return
+  }
+
+  const { data: updatedRequests, error: reloadError } = await supabase
+    .from('driver_claim_requests')
+    .select('id, driver_id, requested_name, status, created_at, admin_notes')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  if (!reloadError) {
+    setClaimRequests(updatedRequests || [])
+  }
+
+  setSelectedDriverId('')
+  setRequestedName('')
+  setRequestedCountry('')
+  setRequestedPsnId('')
+  setRequestMode(null)
+  setRequestMessage('¡Solicitud enviada correctamente! Está pendiente de revisión.')
+
+  setSubmittingRequest(false)
+}
   async function handleLogout() {
     if (loggingOut) return
 
@@ -368,75 +355,6 @@ if (reloadError) {
     }
 
     navigate('/')
-  }
-
-  function openDriverEditor() {
-    if (!driver) return
-    setDriverForm({
-      name: driver.name || '',
-      country: driver.country || '',
-      psn_id: driver.psn_id || '',
-      gt7_id: driver.gt7_id || ''
-    })
-    setDriverEditMessage('')
-    setIsEditingDriver(true)
-  }
-
-  async function handleDriverProfileSave(event) {
-    event.preventDefault()
-    if (!driver || !user || savingDriver) return
-
-    if (!driverForm.name.trim()) {
-      setDriverEditMessage('El nombre deportivo es obligatorio.')
-      return
-    }
-
-    if (claimRequests.some(request => request.status === 'pending')) {
-      setDriverEditMessage('Ya tienes una solicitud pendiente de revisión. Espera a que sea atendida antes de enviar otra.')
-      return
-    }
-
-    setSavingDriver(true)
-    setDriverEditMessage('')
-
-    try {
-      const requestData = {
-        user_id: user.id,
-        driver_id: driver.id,
-        request_type: 'edit',
-        requested_name: driverForm.name.trim(),
-        requested_country: driverForm.country.trim() || null,
-        requested_psn_id: driverForm.psn_id.trim() || null,
-        requested_gt7_id: driverForm.gt7_id.trim() || null,
-        status: 'pending'
-      }
-
-      const { error: insertError } = await supabase
-        .from('driver_claim_requests')
-        .insert(requestData)
-
-      if (insertError) throw insertError
-
-      const { data: updatedRequests, error: reloadError } = await supabase
-        .from('driver_claim_requests')
-        .select('id, driver_id, request_type, requested_name, requested_country, requested_psn_id, requested_gt7_id, requested_photo_path, status, created_at, admin_notes')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-
-      if (reloadError) {
-        console.error('Solicitud enviada, pero no se pudo actualizar la lista:', reloadError)
-      } else {
-        setClaimRequests(updatedRequests || [])
-      }
-      setIsEditingDriver(false)
-      setRequestMessage('¡Solicitud de edición enviada correctamente! Los cambios se aplicarán cuando un administrador la apruebe.')
-      setDriverEditMessage('')
-    } catch (err) {
-      console.error('Error enviando solicitud de edición del perfil:', err)
-      setDriverEditMessage(err.message || 'No se pudo enviar la solicitud de cambios.')
-    } finally {
-      setSavingDriver(false)
-    }
   }
 
   const discordName =
@@ -487,22 +405,13 @@ const latestSeasonPoints = latestSeasonHistory.reduce(
 )
 
 // Mejor posición registrada en esa temporada
-const latestSeasonPosition = latestSeasonHistory.length
-  ? Math.min(
-      ...latestSeasonHistory.map(item => Number(item.position))
-        .filter(position => position > 0)
-    )
-  : null
+const latestSeasonPositions = latestSeasonHistory
+  .map(item => Number(item.position))
+  .filter(position => position > 0)
 
-// Solicitud de registro pendiente: se recupera desde Supabase y persiste al recargar.
-const pendingNewDriverRequest = claimRequests.find(
-  request =>
-    request.status === 'pending' &&
-    (
-      request.request_type === 'new' ||
-      (!request.driver_id && request.requested_name)
-    )
-)
+const latestSeasonPosition = latestSeasonPositions.length
+  ? Math.min(...latestSeasonPositions)
+  : null
 
   if (loading) {
     return (
@@ -535,7 +444,14 @@ const pendingNewDriverRequest = claimRequests.find(
         {/* ENCABEZADO */}
 
         <div className="account-heading">
-          
+          <div>
+            <span className="account-kicker">
+              ORU RACING TEAM / ÁREA PERSONAL
+            </span>
+            <h1>MI <span>CUENTA.</span></h1>
+            <p>Tu centro de actividad y trayectoria deportiva.</p>
+          </div>
+
           <div className="account-heading-status">
             <span className="account-online-dot"></span>
             SESIÓN ACTIVA
@@ -546,91 +462,6 @@ const pendingNewDriverRequest = claimRequests.find(
           <div className="account-error">{error}</div>
         )}
 
-        {/* DISTRIBUCIÓN PRINCIPAL */}
-
-        <div className={`account-dashboard mobile-section-${activeMobileSection}`}>
-
-          {/* CABECERA DE PILOTO: IDENTIDAD DISCORD + PERFIL DEPORTIVO */}
-
-          <section className="account-panel account-profile-hero" data-mobile-section="perfil">
-            <div className="account-profile-hero-kicker">
-              <span></span>
-              <span className="account-profile-hero-status">
-                <span className="account-online-dot"></span>
-                CUENTA CONECTADA
-              </span>
-            </div>
-
-            <div className="account-profile-hero-main">
-              <div className="account-hero-driver-photo-wrap">
-                {driver?.photo_path ? (
-                  <img
-                    src={
-                      driver.photo_path.startsWith('http')
-                        ? driver.photo_path
-                        : supabase.storage
-                            .from('oru-assets')
-                            .getPublicUrl(driver.photo_path).data.publicUrl
-                    }
-                    alt={driver.name}
-                    className="account-hero-driver-photo"
-                  />
-                ) : (
-                  <div className="account-hero-driver-placeholder">
-                    <UserRound size={42} />
-                  </div>
-                )}
-              </div>
-
-              <div className="account-hero-driver-info">
-                <span className="account-label">PERFIL DE PILOTO</span>
-                <h2>{driver?.name || 'PILOTO SIN VINCULAR'}</h2>
-                {driver ? (
-                  <>
-                    <div className="account-hero-details">
-                      <span><Flag size={14} /> {driver.country || 'País no registrado'}</span>
-                      <span><Users size={14} /> PSN: {driver.psn_id || 'No registrado'}</span>
-                       <span><Users size={14} /> GT7 ID: {driver.gt7_id || 'No registrado'}</span>
-                    </div>
-                    <span className="account-linked-status">PILOTO VINCULADO</span>
-                    <button
-                      type="button"
-                      className="account-edit-driver-button"
-                      onClick={openDriverEditor}
-                    >
-                      <Pencil size={15} />
-                      EDITAR MI PERFIL
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <p className="account-hero-unlinked-copy">
-                      Reclama tu piloto actual o solicita crear un nuevo perfil deportivo. Ambas opciones requieren aprobación administrativa.
-                    </p>
-                    <span className="account-pending-status">SIN VINCULACIÓN</span>
-                  </>
-                )}
-              </div>
-
-              <div className="account-hero-discord">
-                <div className="account-hero-discord-avatar">
-                  {discordAvatar ? (
-                    <img src={discordAvatar} alt="Avatar de Discord" />
-                  ) : (
-                    <span>{discordName.charAt(0).toUpperCase()}</span>
-                  )}
-                </div>
-                <div className="account-hero-discord-info">
-                  <span className="account-label">CUENTA DE DISCORD</span>
-                  <strong>{discordName}</strong>
-                  <small>{user.email || 'Correo no disponible'}</small>
-                  <span className="account-role">{profile?.role || 'member'}</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES: DEBAJO DEL PERFIL */}
         {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
         <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
           <button type="button" className={activeMobileSection === 'perfil' ? 'active' : ''} aria-pressed={activeMobileSection === 'perfil'} onClick={() => setActiveMobileSection('perfil')}>
@@ -647,9 +478,111 @@ const pendingNewDriverRequest = claimRequests.find(
           </button>
         </nav>
 
-          {/* COLUMNA IZQUIERDA: SOLICITUDES Y GESTIÓN */}
+        {/* DISTRIBUCIÓN PRINCIPAL */}
+
+        <div className={`account-dashboard mobile-section-${activeMobileSection}`}>
+
+          {/* COLUMNA IZQUIERDA */}
 
           <aside className="account-left-column">
+
+            <section className="account-panel account-identity-panel" data-mobile-section="perfil">
+
+              <div className="account-panel-heading">
+                <span>01 / IDENTIDAD</span>
+                <UserRound size={17} />
+              </div>
+
+              <div className="account-avatar">
+                {discordAvatar ? (
+                  <img src={discordAvatar} alt="Avatar de Discord" />
+                ) : (
+                  <span>{discordName.charAt(0).toUpperCase()}</span>
+                )}
+              </div>
+
+              <div className="account-profile-info">
+                <span className="account-label">
+                  CUENTA DE DISCORD
+                </span>
+
+                <h2>{discordName}</h2>
+
+                <p>{user.email || 'Correo no disponible'}</p>
+              </div>
+
+              <div className="account-role">
+                {profile?.role || 'member'}
+              </div>
+
+              <div className="account-identity-footer">
+                <span className="account-online-dot"></span>
+                Cuenta conectada
+              </div>
+
+            </section>
+
+            <section className="account-panel account-driver-panel" data-mobile-section="perfil">
+              
+              <div className="account-panel-heading">
+                <span>02 / PERFIL DEPORTIVO</span>
+                <Trophy size={17} />
+              </div>
+
+              {driver ? (
+                <>
+                  {driver.photo_path ? (
+                    <img
+  src={
+    driver.photo_path?.startsWith('http')
+      ? driver.photo_path
+      : supabase.storage
+          .from('oru-assets')
+          .getPublicUrl(driver.photo_path).data.publicUrl
+  }
+  alt={driver.name}
+  className="account-driver-photo"
+/>
+                  ) : (
+                    <div className="account-driver-placeholder">
+                      <UserRound size={35} />
+                    </div>
+                  )}
+
+                  <h3>{driver.name}</h3>
+
+                  <div className="account-driver-detail">
+                    <Flag size={14} />
+                    {driver.country || 'País no registrado'}
+                  </div>
+
+                  <div className="account-driver-detail">
+                    <Users size={14} />
+                    PSN: {driver.psn_id || 'No registrado'}
+                  </div>
+
+                  <span className="account-linked-status">
+                    PILOTO VINCULADO
+                  </span>
+                </>
+              ) : (
+                <div className="account-unlinked-card">
+  <UserRound size={30} />
+
+  <h3>Sin piloto vinculado</h3>
+
+  <p>
+    Reclama tu piloto actual o solicita crear un nuevo perfil deportivo.
+    Ambas opciones requieren aprobación administrativa.
+  </p>
+
+  <span className="account-pending-status">
+    SIN VINCULACIÓN
+  </span>
+</div>
+              )}
+
+            </section>
 
             {/* SOLICITUDES DE VINCULACIÓN */}
             {requestMode && !driver && (
@@ -714,41 +647,6 @@ const pendingNewDriverRequest = claimRequests.find(
             onChange={event => setRequestedPsnId(event.target.value)}
             placeholder="Tu PSN ID"
           />
-
-          <label htmlFor="requested-gt7">GT7 ID</label>
-          <input
-            id="requested-gt7"
-            value={requestedGt7Id}
-            onChange={event => setRequestedGt7Id(event.target.value)}
-            placeholder="Tu GT7 ID"
-            maxLength={100}
-          />
-
-          <label htmlFor="requested-photo">Fotografía del piloto (opcional)</label>
-          <input
-            id="requested-photo"
-            type="file"
-            accept="image/*"
-            onChange={event => {
-              const file = event.target.files?.[0] || null
-              setRequestedPhoto(file)
-              setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return file ? URL.createObjectURL(file) : '' })
-              setRequestMessage('')
-            }}
-          />
-          <small>Se convertirá a WebP, se ajustará a 800 × 800 px y se limitará a 200 KB.</small>
-          {requestedPhotoPreview && (
-            <div className="account-request-photo-preview">
-              <img src={requestedPhotoPreview} alt="Vista previa de la fotografía del piloto" style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8 }} />
-              <button
-                type="button"
-                className="account-action-button account-action-secondary"
-                onClick={() => { setRequestedPhoto(null); setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return '' }); const input = document.getElementById('requested-photo'); if (input) input.value = '' }}
-              >
-                QUITAR FOTO
-              </button>
-            </div>
-          )}
         </>
       )}
 
@@ -767,7 +665,7 @@ const pendingNewDriverRequest = claimRequests.find(
       <button
         type="button"
         className="account-action-button account-action-secondary"
-        onClick={() => { setRequestMode(null); setRequestedPhoto(null); setRequestedPhotoPreview(current => { if (current) URL.revokeObjectURL(current); return '' }) }}
+        onClick={() => setRequestMode(null)}
         disabled={submittingRequest}
       >
         CANCELAR
@@ -776,7 +674,42 @@ const pendingNewDriverRequest = claimRequests.find(
   </section>
 )}
 
+{claimRequests.length > 0 && (
+  <section className="account-panel account-request-panel" data-mobile-section="perfil">
+    <div className="account-panel-heading">
+      <span>04 / MIS SOLICITUDES</span>
+      <History size={17} />
+    </div>
 
+    <div className="account-request-list">
+      {claimRequests.map(request => (
+        <div key={request.id} className="account-request-item">
+          <div className="account-request-info">
+            <strong>
+              {request.requested_name ||
+                availableDrivers.find(item => item.id === request.driver_id)?.name ||
+                'Reclamación de piloto'}
+            </strong>
+
+            {request.admin_notes && (
+              <p>{request.admin_notes}</p>
+            )}
+          </div>
+
+          <span className={`account-request-status ${request.status}`}>
+            {request.status === 'pending'
+              ? 'PENDIENTE'
+              : request.status === 'approved'
+                ? 'APROBADA'
+                : request.status === 'rejected'
+                  ? 'RECHAZADA'
+                  : request.status?.toUpperCase()}
+          </span>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
 
 
             <section className="account-panel account-actions-panel" data-mobile-section="perfil">
@@ -789,42 +722,7 @@ const pendingNewDriverRequest = claimRequests.find(
                 Gestiona tu perfil deportivo y tu sesión de ORU Racing Team.
               </p>
 
-              {!driver && pendingNewDriverRequest && (
-                <div
-                  className="account-request-message"
-                  role="status"
-                  style={{
-                    margin: '18px 0',
-                    padding: '16px',
-                    border: '1px solid rgba(46, 190, 120, 0.55)',
-                    borderLeft: '4px solid #2ebe78',
-                    borderRadius: '8px',
-                    background: 'rgba(46, 190, 120, 0.09)'
-                  }}
-                >
-                  <strong style={{ display: 'block', marginBottom: '7px', color: '#42d68e' }}>
-                    ✓ SOLICITUD DE REGISTRO DE PILOTO ENVIADA
-                  </strong>
-                  <span style={{ display: 'block', fontSize: '0.9rem', lineHeight: 1.5 }}>
-                    Tu solicitud fue recibida correctamente y está pendiente de aprobación administrativa.
-                  </span>
-                  <span style={{
-                    display: 'inline-block',
-                    marginTop: '10px',
-                    padding: '5px 9px',
-                    borderRadius: '4px',
-                    background: 'rgba(230, 170, 55, 0.14)',
-                    color: '#f0bd58',
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.04em'
-                  }}>
-                    PENDIENTE DE REVISIÓN
-                  </span>
-                </div>
-              )}
-
-              {!driver && !pendingNewDriverRequest && (
+              {!driver && (
                 <div className="account-action-buttons">
                   <button
                     type="button"
@@ -881,52 +779,6 @@ const pendingNewDriverRequest = claimRequests.find(
               </button>
             </section>
 
-            <section className="account-panel account-requests-panel" data-mobile-section="perfil">
-              <div className="account-panel-heading">
-                <span>MIS SOLICITUDES</span>
-                <History size={17} />
-              </div>
-
-              {claimRequests.length ? (
-                <div className="account-requests-list">
-                  {claimRequests.map(request => (
-                    <article className="account-request-item" key={request.id}>
-                      <div>
-                        <strong>
-                          {request.request_type === 'edit'
-                            ? 'Edición de perfil deportivo'
-                            : request.driver_id
-                              ? 'Reclamo de piloto'
-                              : `Nuevo piloto: ${request.requested_name || 'Sin nombre'}`}
-                        </strong>
-                        <small>
-                          {request.created_at
-                            ? new Date(request.created_at).toLocaleDateString('es-HN')
-                            : ''}
-                        </small>
-                      </div>
-                      <span className={`account-request-status account-request-status-${request.status}`}>
-                        {request.status === 'pending'
-                          ? 'PENDIENTE'
-                          : request.status === 'approved'
-                            ? 'APROBADA'
-                            : request.status === 'rejected'
-                              ? 'RECHAZADA'
-                              : request.status?.toUpperCase() || 'SIN ESTADO'}
-                      </span>
-                      {request.admin_notes && (
-                        <p className="account-request-admin-notes">
-                          Nota del administrador: {request.admin_notes}
-                        </p>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <p className="account-actions-description">Todavía no has enviado solicitudes.</p>
-              )}
-            </section>
-
           </aside>
 
           {/* COLUMNA CENTRAL */}
@@ -936,7 +788,10 @@ const pendingNewDriverRequest = claimRequests.find(
             <section className="account-panel account-activity-panel" data-mobile-section="actividad">
 
               <div className="account-panel-heading">
-                
+                <div>
+                  <span>04 / ACTIVIDAD</span>
+                  <h2>MI ACTIVIDAD.</h2>
+                </div>
 
                 <History size={20} />
               </div>
@@ -1196,103 +1051,7 @@ const pendingNewDriverRequest = claimRequests.find(
 
           </aside>
 
-
         </div>
-
-        {isEditingDriver && (
-          <div
-            className="account-edit-modal-overlay"
-            onClick={() => !savingDriver && setIsEditingDriver(false)}
-          >
-            <section
-              className="account-edit-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="account-edit-driver-title"
-              onClick={event => event.stopPropagation()}
-            >
-              <header className="account-edit-modal-header">
-                <div>
-                  <span>ORU RACING TEAM</span>
-                  <h2 id="account-edit-driver-title">EDITAR MI PERFIL</h2>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Cerrar"
-                  onClick={() => setIsEditingDriver(false)}
-                  disabled={savingDriver}
-                >
-                  <X size={20} />
-                </button>
-              </header>
-
-              <form onSubmit={handleDriverProfileSave}>
-                <label>
-                  NOMBRE DEPORTIVO
-                  <input
-                    value={driverForm.name}
-                    onChange={event => setDriverForm(current => ({ ...current, name: event.target.value }))}
-                    maxLength={100}
-                    required
-                  />
-                </label>
-
-                <label>
-                  PAÍS
-                  <input
-                    value={driverForm.country}
-                    onChange={event => setDriverForm(current => ({ ...current, country: event.target.value }))}
-                    placeholder="Ej. Honduras"
-                    maxLength={80}
-                  />
-                </label>
-
-                <label>
-                  PLAYSTATION NETWORK ID
-                  <input
-                    value={driverForm.psn_id}
-                    onChange={event => setDriverForm(current => ({ ...current, psn_id: event.target.value }))}
-                    maxLength={100}
-                  />
-                </label>
-
-                <label>
-                  GRAN TURISMO 7 ID
-                  <input
-                    value={driverForm.gt7_id}
-                    onChange={event => setDriverForm(current => ({ ...current, gt7_id: event.target.value }))}
-                    placeholder="Tu GT7 ID"
-                    maxLength={100}
-                  />
-                </label>
-
-                {driverEditMessage && (
-                  <p className="account-edit-driver-message" role="alert">
-                    {driverEditMessage}
-                  </p>
-                )}
-
-                <div className="account-edit-modal-actions">
-                  <button
-                    type="button"
-                    className="account-action-button account-action-secondary"
-                    onClick={() => setIsEditingDriver(false)}
-                    disabled={savingDriver}
-                  >
-                    CANCELAR
-                  </button>
-                  <button
-                    type="submit"
-                    className="account-action-button account-action-primary"
-                    disabled={savingDriver}
-                  >
-                    {savingDriver ? 'GUARDANDO...' : 'GUARDAR CAMBIOS'}
-                  </button>
-                </div>
-              </form>
-            </section>
-          </div>
-        )}
 
       </div>
     </div>
