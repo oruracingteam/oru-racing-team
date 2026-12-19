@@ -1878,3 +1878,10 @@
   object-fit: cover;
   object-position: center;
 }
+@media (max-width: 900px) {
+  .oru-site input,
+  .oru-site textarea,
+  .oru-site select {
+    font-size: 16px !important;
+  }
+}
