@@ -451,3 +451,78 @@
 .admin-results-replacement-note { margin-top:10px !important; }
 .admin-results-replacement-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid rgba(255,255,255,.08); color:#cbd2dc; font-size:12px; }
 .admin-results-replacement-item button { border:0; border-radius:5px; padding:7px 11px; color:#fff; background:#a91f2b; font-size:10px; font-weight:800; cursor:pointer; }
+
+@media (max-width: 650px) {
+
+  .admin-results-page {
+    width: calc(100vw - 16px) !important;
+    margin-left: calc(50% - 50vw + 8px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .admin-results-entries,
+  .admin-results-table-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .admin-results-table-wrapper {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-results-entry-table {
+    width: 1450px !important;
+    min-width: 1450px !important;
+    table-layout: fixed !important;
+  }
+
+  /* Piloto: más compacto */
+  .admin-results-entry-table th:first-child,
+  .admin-results-entry-table td:first-child {
+    width: 190px !important;
+    min-width: 190px !important;
+    max-width: 190px !important;
+    left: 0 !important;
+  }
+
+  /* GT7 ID */
+  .admin-results-entry-table th:nth-child(2),
+  .admin-results-entry-table td:nth-child(2) {
+    width: 125px !important;
+    min-width: 125px !important;
+    max-width: 125px !important;
+  }
+
+  /* Equipo */
+  .admin-results-entry-table th:nth-child(3),
+  .admin-results-entry-table td:nth-child(3) {
+    width: 125px !important;
+    min-width: 125px !important;
+    max-width: 125px !important;
+  }
+
+  .admin-results-entry-table td:nth-child(2),
+  .admin-results-entry-table td:nth-child(3) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-results-entry-table .admin-results-driver {
+    gap: 6px !important;
+  }
+
+  .admin-results-entry-table .admin-results-driver img,
+  .admin-results-entry-table .admin-results-driver-placeholder {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+  }
+
+  .admin-results-entry-table .admin-results-driver strong {
+    font-size: 11px !important;
+  }
+}
