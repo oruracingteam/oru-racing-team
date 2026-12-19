@@ -558,11 +558,18 @@
 }
 
 .oru-site .news-image span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 145px;
+  min-height: 48px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 800;
   color: #ffffff;
 }
-
 /* Comunidad */
 .oru-site .community-banner {
   margin: 52px 8%;
@@ -1844,4 +1851,16 @@
   .oru-site .home-podium-3 {
     order: 3;
   }
+}
+.oru-site .news-image {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+}
+
+.oru-site .news-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
