@@ -557,18 +557,32 @@
   letter-spacing: 1px;
 }
 
+.oru-site .news-image {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
 .oru-site .news-image span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 145px;
-  min-height: 48px;
+
+  min-width: 100px;
+  min-height: 38px;
   padding: 0 16px;
   box-sizing: border-box;
+
+  background: #e52232;
+  color: #fff;
   white-space: nowrap;
   font-size: 10px;
   font-weight: 800;
-  color: #ffffff;
 }
 /* Comunidad */
 .oru-site .community-banner {
