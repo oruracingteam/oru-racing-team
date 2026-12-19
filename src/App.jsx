@@ -19,6 +19,7 @@ import Calendar from './pages/Calendar'
 import AdminResults from './pages/AdminResults'
 import AdminChampions from './pages/AdminChampions'
 import Palmares from './pages/Palmares'
+import NewsDetail from './pages/NewsDetail'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -50,6 +51,8 @@ function App() {
           <Route path="campeonatos" element={<Championships />} />
 
           <Route path="noticias" element={<News />} />
+
+          <Route path="noticias/:id" element={<NewsDetail />} />
           
           <Route path="pilotos/:id" element={<DriverProfile />} />
 
@@ -64,6 +67,8 @@ function App() {
           <Route path="admin/campeones" element={<AdminChampions />} />
 
           <Route path="palmares" element={<Palmares />} />
+
+          
 
         
 

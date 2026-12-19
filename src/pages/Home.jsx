@@ -65,7 +65,7 @@ function Home() {
     async function loadNews() {
       const { data, error } = await supabase
         .from('gt7_news')
-        .select('id, title, summary, article_url, image_url, category, published_at')
+        .select('id, title, summary, article_url, image_url, category, published_at, source')
         .order('published_at', { ascending: false })
         .limit(4)
 
@@ -895,7 +895,11 @@ const teamStandingsQuery = supabase
               />
             )}
 
-            <span>GRAN TURISMO 7</span>
+            <span>
+  {item.source === 'comunidad_oru'
+    ? 'COMUNIDAD ORU'
+    : 'GRAN TURISMO 7'}
+</span>
           </a>
 
           <div className="news-meta">

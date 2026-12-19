@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import '../App.css'
 import './News.css'
+import { Link } from 'react-router-dom'
 
 const NEWS_PER_PAGE = 9
 
@@ -14,6 +15,7 @@ function News() {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('Todas')
   const [currentPage, setCurrentPage] = useState(1)
+  const [activeSource, setActiveSource] = useState('todas')
 
   useEffect(() => {
     let active = true
@@ -21,11 +23,13 @@ function News() {
     async function loadNews() {
       setLoading(true)
       setError('')
+      
 
       const { data, error } = await supabase
         .from('gt7_news')
-        .select('id, title, summary, article_url, image_url, category, published_at')
-        .order('published_at', { ascending: false })
+  .select('id, title, summary, article_url, image_url, category, published_at, source')
+  .order('published_at', { ascending: false })
+      
 
       if (!active) return
 
@@ -55,20 +59,24 @@ function News() {
   }, [news])
 
   const filteredNews = useMemo(() => {
-    return news.filter(item => {
-      const matchesCategory =
-        activeCategory === 'Todas' ||
-        item.category === activeCategory
+  return news.filter(item => {
+    const matchesSource =
+      activeSource === 'todas' ||
+      item.source === activeSource
 
-      const searchText = search.toLowerCase()
+    const matchesCategory =
+      activeCategory === 'Todas' ||
+      item.category === activeCategory
 
-      const matchesSearch =
-        item.title?.toLowerCase().includes(searchText) ||
-        item.summary?.toLowerCase().includes(searchText)
+    const searchText = search.toLowerCase()
 
-      return matchesCategory && matchesSearch
-    })
-  }, [news, activeCategory, search])
+    const matchesSearch =
+      item.title?.toLowerCase().includes(searchText) ||
+      item.summary?.toLowerCase().includes(searchText)
+
+    return matchesSource && matchesCategory && matchesSearch
+  })
+}, [news, activeSource, activeCategory, search])
 
   const totalPages = Math.ceil(filteredNews.length / NEWS_PER_PAGE)
 
@@ -137,6 +145,41 @@ function News() {
             </div>
           </div>
 
+          <div className="news-source-filters">
+  <button
+    className={activeSource === 'todas' ? 'active' : ''}
+    onClick={() => {
+      setActiveSource('todas')
+      setActiveCategory('Todas')
+      setCurrentPage(1)
+    }}
+  >
+    TODAS
+  </button>
+
+  <button
+    className={activeSource === 'gran_turismo' ? 'active' : ''}
+    onClick={() => {
+      setActiveSource('gran_turismo')
+      setActiveCategory('Todas')
+      setCurrentPage(1)
+    }}
+  >
+    GRAN TURISMO 7
+  </button>
+
+  <button
+    className={activeSource === 'comunidad_oru' ? 'active' : ''}
+    onClick={() => {
+      setActiveSource('comunidad_oru')
+      setActiveCategory('Todas')
+      setCurrentPage(1)
+    }}
+  >
+    COMUNIDAD ORU
+  </button>
+</div>
+
           <div className="news-tools" id="news-search">
 
             <div className="news-search-box">
@@ -175,63 +218,97 @@ function News() {
           ) : visibleNews.length > 0 ? (
             <>
               <div className="news-archive-grid">
-                {visibleNews.map(item => (
-                  <article className="news-archive-card" key={item.id}>
+                
+{visibleNews.map(item => (
+  <article className="news-archive-card" key={item.id}>
 
-                    <a
-                      href={item.article_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="news-archive-image"
-                    >
-                      {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.title}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="news-no-image">
-                          GRAN TURISMO 7
-                        </div>
-                      )}
+    {/* MINIATURA */}
+    {item.source === 'comunidad_oru' ? (
+      <Link
+        to={`/noticias/${item.id}`}
+        className="news-archive-image"
+      >
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt={item.title}
+            loading="lazy"
+          />
+        ) : (
+          <div className="news-no-image">COMUNIDAD ORU</div>
+        )}
+        <span>COMUNIDAD ORU</span>
+      </Link>
+    ) : (
+      <a
+        href={item.article_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="news-archive-image"
+      >
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt={item.title}
+            loading="lazy"
+          />
+        ) : (
+          <div className="news-no-image">GRAN TURISMO 7</div>
+        )}
+        <span>GRAN TURISMO 7</span>
+      </a>
+    )}
 
-                      <span>GRAN TURISMO 7</span>
-                    </a>
+    {/* CONTENIDO */}
+    <div className="news-archive-content">
 
-                    <div className="news-archive-content">
+      <div className="news-archive-meta">
+        <span>{item.category || 'GRAN TURISMO'}</span>
+        <span>{formatDate(item.published_at)}</span>
+      </div>
 
-                      <div className="news-archive-meta">
-                        <span>{item.category || 'GRAN TURISMO'}</span>
-                        <span>{formatDate(item.published_at)}</span>
-                      </div>
+      <h3>
+        {item.source === 'comunidad_oru' ? (
+          <Link to={`/noticias/${item.id}`}>
+            {item.title}
+          </Link>
+        ) : (
+          <a
+            href={item.article_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {item.title}
+          </a>
+        )}
+      </h3>
 
-                      <h3>
-                        <a
-                          href={item.article_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {item.title}
-                        </a>
-                      </h3>
+      <p>
+        {item.summary || 'Consulta la noticia completa.'}
+      </p>
 
-                      <p>
-                        {item.summary || 'Consulta la noticia completa en Gran Turismo.'}
-                      </p>
+      {item.source === 'comunidad_oru' ? (
+        <Link
+          to={`/noticias/${item.id}`}
+          className="news-read-more"
+        >
+          LEER NOTICIA <span>↗</span>
+        </Link>
+      ) : (
+        <a
+          href={item.article_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="news-read-more"
+        >
+          LEER NOTICIA <span>↗</span>
+        </a>
+      )}
 
-                      <a
-                        href={item.article_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="news-read-more"
-                      >
-                        LEER NOTICIA <span>↗</span>
-                      </a>
+    </div>
+  </article>
+))}
 
-                    </div>
-                  </article>
-                ))}
               </div>
 
               <div className="news-results-info">

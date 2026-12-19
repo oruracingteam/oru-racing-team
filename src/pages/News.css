@@ -679,3 +679,28 @@
     padding: 0 12px;
   }
 }
+.news-source-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.news-source-filters button {
+  padding: 12px 20px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.04);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.news-source-filters button:hover,
+.news-source-filters button.active {
+  background: #e52232;
+  border-color: #e52232;
+  color: #fff;
+}

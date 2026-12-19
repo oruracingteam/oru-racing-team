@@ -1,0 +1,133 @@
+
+.news-detail-page {
+  width: calc(100% - 48px);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 55px 0 90px;
+  color: #fff;
+}
+
+.news-detail-back {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: color .2s ease;
+}
+
+.news-detail-back:hover {
+  color: #e52232;
+}
+
+.news-detail-article {
+  background: #151515;
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.news-detail-cover img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
+
+.news-detail-content {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 35px 65px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.news-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.news-detail-meta span:first-child {
+  color: #e52232;
+}
+
+.news-detail-content h1 {
+  margin: 26px 0 22px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -.8px;
+  text-align: center;
+}
+
+.news-detail-summary {
+  max-width: 760px;
+  margin: 0 auto 42px;
+  color: #bdbdbd;
+  font-size: 17px;
+  line-height: 1.75;
+  text-align: center;
+}
+
+.news-detail-body {
+  color: #dedede;
+  font-size: 16px;
+  line-height: 1.95;
+  text-align: justify;
+  text-justify: inter-word;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.news-detail-message {
+  padding: 80px 24px;
+  text-align: center;
+  color: #fff;
+}
+
+.news-detail-message a {
+  display: block;
+  margin-top: 15px;
+  color: #e52232;
+}
+
+@media (max-width: 600px) {
+  .news-detail-page {
+    width: calc(100% - 30px);
+    padding-top: 30px;
+    padding-bottom: 55px;
+  }
+
+  .news-detail-content {
+    padding: 28px 20px 40px;
+  }
+
+  .news-detail-content h1 {
+    font-size: 28px;
+    line-height: 1.22;
+    margin: 22px 0 18px;
+  }
+
+  .news-detail-summary {
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+  }
+
+  .news-detail-body {
+    font-size: 15px;
+    line-height: 1.85;
+    text-align: left;
+  }
+
+  .news-detail-cover img {
+    max-height: 260px;
+  }
+}
