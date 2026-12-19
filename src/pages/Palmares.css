@@ -266,3 +266,23 @@
     margin-right: auto;
   }
 }
+
+/* Centrar TEMPORADA y número dentro del cuadro dorado */
+.hall-season-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0;
+}
+
+.hall-season-number span,
+.hall-season-number strong {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.hall-season-number strong {
+  transform: translateY(-9px);
+}
