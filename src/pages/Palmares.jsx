@@ -257,7 +257,13 @@ function Palmares() {
                     <td>
                       <Link className="palmares-driver-cell" to={`/pilotos/${driver.id}`}>
                         <span className="palmares-mini-photo">{driver.photo_path ? <img src={getPhotoUrl(driver.photo_path)} alt="" /> : <Users size={18} />}</span>
-                        <span><strong>{driver.name}</strong><small>{driver.country || 'ORU Racing Team'}</small></span>
+                        <span>
+  <strong>{driver.name}</strong>
+  <small className="palmares-country">
+    {driver.country && <CountryFlag country={driver.country} size={13} />}
+    {driver.country || 'ORU Racing Team'}
+  </small>
+</span>
                       </Link>
                     </td>
                     <td className="gold-number">{driver.stats.titles}</td>
@@ -288,7 +294,7 @@ function Palmares() {
           </div>
         </section>
 
-        <section className="palmares-section drivers-directory">
+        <section className="palmares-section drivers-directory" id="pilotos-oru">
           <div className="palmares-section-heading directory-heading">
             <div><span className="palmares-section-kicker">NUESTRA COMUNIDAD</span><h2><Users /> Pilotos ORU</h2><p>Explora los pilotos y consulta sus trayectorias.</p></div>
             <span className="palmares-count">{drivers.length} PILOTOS</span>
@@ -310,7 +316,10 @@ function Palmares() {
                 <div className="directory-photo">{driver.photo_path ? <img src={getPhotoUrl(driver.photo_path)} alt={driver.name} /> : <Users size={25} />}</div>
                 <div className="directory-driver-info">
                   <strong>{driver.name}</strong>
-                  <span>{driver.country || 'País no registrado'}</span>
+                  <span className="directory-country">
+  {driver.country && <CountryFlag country={driver.country} size={13} />}
+  {driver.country || 'País no registrado'}
+</span>
                   <small>{driver.gt7_id || 'GT7 ID no registrado'}</small>
                 </div>
                 <ChevronRight className="directory-arrow" size={18} />

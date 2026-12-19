@@ -359,3 +359,9 @@
     font-size: 10px;
   }
 }
+.palmares-country,
+.directory-country {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+}

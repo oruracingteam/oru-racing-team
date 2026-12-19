@@ -386,11 +386,11 @@ const teamStandingsQuery = supabase
             <b></b>
           </a>
 
-          <a href="/temporadas/9/clasificación">
+          <a href="#discord">
             <span className="stat-icon"><Users /></span>
             <span>
-              <strong>Pilotos</strong>
-              <small>Pilotos activos</small>
+              <strong>Discord</strong>
+              <small>Canal ORU Gamers</small>
             </span>
             <b></b>
           </a>
@@ -801,8 +801,8 @@ const teamStandingsQuery = supabase
             <span className="section-kicker">FORMA PARTE DE LA COMUNIDAD</span>
 
             <h2>
-              La parrilla te<br />
-              <span>está esperando.</span>
+              Únete a ORU Gamers<br />
+              <span>en Discord.</span>
             </h2>
 
             <p>
@@ -816,9 +816,10 @@ const teamStandingsQuery = supabase
   rel="noopener noreferrer"
   className="discord-button large"
 >
-  ◉ Unirme a ORU Racing
+  ◉ Unirme a ORU Gamers
 </a>
         </section>
+        
 
         {/* BUSCADOR */}
         <section className="content-section search-section" id="buscador">
