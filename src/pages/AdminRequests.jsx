@@ -258,10 +258,12 @@ const newDriverRequests = requests.filter(item => {
   </div>
 </div>
 
-<div>
+<div className="admin-new-registers">
   <UserRound size={22} />
-  <strong>{newDriverRequests.length}</strong>
-  <span>NUEVOS REGISTROS</span>
+  <div>
+    <strong>{newDriverRequests.length}</strong>
+    <span>NUEVOS REGISTROS</span>
+  </div>
 </div>
 
       {selectedPhoto && (

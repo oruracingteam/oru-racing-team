@@ -1781,3 +1781,67 @@
 .oru-site .hero-side-label {
   color: #77777d;
 }
+/* Reducir espacio entre campeonato y clasificación */
+.oru-site .championship-section {
+  padding-bottom: 25px;
+}
+
+.oru-site .standings-section {
+  padding-top: 25px;
+}
+/* Ajustar separación entre campeonato y clasificación */
+.oru-site main > .championship-section {
+  padding-bottom: 20px;
+}
+
+.oru-site main > .standings-section {
+  padding-top: 20px;
+}
+
+/* Ajuste para móviles */
+@media (max-width: 700px) {
+  .oru-site main > .championship-section {
+    padding-bottom: 18px;
+  }
+
+  .oru-site main > .standings-section {
+    padding-top: 8px;
+  }
+}/* Orden visual del podio */
+.oru-site .home-podium-1 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.oru-site .home-podium-2 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.oru-site .home-podium-3 {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* En móvil, mantener el ganador primero */
+@media (max-width: 700px) {
+  
+  .oru-site .home-podium-2,
+  .oru-site .home-podium-1,
+  .oru-site .home-podium-3 {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .oru-site .home-podium-1 {
+    order: 2;
+  }
+
+  .oru-site .home-podium-2 {
+    order: 1;
+  }
+
+  .oru-site .home-podium-3 {
+    order: 3;
+  }
+}

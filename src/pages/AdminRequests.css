@@ -660,3 +660,111 @@
   }
 }
 
+
+/* TABLA DE SOLICITUDES - AJUSTE MÓVIL */
+@media (max-width: 600px) {
+
+  .admin-requests-page .admin-table-wrapper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-width: thin;
+  }
+
+  .admin-requests-page .admin-requests-table {
+    width: 530px !important;
+    min-width: 530px !important;
+    table-layout: fixed !important;
+  }
+
+  /* PILOTO */
+  .admin-requests-page .admin-requests-table th:nth-child(1),
+  .admin-requests-page .admin-requests-table td:nth-child(1) {
+    width: 175px !important;
+  }
+
+  /* FECHA */
+  .admin-requests-page .admin-requests-table th:nth-child(7),
+  .admin-requests-page .admin-requests-table td:nth-child(7) {
+    width: 100px !important;
+  }
+
+  /* ESTADO */
+  .admin-requests-page .admin-requests-table th:nth-child(8),
+  .admin-requests-page .admin-requests-table td:nth-child(8) {
+    width: 120px !important;
+  }
+
+  /* ACCIONES */
+  .admin-requests-page .admin-requests-table th:nth-child(9),
+  .admin-requests-page .admin-requests-table td:nth-child(9) {
+    width: 135px !important;
+    min-width: 135px !important;
+    max-width: 135px !important;
+    box-sizing: border-box;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    text-align: center;
+  }
+
+  .admin-requests-page .admin-table-actions {
+    white-space: normal;
+  }
+
+  .admin-requests-page .admin-table-actions > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 120px;
+    margin: 3px auto;
+    padding: 7px 4px;
+    gap: 4px;
+    font-size: 8px;
+  }
+
+  .admin-requests-page .admin-table-actions > button svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+}
+.admin-new-registers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 28px;
+  padding: 14px 22px;
+  width: fit-content;
+  background: #202027;
+  border: 1px solid #34343c;
+  border-radius: 8px;
+}
+
+.admin-new-registers svg {
+  color: #e51d3e;
+}
+
+.admin-new-registers div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-new-registers strong {
+  color: #fff;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.admin-new-registers span {
+  color: #a5a5ad;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}

@@ -19,6 +19,12 @@ function Home() {
   const [activeDivision, setActiveDivision] = useState('')
   const [divisions, setDivisions] = useState([])
   const [search, setSearch] = useState('')
+  const [searchDrivers, setSearchDrivers] = useState([])
+  const [searchNews, setSearchNews] = useState([])
+  const [searchChampionships, setSearchChampionships] = useState([])
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [searchPerformed, setSearchPerformed] = useState(false)
+  const [searchError, setSearchError] = useState('')
   const [latestStream, setLatestStream] = useState(null)
 
   const [news, setNews] = useState([])
@@ -253,22 +259,148 @@ const teamStandingsQuery = supabase
 
   const topTeams = teams.slice(0, 3)
 
-  const searchItems = [
-    { name: 'Pilotos', path: '/temporadas/9/pilotos' },
-    { name: 'Equipos', path: '/temporadas/9/equipos' },
-    { name: 'Campeonatos', path: '/campeonatos' },
-    { name: 'Noticias', path: '/noticias' },
-    { name: 'Clasificaciones', path: '/temporadas/9/clasificaciones' },
-    { name: 'Calendario', path: '/temporadas/9/calendario' },
-    { name: 'Resultados', path: '/temporadas/9/resultados' },
-    { name: 'Reglamento', path: '/temporadas/9/reglamento' },
-    { name: 'Estadísticas', path: '/temporadas/9/estadisticas' },
-    { name: 'Transmisiones', path: '/transmisiones' }
-  ]
+  // BUSCADOR GLOBAL: pilotos, equipos, campeonatos y noticias.
+  useEffect(() => {
+    const term = search.trim()
 
-  const filteredItems = searchItems.filter(item =>
-    item.name.toLowerCase().includes(search.toLowerCase())
-  )
+    if (term.length < 2) {
+      setSearchDrivers([])
+      setSearchNews([])
+      setSearchChampionships([])
+      setSearchPerformed(false)
+      setSearchError('')
+      setSearchLoading(false)
+      return
+    }
+
+    let active = true
+
+    const timeout = setTimeout(async () => {
+      setSearchLoading(true)
+      setSearchError('')
+
+      try {
+        const pattern = `%${term}%`
+
+        const [
+          { data: nameMatches, error: nameError },
+          { data: psnMatches, error: psnError },
+          { data: teamMatches, error: teamError },
+          { data: newsMatches, error: newsError }
+        ] = await Promise.all([
+          supabase
+            .from('drivers')
+            .select('id, name, psn_id, country, photo_path')
+            .eq('is_active', true)
+            .ilike('name', pattern)
+            .limit(20),
+
+          supabase
+            .from('drivers')
+            .select('id, name, psn_id, country, photo_path')
+            .eq('is_active', true)
+            .ilike('psn_id', pattern)
+            .limit(20),
+
+          supabase
+            .from('teams')
+            .select('id, name')
+            .ilike('name', pattern)
+            .limit(20),
+
+          supabase
+            .from('gt7_news')
+            .select('id, title, summary, article_url, category, published_at')
+            .or(`title.ilike.${pattern},summary.ilike.${pattern},category.ilike.${pattern}`)
+            .order('published_at', { ascending: false })
+            .limit(10)
+        ])
+
+        if (nameError || psnError || teamError || newsError) {
+          throw nameError || psnError || teamError || newsError
+        }
+
+        let teamDrivers = []
+
+        if (teamMatches?.length) {
+          const teamIds = teamMatches.map(team => team.id)
+
+          const { data: entries, error: entriesError } = await supabase
+            .from('season_entries')
+            .select('driver_id')
+            .in('team_id', teamIds)
+
+          if (entriesError) throw entriesError
+
+          const driverIds = [
+            ...new Set((entries || []).map(entry => entry.driver_id).filter(Boolean))
+          ]
+
+          if (driverIds.length) {
+            const { data, error: driversError } = await supabase
+              .from('drivers')
+              .select('id, name, psn_id, country, photo_path')
+              .eq('is_active', true)
+              .in('id', driverIds)
+              .limit(20)
+
+            if (driversError) throw driversError
+            teamDrivers = data || []
+          }
+        }
+
+        const uniqueDrivers = Array.from(
+          new Map(
+            [...(nameMatches || []), ...(psnMatches || []), ...teamDrivers]
+              .map(driver => [driver.id, driver])
+          ).values()
+        ).slice(0, 20)
+
+        const seasons = [
+          { number: 1, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 2, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 3, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 4, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 5, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 6, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 7, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 8, name: 'Campeonato ORU', status: 'Finalizada' },
+          { number: 9, name: 'ORU Super Formula 2026', status: 'Finalizada' }
+        ]
+
+        const matchingChampionships = seasons.filter(season =>
+          season.name.toLowerCase().includes(term.toLowerCase()) ||
+          `temporada ${season.number}`.includes(term.toLowerCase()) ||
+          String(season.number) === term
+        )
+
+        if (!active) return
+
+        setSearchDrivers(uniqueDrivers)
+        setSearchNews(newsMatches || [])
+        setSearchChampionships(matchingChampionships)
+        setSearchPerformed(true)
+      } catch (error) {
+        console.error('Error en búsqueda global:', error)
+        if (active) {
+          setSearchError('No se pudieron cargar los resultados. Inténtalo nuevamente.')
+        }
+      } finally {
+        if (active) setSearchLoading(false)
+      }
+    }, 350)
+
+    return () => {
+      active = false
+      clearTimeout(timeout)
+    }
+  }, [search])
+
+  const hasSearchResults =
+    searchDrivers.length > 0 ||
+    searchNews.length > 0 ||
+    searchChampionships.length > 0
+
 
   return (
     <div className="oru-site">
@@ -842,17 +974,60 @@ const teamStandingsQuery = supabase
             <span className="search-hint">BUSCAR</span>
           </div>
 
-          {search && (
+          {search.trim().length >= 2 && (
             <div className="search-results">
-              {filteredItems.length ? (
-                filteredItems.map(item => (
-                  <a key={item.name} href={item.path}>
-                    {item.name} <span></span>
-                  </a>
-                ))
-              ) : (
-                <p>No encontramos coincidencias.</p>
+              {searchLoading && <p>Buscando en ORU Racing Team...</p>}
+
+              {!searchLoading && searchError && <p>{searchError}</p>}
+
+              {!searchLoading && !searchError && searchPerformed && !hasSearchResults && (
+                <p>No encontramos resultados para «{search.trim()}».</p>
               )}
+
+              {!searchLoading && !searchError && searchPerformed && (
+                <>
+                  {searchDrivers.map(driver => (
+                    <a key={`driver-${driver.id}`} href={`/pilotos/${driver.id}`}>
+                      <strong>{driver.name}</strong>
+                      <span>
+                        PILOTO · {driver.psn_id || 'PSN ID no registrado'}
+                      </span>
+                    </a>
+                  ))}
+
+                  {searchChampionships.map(season => (
+                    <a
+                      key={`season-${season.number}`}
+                      href={season.number === 9
+                        ? '/temporadas/9/clasificaciones'
+                        : '/campeonatos'}
+                    >
+                      <strong>{season.name}</strong>
+                      <span>TEMPORADA {season.number} · {season.status}</span>
+                    </a>
+                  ))}
+
+                  {searchNews.map(item => (
+                    <a
+                      key={`news-${item.id}`}
+                      href={item.article_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <strong>{item.title}</strong>
+                      <span>
+                        NOTICIA · {item.category || 'GRAN TURISMO 7'}
+                      </span>
+                    </a>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+
+          {search.trim().length === 1 && (
+            <div className="search-results">
+              <p>Escribe al menos dos caracteres para comenzar la búsqueda.</p>
             </div>
           )}
         </section>
