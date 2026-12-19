@@ -154,7 +154,10 @@ function DriverProfile() {
             const { data: races, error: racesError } =
               await supabase
                 .from('races')
-                .select('*')
+.select(`
+  *,
+  circuit:circuits(*)
+`)
                 .eq('season_id', entry.season_id)
                 .eq('division_id', entry.division_id)
 
@@ -241,12 +244,7 @@ const penaltyMap = Object.fromEntries(
               return {
   id: race.id,
   round: race.round_number,
-  name:
-    race.track_name ||
-    race.track ||
-    race.circuit_name ||
-    race.name ||
-    `Fecha ${race.round_number}`,
+  name: race.circuit?.name || `Fecha ${race.round_number}`,
   completed: raceResults.length > 0,
   result: pilotResult
     ? {

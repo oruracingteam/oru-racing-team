@@ -195,11 +195,14 @@ useEffect(() => {
 
       // Obtener todas las carreras de la división, incluidas las futuras.
       const { data: races, error: racesError } = await supabase
-        .from('races')
-        .select('*')
-        .eq('season_id', seasonId)
-        .eq('division_id', selectedPilot.division_id)
-        .order('round_number', { ascending: true })
+  .from('races')
+  .select(`
+    *,
+    circuit:circuits(*)
+  `)
+  .eq('season_id', seasonId)
+  .eq('division_id', selectedPilot.division_id)
+  .order('round_number', { ascending: true })
 
       if (racesError) throw racesError
 
@@ -279,12 +282,7 @@ const penaltyMap = Object.fromEntries(
 return {
   id: race.id,
   round: race.round_number,
-  name:
-    race.track_name ||
-    race.track ||
-    race.circuit_name ||
-    race.name ||
-    `Fecha ${race.round_number}`,
+  name: race.circuit?.name || `Fecha ${race.round_number}`,
   completed: raceResults.length > 0,
   result: pilotResult
     ? {
@@ -578,11 +576,9 @@ function getRacePosition(result) {
   <div className="driver-history-heading">
     <div>
       <span className="driver-history-kicker">TRAYECTORIA</span>
-      <h3>Historial de <span>carreras.</span></h3>
+      <h3>Historial de <span> carreras.</span></h3>
     </div>
-    <span className="driver-history-count">
-      {raceHistory.length} FECHAS
-    </span>
+    
   </div>
 
   {historyLoading ? (

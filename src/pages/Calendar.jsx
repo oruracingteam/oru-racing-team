@@ -439,6 +439,7 @@ function Calendar() {
                                         <th>PILOTO</th>
                                         <th>GT7 ID</th>
                                         <th>EQUIPO</th>
+                                        <th>PTS.</th>
                                         <th>POS. GT7</th>
                                         <th>TIEMPO GT7</th>
                                         <th>TIEMPO AJUSTADO</th>
@@ -447,7 +448,7 @@ function Calendar() {
                                         <th>V. RÁPIDA</th>
                                         <th>PEN. (s)</th>
                                         <th>DESC. PTS.</th>
-                                        <th>PTS.</th>
+                                  
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -492,6 +493,7 @@ function Calendar() {
                                           </td>
                                           <td className="calendar-result-gt7">{result.gt7Id || '—'}</td>
                                           <td>{result.teamName}</td>
+                                          <td className="calendar-result-points">{result.points}</td>
                                           <td>{result.original_position ?? '—'}</td>
                                           <td>{result.race_time || result.time_gap || '—'}</td>
                                           <td>{formatAdjustedTime(result.race_time || result.time_gap, result.time_penalty_seconds)}</td>
@@ -504,7 +506,7 @@ function Calendar() {
                                           <td>{result.is_fastest_lap ? 'Sí' : '—'}</td>
                                           <td>{Number(result.time_penalty_seconds || 0) > 0 ? `+${result.time_penalty_seconds}` : '—'}</td>
                                           <td>{result.driverDeduction > 0 ? `-${result.driverDeduction}` : '—'}</td>
-                                          <td className="calendar-result-points">{result.points}</td>
+                                          
                                         </tr>
                                       ))}
                                     </tbody>
