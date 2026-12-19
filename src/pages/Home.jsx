@@ -389,8 +389,8 @@ const teamStandingsQuery = supabase
           <a href="#discord">
             <span className="stat-icon"><Users /></span>
             <span>
-              <strong>Discord</strong>
-              <small>Canal ORU Gamers</small>
+              <strong>ORU Gamers</strong>
+              <small>Canal de Discord</small>
             </span>
             <b></b>
           </a>
