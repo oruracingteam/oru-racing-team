@@ -85,6 +85,14 @@ function participationLabel(type) {
   })[type] || type || 'Participación'
 }
 
+function getPhotoUrl(path) {
+  if (!path) return null
+
+  return path.startsWith('http')
+    ? path
+    : supabase.storage.from('oru-assets').getPublicUrl(path).data.publicUrl
+}
+
 function Calendar() {
   const [races, setRaces] = useState([])
   const [loading, setLoading] = useState(true)
@@ -184,7 +192,7 @@ function Calendar() {
             id,
             driver_id,
             team_id,
-            drivers ( id, name, gt7_id ),
+            drivers ( id, name, gt7_id, photo_path ),
             teams ( id, name )
           `)
           .eq('season_id', SEASON_ID)
@@ -196,6 +204,20 @@ function Calendar() {
       const resultRows = resultsResponse.data || []
       const entries = entriesResponse.data || []
       const resultIds = resultRows.map(result => result.id)
+      const participantDriverIds = [...new Set(
+        resultRows.map(result => result.driver_id).filter(Boolean)
+      )]
+
+      let participantDrivers = []
+      if (participantDriverIds.length) {
+        const { data, error: driversError } = await supabase
+          .from('drivers')
+          .select('id, name, gt7_id, photo_path')
+          .in('id', participantDriverIds)
+
+        if (driversError) throw driversError
+        participantDrivers = data || []
+      }
 
       let penalties = []
       if (resultIds.length) {
@@ -213,6 +235,9 @@ function Calendar() {
       }
 
       const entryById = Object.fromEntries(entries.map(entry => [entry.id, entry]))
+      const driverById = Object.fromEntries(
+        participantDrivers.map(driver => [driver.id, driver])
+      )
       const penaltyByResultId = Object.fromEntries(
         penalties.map(penalty => [penalty.race_result_id, penalty])
       )
@@ -226,15 +251,20 @@ function Calendar() {
               ? result.notes.split(':')[1]
               : null
             const replacedEntry = replacedEntryId ? entryById[replacedEntryId] : null
+            const participant = driverById[result.driver_id] || entry?.drivers || replacedEntry?.drivers
+            const teamEntry = entry || replacedEntry
             const penalty = penaltyByResultId[result.id] || {}
 
             return {
               ...result,
-              driverName: result.participation_type === 'reemplazo'
-                ? (entry?.drivers?.name || 'Titular no identificado')
-                : (replacedEntry?.drivers?.name || entry?.drivers?.name || 'Piloto no identificado'),
-              gt7Id: entry?.drivers?.gt7_id || '',
-              teamName: entry?.teams?.name || 'Sin equipo',
+              driverName: participant?.name || 'Piloto no identificado',
+              photoPath:
+                participant?.photo_path ||
+                entry?.drivers?.photo_path ||
+                replacedEntry?.drivers?.photo_path ||
+                '',
+              gt7Id: participant?.gt7_id || '',
+              teamName: teamEntry?.teams?.name || 'Sin equipo',
               replacedDriverName: result.participation_type === 'reemplazo'
                 ? (entry?.drivers?.name || '')
                 : '',
@@ -406,8 +436,8 @@ function Calendar() {
                                   <table className="calendar-results-table">
                                     <thead>
                                       <tr>
-                                        <th>POS.</th>
-                                        <th>PILOTO / PARTICIPACIÓN</th>
+                                        <th>PILOTO</th>
+                                        <th>GT7 ID</th>
                                         <th>EQUIPO</th>
                                         <th>POS. GT7</th>
                                         <th>TIEMPO GT7</th>
@@ -423,22 +453,44 @@ function Calendar() {
                                     <tbody>
                                       {division.results.map(result => (
                                         <tr key={result.id} className={result.participation_type === 'reemplazo' ? 'replacement-result' : ''}>
-                                          <td className="calendar-result-position">
-                                            {result.finishing_position ?? '—'}
+                                          <td className="calendar-result-driver-cell">
+                                            <span className={`calendar-result-position-badge ${
+                                              Number(result.finishing_position ?? result.original_position) === 1
+                                                ? 'position-gold'
+                                                : Number(result.finishing_position ?? result.original_position) === 2
+                                                  ? 'position-silver'
+                                                  : Number(result.finishing_position ?? result.original_position) === 3
+                                                    ? 'position-bronze'
+                                                    : 'position-standard'
+                                            }`}>
+                                              {result.finishing_position ?? '—'}
+                                            </span>
+                                            {result.photoPath ? (
+                                              <img
+                                                className="calendar-result-driver-photo"
+                                                src={getPhotoUrl(result.photoPath)}
+                                                alt={result.driverName}
+                                                loading="lazy"
+                                              />
+                                            ) : (
+                                              <span className="calendar-result-driver-photo-placeholder">
+                                                {result.driverName?.charAt(0) || '?'}
+                                              </span>
+                                            )}
+                                            <span className="calendar-result-driver-info">
+                                              <strong>{result.driverName}</strong>
+                                              <small>
+                                                {participationLabel(result.participation_type)}
+                                                {result.participation_type === 'reemplazo' && result.replacedDriverName
+                                                  ? ` · Reemplaza a ${result.replacedDriverName}`
+                                                  : ''}
+                                                {result.participation_type === 'relevo' && result.notes
+                                                  ? ` · ${result.notes}`
+                                                  : ''}
+                                              </small>
+                                            </span>
                                           </td>
-                                          <td>
-                                            <strong>{result.driverName}</strong>
-                                            <small>
-                                              {participationLabel(result.participation_type)}
-                                              {result.participation_type === 'reemplazo' && result.replacedDriverName
-                                                ? ` · Reemplaza a ${result.replacedDriverName}`
-                                                : ''}
-                                              {result.participation_type === 'relevo' && result.notes
-                                                ? ` · ${result.notes}`
-                                                : ''}
-                                            </small>
-                                            {result.gt7Id && <small>GT7: {result.gt7Id}</small>}
-                                          </td>
+                                          <td className="calendar-result-gt7">{result.gt7Id || '—'}</td>
                                           <td>{result.teamName}</td>
                                           <td>{result.original_position ?? '—'}</td>
                                           <td>{result.race_time || result.time_gap || '—'}</td>
