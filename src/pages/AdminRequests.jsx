@@ -840,7 +840,6 @@ const newDriverRequests = requests.filter(item => {
               <h2>INSCRIPCIONES · TEMPORADA 10</h2>
               <p className="admin-s10-subtitle">Organización de titulares y reservas. Las inscripciones se muestran por orden de registro.</p>
             </div>
-            <span>{s10Entries.length} INSCRIPCIONES</span>
           </div>
 
           <div className="admin-s10-summary">
@@ -945,10 +944,7 @@ const newDriverRequests = requests.filter(item => {
 
       {activeAdminSection === 'commissioners' && (
       <section className="admin-complaints-section">
-        <div className="admin-section-heading">
-          <h2>RECLAMOS DEPORTIVOS · COMISARIOS</h2>
-          <span>{complaints.length} RECLAMOS</span>
-        </div>
+       
 
         <div className="admin-commissioner-tabs">
           <button
@@ -1432,7 +1428,7 @@ const newDriverRequests = requests.filter(item => {
       <section className="admin-requests-list">
         <div className="admin-section-heading">
           <h2>SOLICITUDES RECIBIDAS</h2>
-          <span>{requests.length} REGISTROS</span>
+          
         </div>
 
         {requests.length === 0 ? (

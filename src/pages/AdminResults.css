@@ -859,3 +859,15 @@
     width: 205px !important;
   }
 }
+.admin-results-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.admin-results-header h1,
+.admin-results-header p {
+  text-align: center;
+}

@@ -354,3 +354,36 @@
     width: 100%;
   }
 }
+/* CENTRAR ENCABEZADOS DE GESTIÓN DE NOTICIAS */
+
+.admin-news-header {
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+
+.admin-news-header > div {
+  width: 100%;
+  text-align: center;
+}
+
+.admin-news-header h1,
+.admin-news-header p {
+  text-align: center;
+}
+
+.admin-news-header .admin-news-refresh {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.admin-news-section-heading {
+  justify-content: center;
+  text-align: center;
+}
+
+.admin-news-section-heading > div {
+  width: 100%;
+  text-align: center;
+}

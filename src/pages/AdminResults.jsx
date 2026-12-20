@@ -881,12 +881,7 @@ original_difference: null,
       <div className="admin-results-selection">
 
         <div className="admin-results-section-heading">
-          <div>
-            <span>CONFIGURACIÓN DE CARRERA</span>
-            <h2>SELECCIONAR EVENTO</h2>
-          </div>
-
-          <Flag size={23} />
+          
         </div>
 
         <div className="admin-results-fields">

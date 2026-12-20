@@ -305,13 +305,7 @@ setSuccess(
         </div>
       )}
 
-      <div className="admin-news-summary">
-        <Newspaper size={23} />
-        <div>
-          <strong>{news.length}</strong>
-          <span>NOTICIAS DE LA COMUNIDAD</span>
-        </div>
-      </div>
+     
 
       <form className="admin-news-editor" onSubmit={handleSave}>
 
