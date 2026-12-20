@@ -1114,8 +1114,8 @@ const pendingNewDriverRequest = claimRequests.find(
 >
   <div className="account-panel-heading">
     <div>
-      <span>08 / COMISARIOS DEPORTIVOS</span>
-      <h2>RECLAMOS DEPORTIVOS.</h2>
+      <span>RECLAMOS DE CARRERA</span>
+    
     </div>
     <Flag size={20} />
   </div>
@@ -1484,8 +1484,7 @@ const pendingNewDriverRequest = claimRequests.find(
 
   <div className="account-complaints-history">
     <div className="account-complaints-history-heading">
-      <h3>MI HISTORIAL DE RECLAMOS</h3>
-      <span>{complaints.length} REGISTROS</span>
+      <h3>HISTORIAL</h3>
     </div>
 
     {complaints.length ? (

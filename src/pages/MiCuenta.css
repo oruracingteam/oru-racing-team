@@ -2527,17 +2527,19 @@
 }
 
 .account-complaints-history-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  width: 100%;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
 }
 
 .account-complaints-history-heading h3 {
-  margin: 0;
-  color: #fff;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 22px;
+  width: 100%;
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
 }
 
 .account-complaints-history-heading span {
@@ -2655,12 +2657,9 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .account-dashboard.mobile-section-reclamos
-[data-mobile-section="reclamos"]
-
-  .account-dashboard.mobile-section-reclamos
-  [data-mobile-section="reclamos"] {
-    display: block;
-  }
+[data-mobile-section="reclamos"] {
+  display: block;
+}
 
   .account-complaints-panel {
     padding: 16px 13px;
@@ -2889,4 +2888,24 @@
   .account-custom-menu {
     max-height: 230px;
   }
+}
+/* Ajustes visuales de reclamos en móvil */
+@media (max-width: 600px) {
+
+  .account-complaints-reporter {
+    margin-top: 10px;
+  }
+
+  .account-complaints-history-heading {
+    width: 100%;
+    text-align: center;
+  }
+
+  .account-complaints-history-heading h3 {
+    margin: 0;
+    font-size: 23px !important;
+    line-height: 1.2;
+    text-align: center;
+  }
+
 }
