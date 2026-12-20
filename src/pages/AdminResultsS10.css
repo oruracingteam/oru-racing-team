@@ -1,0 +1,74 @@
+/* S10 reutiliza la identidad visual y los componentes de tabla de S9.
+   Las reglas específicas quedan aisladas para no modificar la pantalla actual. */
+@import './AdminResults.css';
+@import './AdminResults.manual.css';
+
+.admin-results-s10-page .admin-results-entry-table th,
+.admin-results-s10-page .admin-results-entry-table td {
+  vertical-align: middle;
+}
+
+.admin-results-s10-page .admin-results-replacement-panel p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.admin-results-s10-page .admin-results-table-help {
+  margin-top: 18px;
+}
+
+
+/* S10: tabla completa al ancho disponible y columnas alineadas para
+   titulares, reservas y reemplazos. El scroll queda en el contenedor. */
+.admin-results-s10-page .admin-results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.admin-results-s10-page .admin-results-entry-table {
+  width: 100%;
+  min-width: 1480px;
+  table-layout: fixed;
+}
+
+.admin-results-s10-page .admin-results-entry-table th,
+.admin-results-s10-page .admin-results-entry-table td {
+  box-sizing: border-box;
+}
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(1),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(1) { width: 190px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(2),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(2) { width: 115px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(3),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(3) { width: 135px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(4),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(4) { width: 90px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(5),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(5) { width: 165px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(6),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(6) { width: 145px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(7),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(7) { width: 115px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(8),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(8) { width: 145px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(9),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(9),
+.admin-results-s10-page .admin-results-entry-table th:nth-child(10),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(10) { width: 85px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(11),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(11),
+.admin-results-s10-page .admin-results-entry-table th:nth-child(12),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(12) { width: 115px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(13),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(13) { width: 125px; }

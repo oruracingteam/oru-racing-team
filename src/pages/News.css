@@ -785,3 +785,17 @@
   color: #fff !important;
   transform: translateY(-2px);
 }
+/* Alinear filtros con el buscador */
+.news-source-filters {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.news-source-filters button {
+  height: 46px;
+  min-height: 46px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

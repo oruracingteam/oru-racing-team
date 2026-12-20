@@ -28,6 +28,11 @@ function AdminRequests() {
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
   const [requests, setRequests] = useState([])
+  const [s10Entries, setS10Entries] = useState([])
+  const [s10Error, setS10Error] = useState('')
+  const [s10ProcessingId, setS10ProcessingId] = useState(null)
+  const [s10Drafts, setS10Drafts] = useState({})
+  const [s10EditingIds, setS10EditingIds] = useState({})
   const [error, setError] = useState('')
   const [processingId, setProcessingId] = useState(null)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
@@ -151,6 +156,34 @@ function AdminRequests() {
       })
 
       setRequests(enrichedRequests)
+
+      // Inscripciones de S10: se consultan por separado de las solicitudes habituales.
+      try {
+        const S10_SEASON_ID = '7ce7dd1e-f7b6-4f91-ad26-d0886bc07592'
+        const { data: s10Rows, error: s10LoadError } = await supabase
+          .from('season_entries')
+          .select(`
+            id, season_id, division_id, driver_id, entry_role,
+            car_manufacturer, car_model, created_at,
+            drivers ( id, name, discord_user_id, psn_id, gt7_id ),
+            divisions ( id, name, code )
+          `)
+          .eq('season_id', S10_SEASON_ID)
+          .order('created_at', { ascending: true })
+
+        if (s10LoadError) throw s10LoadError
+        const loadedS10Entries = s10Rows || []
+        setS10Entries(loadedS10Entries)
+        setS10Drafts(Object.fromEntries(loadedS10Entries.map(entry => [entry.id, {
+          entry_role: entry.entry_role || '',
+          division_id: entry.division_id || ''
+        }])))
+        setS10EditingIds({})
+        setS10Error('')
+      } catch (s10LoadErr) {
+        console.error('Error cargando inscripciones S10:', s10LoadErr)
+        setS10Error(s10LoadErr.message || 'No se pudieron cargar las inscripciones de S10.')
+      }
 
       // Los reclamos deportivos se cargan por separado para no bloquear
       // la administración de solicitudes si falta alguna política RLS.
@@ -488,6 +521,62 @@ function AdminRequests() {
     }
   }
 
+  async function handleSaveS10Assignment(entry) {
+    const draft = s10Drafts[entry.id] || {}
+    const nextRole = draft.entry_role || null
+    const nextDivisionId = draft.division_id || null
+
+    if (nextRole === 'titular' && !nextDivisionId) {
+      setS10Error('Para asignar un titular debes seleccionar una liga.')
+      return
+    }
+    if ((nextRole === 'reserva' || nextRole === null) && nextDivisionId) {
+      setS10Error('Las reservas y las inscripciones pendientes no deben tener liga asignada.')
+      return
+    }
+    if (nextRole && !['titular', 'reserva'].includes(nextRole)) {
+      setS10Error('El rol seleccionado no es válido para S10.')
+      return
+    }
+
+    setS10ProcessingId(entry.id)
+    setS10Error('')
+    try {
+      const S10_SEASON_ID = '7ce7dd1e-f7b6-4f91-ad26-d0886bc07592'
+      const { data: updatedEntry, error: updateError } = await supabase
+        .from('season_entries')
+        .update({ entry_role: nextRole, division_id: nextDivisionId })
+        .eq('id', entry.id)
+        .eq('season_id', S10_SEASON_ID)
+        .select('id, entry_role, division_id')
+        .maybeSingle()
+
+      if (updateError) throw updateError
+      if (!updatedEntry) {
+        throw new Error('No se actualizó ninguna inscripción. Comprueba los permisos de administración en Supabase.')
+      }
+
+      setS10Entries(current => current.map(item =>
+        item.id === entry.id
+          ? { ...item, entry_role: updatedEntry.entry_role, division_id: updatedEntry.division_id }
+          : item
+      ))
+      setS10Drafts(current => ({
+        ...current,
+        [entry.id]: {
+          entry_role: updatedEntry.entry_role || '',
+          division_id: updatedEntry.division_id || ''
+        }
+      }))
+      setS10EditingIds(current => ({ ...current, [entry.id]: false }))
+    } catch (err) {
+      console.error('Error asignando inscripción S10:', err)
+      setS10Error(err.message || 'No se pudo guardar la asignación.')
+    } finally {
+      setS10ProcessingId(null)
+    }
+  }
+
   async function handleApprove(requestId) {
     const confirmed = window.confirm(
       '¿Confirmas la aprobación y vinculación de este piloto?'
@@ -673,6 +762,17 @@ const newDriverRequests = requests.filter(item => {
         <div className="admin-header-actions">
           <button
             type="button"
+            className={`admin-access-button ${activeAdminSection === 's10' ? 'active' : ''}`}
+            onClick={() => setActiveAdminSection(current => current === 's10' ? 'requests' : 's10')}
+          >
+            <CalendarDays size={17} />
+            {activeAdminSection === 's10' ? 'VOLVER A SOLICITUDES' : 'INSCRIPCIONES S10'}
+            {activeAdminSection !== 's10' && s10Entries.length > 0 && (
+              <span className="admin-access-count">{s10Entries.length}</span>
+            )}
+          </button>
+          <button
+            type="button"
             className={`admin-access-button ${activeAdminSection === 'commissioners' ? 'active' : ''}`}
             onClick={() => setActiveAdminSection(current => current === 'commissioners' ? 'requests' : 'commissioners')}
           >
@@ -731,6 +831,116 @@ const newDriverRequests = requests.filter(item => {
 </div>
 
       </>
+      )}
+
+      {activeAdminSection === 's10' && (
+        <section className="admin-s10-section">
+          <div className="admin-section-heading">
+            <div>
+              <h2>INSCRIPCIONES · TEMPORADA 10</h2>
+              <p className="admin-s10-subtitle">Organización de titulares y reservas. Las inscripciones se muestran por orden de registro.</p>
+            </div>
+            <span>{s10Entries.length} INSCRIPCIONES</span>
+          </div>
+
+          <div className="admin-s10-summary">
+            <div><strong>{s10Entries.filter(item => !item.entry_role).length}</strong><span>PENDIENTES</span></div>
+            <div><strong>{s10Entries.filter(item => item.entry_role === 'titular').length}</strong><span>TITULARES</span></div>
+            <div><strong>{s10Entries.filter(item => item.entry_role === 'reserva').length}</strong><span>RESERVAS</span></div>
+          </div>
+
+          {s10Error && <div className="admin-error-message"><AlertCircle size={18} />{s10Error}</div>}
+
+          {s10Entries.length === 0 ? (
+            <div className="admin-empty-state">Todavía no hay inscripciones registradas para la Temporada 10.</div>
+          ) : (
+            <div className="admin-s10-table-wrapper">
+              <table className="admin-s10-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>PILOTO</th>
+                    <th>PSN / GT7</th>
+                    <th>VEHÍCULO</th>
+                    <th>ROL</th>
+                    <th>LIGA</th>
+                    <th>INSCRIPCIÓN</th>
+                    <th>ACCIÓN</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s10Entries.map((entry, index) => {
+                    const draft = s10Drafts[entry.id] || { entry_role: entry.entry_role || '', division_id: entry.division_id || '' }
+                    const busy = s10ProcessingId === entry.id
+                    const isEditing = Boolean(s10EditingIds[entry.id])
+                    const driverName = entry.drivers?.name || 'Piloto sin nombre'
+                    return (
+                      <tr key={entry.id}>
+                        <td className="admin-s10-number">{String(index + 1).padStart(2, '0')}</td>
+                        <td className="admin-s10-pilot"><strong>{driverName}</strong></td>
+                        <td className="admin-s10-ids">
+                          <span>{entry.drivers?.psn_id || 'PSN —'}</span>
+                          <small>{entry.drivers?.gt7_id ? `GT7: ${entry.drivers.gt7_id}` : 'GT7 —'}</small>
+                        </td>
+                        <td className="admin-s10-car">
+                          {[entry.car_manufacturer, entry.car_model].filter(Boolean).join(' · ') || 'No especificado'}
+                        </td>
+                        <td>
+                          <select
+                            aria-label={`Rol de ${driverName}`}
+                            value={draft.entry_role}
+                            disabled={busy || !isEditing}
+                            onChange={event => setS10Drafts(current => ({ ...current, [entry.id]: { ...draft, entry_role: event.target.value, division_id: event.target.value === 'titular' ? draft.division_id : '' } }))}
+                          >
+                            <option value="">Sin asignar</option>
+                            <option value="titular">Titular</option>
+                            <option value="reserva">Reserva</option>
+                          </select>
+                        </td>
+                        <td>
+                          <select
+                            aria-label={`Liga de ${driverName}`}
+                            value={draft.division_id}
+                            disabled={busy || !isEditing || draft.entry_role !== 'titular'}
+                            onChange={event => setS10Drafts(current => ({ ...current, [entry.id]: { ...draft, division_id: event.target.value } }))}
+                          >
+                            <option value="">{draft.entry_role === 'titular' ? 'Seleccionar liga' : 'Sin liga'}</option>
+                            <option value="3f263875-29af-46f4-86e8-07478bc1e4b8">Liga 1</option>
+                            <option value="7f5d4203-d064-4075-a39f-12f357b52e06">Liga 2</option>
+                            <option value="61bea259-4f54-4783-aa76-766dcc762f3f">Liga 3</option>
+                          </select>
+                        </td>
+                        <td className="admin-s10-date">{new Date(entry.created_at).toLocaleString('es-HN')}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="admin-s10-save-button"
+                            style={{ background: isEditing ? '#16864d' : '#62636b' }}
+                            disabled={busy}
+                            onClick={() => {
+                              if (isEditing) {
+                                handleSaveS10Assignment(entry)
+                              } else {
+                                setS10Error('')
+                                setS10EditingIds(current => ({ ...current, [entry.id]: true }))
+                              }
+                            }}
+                          >
+                            {busy
+                              ? <><Save size={14} /> GUARDANDO</>
+                              : isEditing
+                                ? <><Save size={14} /> GUARDAR</>
+                                : <><Pencil size={14} /> EDITAR</>}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
 
       {activeAdminSection === 'commissioners' && (

@@ -17,6 +17,7 @@ import AdminPilots from './pages/AdminPilots'
 import AdminUsers from './pages/AdminUsers'
 import Calendar from './pages/Calendar'
 import AdminResults from './pages/AdminResults'
+import AdminResultsS10 from './pages/AdminResultsS10'
 import AdminChampions from './pages/AdminChampions'
 import Palmares from './pages/Palmares'
 import NewsDetail from './pages/NewsDetail'
@@ -64,6 +65,8 @@ function App() {
           <Route path="admin/usuarios" element={<AdminUsers />} />
 
           <Route path="admin/resultados" element={<AdminResults />} />
+
+          <Route path="admin/resultados/10" element={<AdminResultsS10 />} />
 
           <Route path="admin/campeones" element={<AdminChampions />} />
 

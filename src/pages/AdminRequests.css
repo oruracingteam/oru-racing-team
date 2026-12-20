@@ -1815,3 +1815,128 @@
   line-height: 1.5;
   text-align: left;
 }
+
+
+/* ==========================================
+   INSCRIPCIONES TEMPORADA 10
+========================================== */
+.admin-s10-section { margin: 8px 0 30px; }
+.admin-s10-subtitle { margin: 7px 0 0; color: #9999a2; font-size: 11px; font-weight: 500; }
+.admin-s10-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+.admin-s10-summary > div { display: flex; flex-direction: column; gap: 5px; padding: 17px 20px; background: linear-gradient(135deg, #222229, #18181e); border: 1px solid #34343c; border-radius: 8px; }
+.admin-s10-summary strong { color: #fff; font-size: 26px; font-weight: 900; }
+.admin-s10-summary span { color: #a5a5ad; font-size: 9px; font-weight: 800; letter-spacing: .8px; }
+.admin-s10-table-wrapper { width: 100%; overflow-x: auto; background: #19191f; border: 1px solid #34343c; border-radius: 8px; -webkit-overflow-scrolling: touch; }
+.admin-s10-table { width: 100%; min-width: 1080px; border-collapse: collapse; table-layout: auto; text-align: left; }
+.admin-s10-table thead { background: #25252d; }
+.admin-s10-table th { padding: 14px 12px; color: #e04451; font-size: 9px; font-weight: 900; letter-spacing: .7px; white-space: nowrap; border-bottom: 1px solid #3a3a43; }
+.admin-s10-table td { padding: 12px; color: #dedee2; font-size: 11px; border-bottom: 1px solid #303038; vertical-align: middle; }
+.admin-s10-table tbody tr:last-child td { border-bottom: 0; }
+.admin-s10-table tbody tr:hover { background: #222229; }
+.admin-s10-number { color: #858590 !important; font-weight: 900; }
+.admin-s10-pilot strong { color: #fff; font-size: 12px; font-weight: 850; white-space: nowrap; }
+.admin-s10-ids { min-width: 130px; }
+.admin-s10-ids span, .admin-s10-ids small { display: block; white-space: nowrap; }
+.admin-s10-ids small { margin-top: 4px; color: #858590; font-size: 9px; }
+.admin-s10-car { min-width: 145px; color: #c7c7ce !important; }
+.admin-s10-date { min-width: 145px; color: #9999a2 !important; font-size: 9px !important; white-space: nowrap; }
+.admin-s10-table select { width: 100%; min-width: 125px; min-height: 37px; box-sizing: border-box; padding: 0 9px; color: #f4f4f6; background: #111116; border: 1px solid #41414c; border-radius: 5px; font: inherit; font-size: 10px; }
+.admin-s10-table select:disabled { opacity: .5; cursor: not-allowed; }
+.admin-s10-save-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 11px; color: #fff; background: #16864d; border: 0; border-radius: 5px; font-size: 9px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.admin-s10-save-button:hover { background: #116b3d; }
+.admin-s10-save-button:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 700px) {
+  .admin-s10-summary { gap: 7px; }
+  .admin-s10-summary > div { padding: 12px 10px; }
+  .admin-s10-summary strong { font-size: 21px; }
+  .admin-s10-summary span { font-size: 7px; letter-spacing: .2px; }
+  .admin-s10-table { min-width: 1050px; }
+  .admin-s10-table th, .admin-s10-table td { padding: 10px 9px; }
+}
+
+/* ==========================================
+   S10 · MEJORA DE LEGIBILIDAD DE LA TABLA
+========================================== */
+.admin-s10-table th {
+  padding: 16px 13px;
+  font-size: 11px;
+  letter-spacing: .8px;
+}
+
+.admin-s10-table td {
+  padding: 15px 13px;
+  font-size: 13px;
+}
+
+.admin-s10-number {
+  font-size: 12px !important;
+}
+
+.admin-s10-pilot strong {
+  font-size: 14px;
+}
+
+.admin-s10-ids {
+  font-size: 12px;
+}
+
+.admin-s10-ids small {
+  font-size: 11px;
+}
+
+.admin-s10-car {
+  font-size: 12px !important;
+}
+
+.admin-s10-date {
+  font-size: 11px !important;
+}
+
+.admin-s10-table select {
+  min-height: 40px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.admin-s10-save-button {
+  min-height: 39px;
+  padding: 0 13px;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .admin-s10-table th,
+  .admin-s10-table td {
+    padding: 12px 10px;
+  }
+
+  .admin-s10-table th {
+    font-size: 10px;
+  }
+
+  .admin-s10-table td {
+    font-size: 12px;
+  }
+
+  .admin-s10-pilot strong {
+    font-size: 13px;
+  }
+
+  .admin-s10-ids,
+  .admin-s10-car {
+    font-size: 12px !important;
+  }
+
+  .admin-s10-ids small,
+  .admin-s10-date {
+    font-size: 10px !important;
+  }
+
+  .admin-s10-table select {
+    font-size: 12px;
+  }
+
+  .admin-s10-save-button {
+    font-size: 10px;
+  }
+}

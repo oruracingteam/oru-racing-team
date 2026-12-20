@@ -13,10 +13,11 @@ import {
 import { supabase } from '../lib/supabase'
 import './AdminResults.css'
 import './AdminResults.manual.css'
+import AdminResultsS10 from './AdminResultsS10'
 
 const SEASON_ID = 'f1264b37-921f-4fae-83d3-bfa32478e9ca'
 
-function AdminResults() {
+function AdminResultsS9({ selectedSeason, onSeasonChange }) {
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
 
@@ -892,11 +893,13 @@ original_difference: null,
 
           <label>
             TEMPORADA
-            <input
-              type="text"
-              value="Temporada 9 · 2026"
-              disabled
-            />
+            <select
+              value={selectedSeason}
+              onChange={event => onSeasonChange(event.target.value)}
+            >
+              <option value="9">Temporada 9 · 2026</option>
+              <option value="10">Temporada 10</option>
+            </select>
           </label>
 
           <label>
@@ -1473,6 +1476,14 @@ original_difference: null,
 
     </section>
   )
+}
+
+function AdminResults() {
+  const [selectedSeason, setSelectedSeason] = useState('9')
+
+  return selectedSeason === '9'
+    ? <AdminResultsS9 selectedSeason={selectedSeason} onSeasonChange={setSelectedSeason} />
+    : <AdminResultsS10 selectedSeason={selectedSeason} onSeasonChange={setSelectedSeason} />
 }
 
 export default AdminResults

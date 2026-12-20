@@ -20,7 +20,6 @@ function News() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [activeCategory, setActiveCategory] = useState('Todas')
   const [currentPage, setCurrentPage] = useState(1)
   const [activeSource, setActiveSource] = useState('todas')
 
@@ -88,23 +87,11 @@ function News() {
     }
   }, [])
 
-  const categories = useMemo(() => {
-    const available = news
-      .map(item => item.category)
-      .filter(Boolean)
-
-    return ['Todas', ...new Set(available)]
-  }, [news])
-
   const filteredNews = useMemo(() => {
     return news.filter(item => {
       const matchesSource =
         activeSource === 'todas' ||
         item.source === activeSource
-
-      const matchesCategory =
-        activeCategory === 'Todas' ||
-        item.category === activeCategory
 
       const searchText = search.toLowerCase()
 
@@ -112,9 +99,9 @@ function News() {
         item.title?.toLowerCase().includes(searchText) ||
         item.summary?.toLowerCase().includes(searchText)
 
-      return matchesSource && matchesCategory && matchesSearch
+      return matchesSource && matchesSearch
     })
-  }, [news, activeSource, activeCategory, search])
+  }, [news, activeSource, search])
 
   const totalPages = Math.ceil(filteredNews.length / NEWS_PER_PAGE)
 
@@ -123,11 +110,6 @@ function News() {
     currentPage * NEWS_PER_PAGE
   )
 
-  function changeCategory(category) {
-    setActiveCategory(category)
-    setCurrentPage(1)
-  }
-
   function changeSearch(value) {
     setSearch(value)
     setCurrentPage(1)
@@ -135,7 +117,6 @@ function News() {
 
   function changeSource(source) {
     setActiveSource(source)
-    setActiveCategory('Todas')
     setCurrentPage(1)
   }
 
@@ -184,35 +165,6 @@ function News() {
             </div>
           </div>
 
-          <div className="news-source-filters">
-            <button
-              className={activeSource === 'todas' ? 'active' : ''}
-              onClick={() => changeSource('todas')}
-            >
-              TODAS
-            </button>
-
-            <button
-              className={activeSource === 'gran_turismo' ? 'active' : ''}
-              onClick={() => changeSource('gran_turismo')}
-            >
-              GRAN TURISMO 7
-            </button>
-
-            <button
-              className={activeSource === 'comunidad_oru' ? 'active' : ''}
-              onClick={() => changeSource('comunidad_oru')}
-            >
-              COMUNIDAD ORU
-            </button>
-
-            <button
-              className={activeSource === 'resoluciones' ? 'active' : ''}
-              onClick={() => changeSource('resoluciones')}
-            >
-              RESOLUCIONES
-            </button>
-          </div>
 
           <div className="news-tools" id="news-search">
             <div className="news-search-box">
@@ -224,17 +176,31 @@ function News() {
                 placeholder="Buscar noticias..."
               />
             </div>
-
-            <div className="news-filters">
-              {categories.map(category => (
-                <button
-                  key={category}
-                  className={activeCategory === category ? 'active' : ''}
-                  onClick={() => changeCategory(category)}
-                >
-                  {category}
-                </button>
-              ))}
+            <div className="news-source-filters">
+              <button
+                className={activeSource === 'todas' ? 'active' : ''}
+                onClick={() => changeSource('todas')}
+              >
+                TODAS
+              </button>
+              <button
+                className={activeSource === 'gran_turismo' ? 'active' : ''}
+                onClick={() => changeSource('gran_turismo')}
+              >
+                GRAN TURISMO 7
+              </button>
+              <button
+                className={activeSource === 'comunidad_oru' ? 'active' : ''}
+                onClick={() => changeSource('comunidad_oru')}
+              >
+                COMUNIDAD ORU
+              </button>
+              <button
+                className={activeSource === 'resoluciones' ? 'active' : ''}
+                onClick={() => changeSource('resoluciones')}
+              >
+                RESOLUCIONES
+              </button>
             </div>
           </div>
 
