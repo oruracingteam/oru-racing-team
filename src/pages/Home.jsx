@@ -325,7 +325,7 @@ const teamStandingsQuery = supabase
             </div>
 
             <h1>
-              EXPLORA<br />
+              DESCUBRE<br />
               <span>ORU</span> RACING
             </h1>
 
