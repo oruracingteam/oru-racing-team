@@ -20,6 +20,7 @@ import AdminResults from './pages/AdminResults'
 import AdminChampions from './pages/AdminChampions'
 import Palmares from './pages/Palmares'
 import NewsDetail from './pages/NewsDetail'
+import AdminNews from './pages/AdminNews'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -67,6 +68,9 @@ function App() {
           <Route path="admin/campeones" element={<AdminChampions />} />
 
           <Route path="palmares" element={<Palmares />} />
+          
+          <Route path="admin/noticias" element={<AdminNews />} />
+          
 
           
 

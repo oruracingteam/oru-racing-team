@@ -8,7 +8,8 @@ import {
   ClipboardList,
   UserCog,
   Flag,
-  Trophy
+  Trophy,
+  Newspaper
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -122,9 +123,9 @@ function SiteHeader() {
                 aria-expanded={adminMenuOpen}
               >
                 <ShieldCheck size={15} />
-                ADMINISTRACIÓN
+                COMISARIO
                 <ChevronDown
-                  size={14}
+                  size={18}
                   className={adminMenuOpen ? 'rotated' : ''}
                 />
               </button>
@@ -137,7 +138,7 @@ function SiteHeader() {
                     onClick={closeMenu}
                   >
                     <ClipboardList size={16} />
-                    SOLICITUDES
+                    SOLICITUDES Y RECLAMOS
                   </Link>
 
                   <Link
@@ -163,6 +164,14 @@ function SiteHeader() {
                     <Trophy size={16} />
                     GESTIÓN DE CAMPEONES
                   </Link>
+
+                  <Link
+  to="/admin/noticias"
+  onClick={closeMenu}
+>
+  <Newspaper size={16} />
+  GESTIÓN DE NOTICIAS/AVISOS
+</Link>
 
                   {isOwner && (
                     <Link

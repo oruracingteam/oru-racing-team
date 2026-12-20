@@ -85,7 +85,198 @@ const [loading, setLoading] = useState(true)
   const [driverForm, setDriverForm] = useState({ name: '', country: '', psn_id: '', gt7_id: '' })
   const [savingDriver, setSavingDriver] = useState(false)
   const [driverEditMessage, setDriverEditMessage] = useState('')
+  const [complaints, setComplaints] = useState([])
+  const [deletingComplaintId, setDeletingComplaintId] = useState(null)
+  const [openComplaintDropdown, setOpenComplaintDropdown] = useState('')
+const [complaintFormOpen, setComplaintFormOpen] = useState(false)
+const [submittingComplaint, setSubmittingComplaint] = useState(false)
+const [complaintMessage, setComplaintMessage] = useState('')
+const [complaintEvidence, setComplaintEvidence] = useState(null)
+const [complaintSeasons, setComplaintSeasons] = useState([])
+const [complaintLeagues, setComplaintLeagues] = useState([])
+const [complaintRounds, setComplaintRounds] = useState([])
+const [complaintPilots, setComplaintPilots] = useState([])
 
+const [selectedSeasonId, setSelectedSeasonId] = useState('')
+const [selectedDivisionId, setSelectedDivisionId] = useState('')
+const [selectedRaceId, setSelectedRaceId] = useState('')
+
+const [loadingComplaintOptions, setLoadingComplaintOptions] = useState(false)
+
+const [complaintForm, setComplaintForm] = useState({
+  championship: 'ORU Racing Team',
+  season: '',
+  round_name: '',
+  league: '',
+  accused_pilot: '',
+  action_minute: '',
+  description: '',
+  discord_video_url: ''
+})
+useEffect(() => {
+  async function loadComplaintSeasons() {
+    const { data, error } = await supabase
+      .from('seasons')
+      .select('id, name, season_number')
+      .order('season_number', { ascending: false })
+
+    if (error) {
+      console.error('Error cargando temporadas para reclamos:', error)
+      return
+    }
+
+    setComplaintSeasons(data || [])
+  }
+
+  loadComplaintSeasons()
+}, [])
+
+useEffect(() => {
+  let active = true
+
+  async function loadComplaintLeagues() {
+    setComplaintLeagues([])
+    setComplaintRounds([])
+    setComplaintPilots([])
+    setSelectedDivisionId('')
+    setSelectedRaceId('')
+
+    if (!selectedSeasonId) return
+
+    setLoadingComplaintOptions(true)
+
+    try {
+      const { data: races, error: racesError } = await supabase
+        .from('races')
+        .select('id, season_id, division_id')
+        .eq('season_id', selectedSeasonId)
+
+      if (racesError) throw racesError
+
+      const divisionIds = [
+        ...new Set(
+          (races || [])
+            .map(race => race.division_id)
+            .filter(Boolean)
+        )
+      ]
+
+      if (!divisionIds.length) {
+        console.warn('Esta temporada no tiene divisiones asociadas.')
+        return
+      }
+
+      const { data: divisions, error: divisionsError } = await supabase
+        .from('divisions')
+        .select('id, name')
+        .in('id', divisionIds)
+        .order('name')
+
+      if (divisionsError) throw divisionsError
+
+      if (active) {
+        setComplaintLeagues(divisions || [])
+      }
+
+    } catch (error) {
+      console.error('ERROR CARGANDO LIGAS:', error)
+    } finally {
+      if (active) {
+        setLoadingComplaintOptions(false)
+      }
+    }
+  }
+
+  loadComplaintLeagues()
+
+  return () => {
+    active = false
+  }
+}, [selectedSeasonId])
+
+useEffect(() => {
+  let active = true
+
+  async function loadComplaintRounds() {
+    setComplaintRounds([])
+    setSelectedRaceId('')
+    setComplaintPilots([])
+
+    if (!selectedSeasonId || !selectedDivisionId) return
+
+    setLoadingComplaintOptions(true)
+
+    try {
+      const { data: races, error: racesError } = await supabase
+        .from('races')
+        .select('id, round_number, circuits(name)')
+        .eq('season_id', selectedSeasonId)
+        .eq('division_id', selectedDivisionId)
+        .order('round_number', { ascending: true })
+
+      if (racesError) throw racesError
+
+      if (active) {
+        setComplaintRounds(races || [])
+      }
+    } catch (error) {
+      console.error('Error cargando fechas del reclamo:', error)
+      if (active) setComplaintRounds([])
+    } finally {
+      if (active) setLoadingComplaintOptions(false)
+    }
+  }
+
+  loadComplaintRounds()
+
+  return () => {
+    active = false
+  }
+}, [selectedSeasonId, selectedDivisionId])
+
+useEffect(() => {
+  async function loadComplaintPilots() {
+    setComplaintPilots([])
+
+    if (!selectedRaceId) return
+
+    setLoadingComplaintOptions(true)
+
+    try {
+      const { data: results, error: resultsError } = await supabase
+        .from('race_results')
+        .select('driver_id')
+        .eq('race_id', selectedRaceId)
+
+      if (resultsError) throw resultsError
+
+      const driverIds = [
+        ...new Set((results || []).map(result => result.driver_id).filter(Boolean))
+      ]
+
+      if (!driverIds.length) {
+        setComplaintPilots([])
+        return
+      }
+
+      const { data: pilots, error: pilotsError } = await supabase
+        .from('drivers')
+        .select('id, name, photo_path')
+        .in('id', driverIds)
+        .order('name')
+
+      if (pilotsError) throw pilotsError
+
+      setComplaintPilots(pilots || [])
+    } catch (error) {
+      console.error('Error cargando pilotos participantes:', error)
+    } finally {
+      setLoadingComplaintOptions(false)
+    }
+  }
+
+  loadComplaintPilots()
+}, [selectedRaceId])
   useEffect(() => {
     let active = true
 
@@ -128,6 +319,39 @@ const [loading, setLoading] = useState(true)
       setUser(currentUser)
       setProfile(profileData)
       setDriver(driverData)
+
+      const { data: complaintData, error: complaintError } = await supabase
+  .from('race_complaints')
+  .select(`
+    id,
+    championship,
+    season,
+    round_name,
+    league,
+    accused_pilot,
+    action_minute,
+    description,
+    evidence_image_path,
+    discord_video_url,
+    status,
+    resolution,
+    penalty_time_seconds,
+    penalty_points,
+    warning_applied,
+    resolved_at,
+    created_at,
+    updated_at
+  `)
+  .eq('submitted_by', currentUser.id)
+  .order('created_at', { ascending: false })
+
+if (!active) return
+
+if (complaintError) {
+  console.error('Error cargando reclamos:', complaintError)
+} else {
+  setComplaints(complaintData || [])
+}
       // Cargar solicitudes realizadas por este usuario
 const { data: requests, error: requestsError } = await supabase
   .from('driver_claim_requests')
@@ -434,6 +658,196 @@ if (reloadError) {
     navigate('/')
   }
 
+  async function handleComplaintSubmit(event) {
+  event.preventDefault()
+
+  if (submittingComplaint || !user) return
+
+  setComplaintMessage('')
+
+  if (!driver) {
+    setComplaintMessage(
+      'Primero debes vincular tu perfil deportivo para presentar un reclamo.'
+    )
+    return
+  }
+
+  if (
+    !complaintForm.season.trim() ||
+    !complaintForm.round_name.trim() ||
+    !complaintForm.league.trim() ||
+    !complaintForm.accused_pilot.trim() ||
+    !complaintForm.description.trim()
+  ) {
+    setComplaintMessage('Completa todos los campos obligatorios.')
+    return
+  }
+
+  if (
+    complaintForm.discord_video_url.trim() &&
+    !/^https:\/\/.+/i.test(complaintForm.discord_video_url.trim())
+  ) {
+    setComplaintMessage('Introduce un enlace HTTPS válido para el vídeo.')
+    return
+  }
+
+  if (complaintEvidence && !complaintEvidence.type.startsWith('image/')) {
+    setComplaintMessage('La evidencia debe ser una imagen.')
+    return
+  }
+
+  if (complaintEvidence && complaintEvidence.size > 5 * 1024 * 1024) {
+    setComplaintMessage('La imagen no puede superar los 5 MB.')
+    return
+  }
+
+  setSubmittingComplaint(true)
+
+  let uploadedPath = null
+
+  try {
+    if (complaintEvidence) {
+      const safeName = complaintEvidence.name
+        .replace(/[^a-zA-Z0-9._-]/g, '-')
+        .slice(-100)
+
+      uploadedPath = `${user.id}/${Date.now()}-${safeName}`
+
+      const { error: uploadError } = await supabase.storage
+        .from('oru-complaint-evidence')
+        .upload(uploadedPath, complaintEvidence, {
+          contentType: complaintEvidence.type,
+          upsert: false
+        })
+
+      if (uploadError) throw uploadError
+    }
+
+    const complaintData = {
+      submitted_by: user.id,
+      championship: complaintForm.championship.trim(),
+      season: complaintForm.season.trim(),
+      round_name: complaintForm.round_name.trim(),
+      league: complaintForm.league.trim(),
+      accused_pilot: complaintForm.accused_pilot.trim(),
+      action_minute: complaintForm.action_minute.trim() || null,
+      description: complaintForm.description.trim(),
+      evidence_image_path: uploadedPath,
+      discord_video_url: complaintForm.discord_video_url.trim() || null,
+      status: 'pending'
+    }
+
+    const { error: insertError } = await supabase
+      .from('race_complaints')
+      .insert(complaintData)
+
+    if (insertError) throw insertError
+
+    const { data: updatedComplaints, error: reloadError } = await supabase
+      .from('race_complaints')
+      .select(`
+        id,
+        championship,
+        season,
+        round_name,
+        league,
+        accused_pilot,
+        action_minute,
+        description,
+        evidence_image_path,
+        discord_video_url,
+        status,
+        created_at,
+        updated_at
+      `)
+      .eq('submitted_by', user.id)
+      .order('created_at', { ascending: false })
+
+    if (reloadError) {
+      console.error('No se pudo actualizar el historial:', reloadError)
+    } else {
+      setComplaints(updatedComplaints || [])
+    }
+
+    setComplaintForm({
+      championship: 'ORU Racing Team',
+      season: '',
+      round_name: '',
+      league: '',
+      accused_pilot: '',
+      action_minute: '',
+      description: '',
+      discord_video_url: ''
+    })
+
+    setComplaintEvidence(null)
+    setComplaintFormOpen(false)
+    setComplaintMessage('Tu reclamo fue enviado correctamente y está pendiente de revisión.')
+
+  } catch (err) {
+    console.error('Error presentando reclamo:', err)
+
+    if (uploadedPath) {
+      await supabase.storage
+        .from('oru-complaint-evidence')
+        .remove([uploadedPath])
+    }
+
+    setComplaintMessage(
+      err.message || 'No se pudo enviar el reclamo. Inténtalo nuevamente.'
+    )
+  } finally {
+    setSubmittingComplaint(false)
+  }
+}
+
+  async function handleDeleteComplaint(complaint) {
+    if (!user || deletingComplaintId) return
+
+    // Solo se permite eliminar reclamos que todavía estén pendientes.
+    if (complaint.status !== 'pending') {
+      setComplaintMessage('Este reclamo ya está en revisión o tiene una resolución y no se puede eliminar.')
+      return
+    }
+
+    const confirmed = window.confirm(
+      `¿Seguro que deseas eliminar el reclamo de ${complaint.round_name}? Esta acción no se puede deshacer.`
+    )
+    if (!confirmed) return
+
+    setDeletingComplaintId(complaint.id)
+    setComplaintMessage('')
+
+    try {
+      const { error: deleteError } = await supabase
+        .from('race_complaints')
+        .delete()
+        .eq('id', complaint.id)
+        .eq('submitted_by', user.id)
+
+      if (deleteError) throw deleteError
+
+      // La evidencia se elimina después de borrar el registro.
+      if (complaint.evidence_image_path) {
+        const { error: storageError } = await supabase.storage
+          .from('oru-complaint-evidence')
+          .remove([complaint.evidence_image_path])
+
+        if (storageError) {
+          console.error('El reclamo se eliminó, pero no se pudo borrar su evidencia:', storageError)
+        }
+      }
+
+      setComplaints(current => current.filter(item => item.id !== complaint.id))
+      setComplaintMessage('El reclamo se eliminó correctamente.')
+    } catch (err) {
+      console.error('Error eliminando reclamo:', err)
+      setComplaintMessage(err.message || 'No se pudo eliminar el reclamo. Comprueba los permisos de Supabase.')
+    } finally {
+      setDeletingComplaintId(null)
+    }
+  }
+
   function openDriverEditor() {
     if (!driver) return
     setDriverForm({
@@ -694,6 +1108,524 @@ const pendingNewDriverRequest = claimRequests.find(
             </div>
           </section>
 
+          <section
+  className="account-panel account-complaints-panel"
+  data-mobile-section="reclamos"
+>
+  <div className="account-panel-heading">
+    <div>
+      <span>08 / COMISARIOS DEPORTIVOS</span>
+      <h2>RECLAMOS DEPORTIVOS.</h2>
+    </div>
+    <Flag size={20} />
+  </div>
+
+  <p className="account-complaints-intro">
+    Presenta una reclamación sobre una acción ocurrida durante una competición.
+    Incluye la información de la carrera y las pruebas disponibles para que
+    los comisarios puedan revisarla.
+  </p>
+
+  {!driver && (
+    <div className="account-complaints-notice">
+      Debes tener un piloto vinculado a tu cuenta de Discord para presentar
+      reclamos deportivos.
+    </div>
+  )}
+
+  {driver && (
+    <div className="account-complaints-reporter">
+      <span>RECLAMANTE IDENTIFICADO</span>
+      <strong>{driver.name}</strong>
+      <small>Este piloto se asociará automáticamente al reclamo.</small>
+    </div>
+  )}
+
+  {driver && (
+    <button
+      type="button"
+      className="account-action-button account-action-primary"
+      onClick={() => {
+        setComplaintFormOpen(current => !current)
+        setComplaintMessage('')
+      }}
+    >
+      {complaintFormOpen ? 'CANCELAR RECLAMO' : '+ PRESENTAR NUEVO RECLAMO'}
+    </button>
+  )}
+
+  {complaintMessage && (
+    <p className="account-complaint-message" role="status">
+      {complaintMessage}
+    </p>
+  )}
+
+  {complaintFormOpen && driver && (
+    <form
+      className="account-complaint-form"
+      onSubmit={handleComplaintSubmit}
+    >
+      <label>
+        CAMPEONATO *
+        <input
+          value={complaintForm.championship}
+          onChange={event =>
+            setComplaintForm(current => ({
+              ...current,
+              championship: event.target.value
+            }))
+          }
+          required
+        />
+      </label>
+
+      <div className="account-complaint-grid">
+        
+{/* TEMPORADA */}
+<label className="account-custom-field">
+  TEMPORADA *
+  <div className="account-custom-select">
+    <button
+      type="button"
+      className={`account-custom-trigger ${openComplaintDropdown === 'season' ? 'is-open' : ''}`}
+      onClick={() => setOpenComplaintDropdown(openComplaintDropdown === 'season' ? '' : 'season')}
+    >
+      <span>{complaintSeasons.find(s => String(s.id) === String(selectedSeasonId))?.name || 'Seleccionar temporada...'}</span>
+      <span className="account-custom-chevron">⌄</span>
+    </button>
+
+    {openComplaintDropdown === 'season' && (
+      <div className="account-custom-menu">
+        {complaintSeasons.map(season => (
+          <button
+            type="button"
+            key={season.id}
+            className={`account-custom-option ${String(selectedSeasonId) === String(season.id) ? 'selected' : ''}`}
+            onClick={() => {
+              const id = String(season.id)
+              setSelectedSeasonId(id)
+              setSelectedDivisionId('')
+              setSelectedRaceId('')
+              setComplaintLeagues([])
+              setComplaintRounds([])
+              setComplaintPilots([])
+
+              setComplaintForm(current => ({
+                ...current,
+                season: season.name || `Temporada ${season.season_number}`,
+                league: '',
+                round_name: '',
+                accused_pilot: ''
+              }))
+
+              setOpenComplaintDropdown('')
+            }}
+          >
+            <span className="account-option-icon">🏆</span>
+            <span>{season.name || `Temporada ${season.season_number}`}</span>
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+</label>
+
+{/* LIGA */}
+<label className="account-custom-field">
+  LIGA *
+  <div className="account-custom-select">
+    <button
+      type="button"
+      disabled={!selectedSeasonId || loadingComplaintOptions}
+      className={`account-custom-trigger ${openComplaintDropdown === 'league' ? 'is-open' : ''}`}
+      onClick={() => setOpenComplaintDropdown(openComplaintDropdown === 'league' ? '' : 'league')}
+    >
+      <span>{complaintLeagues.find(l => String(l.id) === String(selectedDivisionId))?.name || 'Seleccionar liga...'}</span>
+      <span className="account-custom-chevron">⌄</span>
+    </button>
+
+    {openComplaintDropdown === 'league' && (
+      <div className="account-custom-menu">
+        {complaintLeagues.map(league => (
+          <button
+            type="button"
+            key={league.id}
+            className={`account-custom-option ${String(selectedDivisionId) === String(league.id) ? 'selected' : ''}`}
+            onClick={() => {
+              setSelectedDivisionId(String(league.id))
+              setSelectedRaceId('')
+              setComplaintForm(current => ({
+                ...current,
+                league: league.name,
+                round_name: '',
+                accused_pilot: ''
+              }))
+              setOpenComplaintDropdown('')
+            }}
+          >
+            <span className="account-option-icon">🏁</span>
+            <span>{league.name}</span>
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+</label>
+
+{/* FECHA / RONDA */}
+<label className="account-custom-field">
+  FECHA / RONDA *
+  <div className="account-custom-select">
+    <button
+      type="button"
+      disabled={!selectedDivisionId || loadingComplaintOptions}
+      className={`account-custom-trigger ${openComplaintDropdown === 'round' ? 'is-open' : ''}`}
+      onClick={() => setOpenComplaintDropdown(openComplaintDropdown === 'round' ? '' : 'round')}
+    >
+      <span>
+        {complaintRounds.find(r => String(r.id) === String(selectedRaceId))
+          ? `Fecha ${complaintRounds.find(r => String(r.id) === String(selectedRaceId)).round_number} - ${complaintRounds.find(r => String(r.id) === String(selectedRaceId)).circuits?.name || 'Circuito'}`
+          : 'Seleccionar fecha...'}
+      </span>
+      <span className="account-custom-chevron">⌄</span>
+    </button>
+
+    {openComplaintDropdown === 'round' && (
+      <div className="account-custom-menu">
+        {complaintRounds.map(race => (
+          <button
+            type="button"
+            key={race.id}
+            className={`account-custom-option ${String(selectedRaceId) === String(race.id) ? 'selected' : ''}`}
+            onClick={() => {
+              const roundLabel = `Fecha ${race.round_number ?? ''}${race.circuits?.name ? ` - ${race.circuits.name}` : ''}`
+              setSelectedRaceId(String(race.id))
+              setComplaintForm(current => ({
+                ...current,
+                round_name: roundLabel,
+                accused_pilot: ''
+              }))
+              setOpenComplaintDropdown('')
+            }}
+          >
+            <span className="account-option-icon">📍</span>
+            <span>
+              <strong>Fecha {race.round_number}</strong>
+              <small>{race.circuits?.name || 'Circuito'}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+</label>
+
+{/* PILOTO ACUSADO */}
+<label className="account-custom-field">
+  PILOTO ACUSADO *
+  <div className="account-custom-select">
+    <button
+      type="button"
+      disabled={!selectedRaceId || loadingComplaintOptions}
+      className={`account-custom-trigger account-pilot-trigger ${openComplaintDropdown === 'pilot' ? 'is-open' : ''}`}
+      onClick={() => setOpenComplaintDropdown(openComplaintDropdown === 'pilot' ? '' : 'pilot')}
+    >
+      {(() => {
+        const selectedPilot = complaintPilots.find(
+          p => p.name === complaintForm.accused_pilot
+        )
+
+        return selectedPilot ? (
+          <>
+            {selectedPilot.photo_path ? (
+              <img
+                className="account-pilot-avatar"
+                src={selectedPilot.photo_path.startsWith('http')
+                  ? selectedPilot.photo_path
+                  : supabase.storage.from('oru-assets').getPublicUrl(selectedPilot.photo_path).data.publicUrl}
+                alt={selectedPilot.name}
+              />
+            ) : (
+              <span className="account-pilot-avatar account-pilot-placeholder">👤</span>
+            )}
+            <span>{selectedPilot.name}</span>
+          </>
+        ) : (
+          <span>Seleccionar piloto...</span>
+        )
+      })()}
+      <span className="account-custom-chevron">⌄</span>
+    </button>
+
+    {openComplaintDropdown === 'pilot' && (
+      <div className="account-custom-menu account-pilot-menu">
+        {complaintPilots
+          .filter(pilot => pilot.id !== driver?.id)
+          .map(pilot => (
+            <button
+              type="button"
+              key={pilot.id}
+              className={`account-custom-option account-pilot-option ${complaintForm.accused_pilot === pilot.name ? 'selected' : ''}`}
+              onClick={() => {
+                setComplaintForm(current => ({
+                  ...current,
+                  accused_pilot: pilot.name
+                }))
+                setOpenComplaintDropdown('')
+              }}
+            >
+              {pilot.photo_path ? (
+                <img
+                  className="account-pilot-avatar"
+                  src={pilot.photo_path.startsWith('http')
+                    ? pilot.photo_path
+                    : supabase.storage.from('oru-assets').getPublicUrl(pilot.photo_path).data.publicUrl}
+                  alt={pilot.name}
+                />
+              ) : (
+                <span className="account-pilot-avatar account-pilot-placeholder">👤</span>
+              )}
+              <span>{pilot.name}</span>
+              {complaintForm.accused_pilot === pilot.name && (
+                <span className="account-pilot-check">✓</span>
+              )}
+            </button>
+          ))}
+      </div>
+    )}
+  </div>
+</label>
+
+
+        <label>
+          MINUTO DE LA ACCIÓN
+          <input
+            placeholder="Ej. 12:35"
+            value={complaintForm.action_minute}
+            onChange={event =>
+              setComplaintForm(current => ({
+                ...current,
+                action_minute: event.target.value
+              }))
+            }
+          />
+        </label>
+      </div>
+
+      <label>
+        DESCRIPCIÓN DE LO OCURRIDO *
+        <textarea
+          rows={5}
+          placeholder="Describe la acción y explica el motivo del reclamo..."
+          value={complaintForm.description}
+          onChange={event =>
+            setComplaintForm(current => ({
+              ...current,
+              description: event.target.value
+            }))
+          }
+          required
+        />
+      </label>
+
+      <label>
+        FOTOGRAFÍA DE EVIDENCIA
+        <input
+          type="file"
+          accept="image/*"
+          onChange={event =>
+            setComplaintEvidence(event.target.files?.[0] || null)
+          }
+        />
+        <small>Imagen opcional. Máximo 5 MB.</small>
+      </label>
+
+      {complaintEvidence && (
+        <p className="account-complaint-file">
+          Evidencia seleccionada: {complaintEvidence.name}
+        </p>
+      )}
+
+      <label>
+        ENLACE AL VÍDEO DE DISCORD
+        <input
+          type="url"
+          placeholder="https://discord.com/..."
+          value={complaintForm.discord_video_url}
+          onChange={event =>
+            setComplaintForm(current => ({
+              ...current,
+              discord_video_url: event.target.value
+            }))
+          }
+        />
+      </label>
+
+      <div className="account-complaint-actions">
+        <button
+          type="button"
+          className="account-action-button account-action-secondary"
+          onClick={() => setComplaintFormOpen(false)}
+          disabled={submittingComplaint}
+        >
+          CANCELAR
+        </button>
+
+        <button
+          type="submit"
+          className="account-action-button account-action-primary"
+          disabled={submittingComplaint}
+        >
+          {submittingComplaint ? 'ENVIANDO...' : 'ENVIAR RECLAMO'}
+        </button>
+      </div>
+    </form>
+  )}
+
+  <div className="account-complaints-history">
+    <div className="account-complaints-history-heading">
+      <h3>MI HISTORIAL DE RECLAMOS</h3>
+      <span>{complaints.length} REGISTROS</span>
+    </div>
+
+    {complaints.length ? (
+      complaints.map(complaint => {
+        const statusLabels = {
+          pending: 'PENDIENTE',
+          in_review: 'EN REVISIÓN',
+          resolved: 'RESUELTO',
+          dismissed: 'DESESTIMADO'
+        }
+
+        return (
+          <details className="account-complaint-card account-complaint-collapsible" key={complaint.id}>
+            <summary
+              className="account-complaint-card-top account-complaint-summary"
+              style={{ cursor: 'pointer', listStyle: 'none', alignItems: 'center' }}
+            >
+              <div>
+                <span className="account-label">{complaint.championship}</span>
+                <h3>{complaint.round_name}</h3>
+                <p>{complaint.season} · {complaint.league}</p>
+                <small style={{ display: 'inline-block', marginTop: 8, color: '#a5a5ae' }}>
+                  Ver detalles del reclamo
+                </small>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+                <span className={`account-complaint-status ${complaint.status || 'pending'}`}>
+                  {statusLabels[complaint.status] || complaint.status?.toUpperCase() || 'PENDIENTE'}
+                </span>
+                <span aria-hidden="true" style={{ color: '#e04451', fontSize: 20 }}>⌄</span>
+              </div>
+            </summary>
+
+            <div className="account-complaint-expanded" style={{ paddingTop: 18 }}>
+              <div className="account-complaint-details">
+                <p><strong>Piloto reclamado:</strong> {complaint.accused_pilot}</p>
+                {complaint.action_minute && (
+                  <p><strong>Minuto:</strong> {complaint.action_minute}</p>
+                )}
+                <p>{complaint.description}</p>
+              </div>
+
+              <div className="account-complaint-links">
+                {complaint.evidence_image_path && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const { data, error } = await supabase.storage
+                        .from('oru-complaint-evidence')
+                        .createSignedUrl(complaint.evidence_image_path, 60)
+                      if (error) {
+                        alert('No se pudo abrir la evidencia.')
+                        return
+                      }
+                      window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+                    }}
+                  >
+                    VER FOTOGRAFÍA DE EVIDENCIA
+                  </button>
+                )}
+                {complaint.discord_video_url && (
+                  <a href={complaint.discord_video_url} target="_blank" rel="noopener noreferrer">
+                    VER VÍDEO DE DISCORD
+                  </a>
+                )}
+              </div>
+
+              {(complaint.resolution || ['resolved', 'dismissed'].includes(complaint.status)) && (
+                <div
+                  className="account-complaint-resolution"
+                  style={{
+                    marginTop: 18,
+                    padding: '18px 20px',
+                    border: '1px solid rgba(224, 68, 81, 0.35)',
+                    borderLeft: '3px solid #e04451',
+                    borderRadius: 10,
+                    background: 'rgba(224, 68, 81, 0.07)'
+                  }}
+                >
+                  <span style={{ display: 'block', marginBottom: 10, color: '#e04451', fontSize: 12, fontWeight: 800, letterSpacing: '0.06em' }}>
+                    RESOLUCIÓN DE LOS COMISARIOS
+                  </span>
+                  <p style={{ margin: 0, color: '#f3f3f5', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                    {complaint.resolution || 'El reclamo fue cerrado sin una observación adicional.'}
+                  </p>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 16 }}>
+                    <div>
+                      <small style={{ display: 'block', color: '#a5a5ae', marginBottom: 4 }}>PENALIZACIÓN POR TIEMPO</small>
+                      <strong style={{ color: '#fff' }}>{Number(complaint.penalty_time_seconds || 0)} segundos</strong>
+                    </div>
+                    <div>
+                      <small style={{ display: 'block', color: '#a5a5ae', marginBottom: 4 }}>PENALIZACIÓN POR PUNTOS</small>
+                      <strong style={{ color: '#fff' }}>{Number(complaint.penalty_points || 0)} puntos</strong>
+                    </div>
+                    <div>
+                      <small style={{ display: 'block', color: '#a5a5ae', marginBottom: 4 }}>AMONESTACIÓN</small>
+                      <strong style={{ color: '#fff' }}>{complaint.warning_applied ? 'SÍ' : 'NO'}</strong>
+                    </div>
+                  </div>
+
+                  {complaint.resolved_at && (
+                    <small style={{ display: 'block', marginTop: 14, color: '#a5a5ae' }}>
+                      Resuelto el {new Date(complaint.resolved_at).toLocaleString('es-HN')}
+                    </small>
+                  )}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 18 }}>
+                <small className="account-complaint-date">
+                  Presentado el {complaint.created_at
+                    ? new Date(complaint.created_at).toLocaleDateString('es-HN')
+                    : '—'}
+                </small>
+                {complaint.status === 'pending' && (
+                  <button
+                    type="button"
+                    className="account-action-button"
+                    disabled={deletingComplaintId === complaint.id}
+                    onClick={() => handleDeleteComplaint(complaint)}
+                    style={{ background: '#a92330', color: '#fff', border: '1px solid #d43a48', padding: '10px 16px', cursor: deletingComplaintId === complaint.id ? 'wait' : 'pointer' }}
+                  >
+                    {deletingComplaintId === complaint.id ? 'ELIMINANDO...' : 'ELIMINAR RECLAMO'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </details>
+        )
+      })
+    ) : (
+      <div className="account-empty-inline">
+        Todavía no has presentado ningún reclamo deportivo.
+      </div>
+    )}
+  </div>
+</section>
+
           {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES: DEBAJO DEL PERFIL */}
         {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
         <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
@@ -709,6 +1641,15 @@ const pendingNewDriverRequest = claimRequests.find(
           <button type="button" className={activeMobileSection === 'accesos' ? 'active' : ''} aria-pressed={activeMobileSection === 'accesos'} onClick={() => setActiveMobileSection('accesos')}>
             <ChevronRight size={17} /><span>ACCESOS</span>
           </button>
+          <button
+  type="button"
+  className={activeMobileSection === 'reclamos' ? 'active' : ''}
+  aria-pressed={activeMobileSection === 'reclamos'}
+  onClick={() => setActiveMobileSection('reclamos')}
+>
+  <Flag size={17} />
+  <span>RECLAMOS</span>
+</button>
         </nav>
 
           {/* COLUMNA IZQUIERDA: SOLICITUDES Y GESTIÓN */}

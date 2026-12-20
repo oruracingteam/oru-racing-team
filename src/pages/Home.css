@@ -1885,3 +1885,31 @@
     font-size: 16px !important;
   }
 }
+.news-image .news-resolution-badge {
+  position: absolute;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: auto;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 10px 13px;
+
+  background: #e32636;
+  color: #fff;
+
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+
+  border-radius: 0;
+  flex: none;
+}

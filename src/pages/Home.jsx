@@ -52,23 +52,59 @@ function Home() {
     }
   }, [])
 
-  // CARGAR NOTICIAS DE GRAN TURISMO
+  // CARGAR NOTICIAS Y RESOLUCIONES PUBLICADAS
   useEffect(() => {
     let active = true
 
     async function loadNews() {
-      const { data, error } = await supabase
-        .from('gt7_news')
-        .select('id, title, summary, article_url, image_url, category, published_at')
-        .order('published_at', { ascending: false })
-        .limit(4)
+      const [newsResult, bulletinsResult] = await Promise.all([
+        supabase
+          .from('gt7_news')
+          .select('id, title, summary, article_url, image_url, category, published_at, source')
+          .order('published_at', { ascending: false })
+          .limit(12),
 
-      if (error) {
-        console.error('Error cargando noticias GT7:', error)
+        supabase
+          .from('steward_bulletins')
+          .select('id, bulletin_number, title, content, image_url, championship, season, round_name, published_at, created_at')
+          .eq('status', 'published')
+          .order('published_at', { ascending: false })
+          .limit(12)
+      ])
+
+      if (newsResult.error) {
+        console.error('Error cargando noticias:', newsResult.error)
       }
 
+      if (bulletinsResult.error) {
+        console.error('Error cargando resoluciones:', bulletinsResult.error)
+      }
+
+      const regularNews = newsResult.data || []
+      const bulletins = (bulletinsResult.data || []).map(bulletin => {
+        const plainContent = String(bulletin.content || '').replace(/\\s+/g, ' ').trim()
+
+        return {
+          id: `resolucion-${bulletin.id}`,
+          title: bulletin.title || `Boletín oficial N.º ${bulletin.bulletin_number}`,
+          summary: plainContent
+            ? (plainContent.length > 150 ? `${plainContent.slice(0, 147)}...` : plainContent)
+            : 'Comunicado oficial de los comisarios deportivos.',
+          article_url: null,
+          image_url: bulletin.image_url || null,
+          category: 'RESOLUCIONES',
+          source: 'resoluciones',
+          published_at: bulletin.published_at || bulletin.created_at,
+          bulletin_number: bulletin.bulletin_number
+        }
+      })
+
+      const combined = [...regularNews, ...bulletins]
+        .sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0))
+        .slice(0, 4)
+
       if (active) {
-        setNews(data || [])
+        setNews(combined)
         setNewsLoading(false)
       }
     }
@@ -398,8 +434,8 @@ const teamStandingsQuery = supabase
           <a href="#noticias">
             <span className="stat-icon"><Newspaper /></span>
             <span>
-              <strong>Actualidad</strong>
-              <small>Noticias y novedades</small>
+              <strong>Noticias y Avisos</strong>
+              <small>Novedades de la Comunidad</small>
             </span>
             <b></b>
           </a>
@@ -728,66 +764,82 @@ const teamStandingsQuery = supabase
 <section className="content-section news-section" id="noticias">
   <div className="section-heading">
     <div>
-      <span className="section-kicker">ACTUALIDAD GRAN TURISMO</span>
+      <span className="section-kicker">ACTUALIDAD · COMUNIDAD ORU</span>
       <h2>Últimas <span>noticias.</span></h2>
     </div>
 
-    <a
-      href="/noticias"
-      className="text-link"
-    >
+    <a href="/noticias" className="text-link">
       Ver todas las noticias
     </a>
   </div>
 
   <div className="news-grid">
     {newsLoading ? (
-      <p>Cargando noticias de Gran Turismo...</p>
+      <p>Cargando noticias...</p>
     ) : news.length > 0 ? (
-      news.map((item, index) => (
-        <article
-          className={`news-card ${index === 0 ? 'news-featured' : ''}`}
-          key={item.id}
-        >
-          <a
-            href={item.article_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="news-image"
+      news.map((item, index) => {
+        const isResolution = item.source === 'resoluciones'
+        const isCommunity = item.source === 'comunidad_oru'
+        const internalUrl = `/noticias/${item.id}`
+        const label = isResolution
+          ? 'RESOLUCIONES'
+          : isCommunity
+            ? 'COMUNIDAD ORU'
+            : 'GRAN TURISMO 7'
+
+        return (
+          <article
+            className={`news-card ${index === 0 ? 'news-featured' : ''} ${isResolution ? 'news-card-resolution' : ''}`}
+            key={`${item.source}-${item.id}`}
           >
-            {item.image_url && (
-              <img
-                src={item.image_url}
-                alt={item.title}
-                loading="lazy"
-              />
+            {isResolution || isCommunity ? (
+              <a href={internalUrl} className="news-image">
+                {item.image_url && (
+                  <img src={item.image_url} alt={item.title} loading="lazy" />
+                )}
+                <span className={isResolution ? 'news-resolution-badge' : ''}>
+                  {label}
+                </span>
+              </a>
+            ) : (
+              <a
+                href={item.article_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="news-image"
+              >
+                {item.image_url && (
+                  <img src={item.image_url} alt={item.title} loading="lazy" />
+                )}
+                <span>{label}</span>
+              </a>
             )}
 
-            <span>GRAN TURISMO 7</span>
-          </a>
+            <div className="news-meta">
+              {isResolution ? 'RESOLUCIONES' : item.category || label}
+              {item.published_at && (
+                <> · {new Date(item.published_at).toLocaleDateString('es-HN')}</>
+              )}
+            </div>
 
-          <div className="news-meta">
-            {item.category || 'GRAN TURISMO'}
-            {item.published_at && (
-              <> · {new Date(item.published_at).toLocaleDateString('es-HN')}</>
-            )}
-          </div>
+            <h3>
+              {isResolution || isCommunity ? (
+                <a href={internalUrl}>{item.title}</a>
+              ) : (
+                <a href={item.article_url} target="_blank" rel="noopener noreferrer">
+                  {item.title}
+                </a>
+              )}
+            </h3>
 
-          <h3>
-            <a
-              href={item.article_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {item.title}
-            </a>
-          </h3>
-
-          <p>
-            {item.summary || 'Consulta la noticia completa en Gran Turismo.'}
-          </p>
-        </article>
-      ))
+            <p>
+              {item.summary || (isResolution
+                ? 'Consulta el comunicado oficial de los comisarios.'
+                : 'Consulta la noticia completa.')}
+            </p>
+          </article>
+        )
+      })
     ) : (
       <p>No hay noticias disponibles en este momento.</p>
     )}

@@ -768,3 +768,1050 @@
   font-weight: 800;
   letter-spacing: .6px;
 }
+
+
+/* ==========================================
+   RECLAMOS DEPORTIVOS Y RESOLUCIONES
+========================================== */
+.admin-complaints-section {
+  margin: 42px 0 20px;
+}
+.admin-complaints-list {
+  display: grid;
+  gap: 10px;
+}
+.admin-complaint-card {
+  overflow: hidden;
+  background: #19191f;
+  border: 1px solid #34343c;
+  border-radius: 8px;
+}
+.admin-complaint-card.expanded {
+  border-color: #8e2935;
+}
+.admin-complaint-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 17px 19px;
+  color: #fff;
+  background: #202027;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-complaint-summary:hover {
+  background: #282830;
+}
+.admin-complaint-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.admin-complaint-main strong {
+  font-size: 13px;
+  font-weight: 850;
+}
+.admin-complaint-main span {
+  color: #c7c7ce;
+  font-size: 11px;
+}
+.admin-complaint-main small {
+  color: #858590;
+  font-size: 10px;
+}
+.admin-complaint-status {
+  padding: 7px 10px;
+  border-radius: 4px;
+  color: #fff;
+  background: #a16207;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.admin-complaint-status.in_review { background: #2563a8; }
+.admin-complaint-status.resolved { background: #16864d; }
+.admin-complaint-status.dismissed { background: #bd293c; }
+.admin-complaint-expand {
+  color: #e04451;
+  font-size: 23px;
+  font-weight: 700;
+}
+.admin-complaint-details {
+  display: grid;
+  gap: 17px;
+  padding: 20px;
+  border-top: 1px solid #34343c;
+}
+.admin-complaint-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-complaint-meta > div,
+.admin-complaint-description {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: #222229;
+  border: 1px solid #34343c;
+  border-radius: 5px;
+}
+.admin-complaint-meta span,
+.admin-complaint-description > span,
+.admin-resolution-label {
+  color: #e04451;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
+.admin-complaint-meta strong {
+  color: #eee;
+  font-size: 12px;
+}
+.admin-complaint-description p {
+  margin: 0;
+  color: #d4d4da;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.admin-complaint-evidence-link {
+  display: inline-flex;
+  width: fit-content;
+  padding: 9px 12px;
+  color: #fff;
+  background: #303039;
+  border: 1px solid #484852;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.admin-complaint-evidence-link:hover {
+  border-color: #d52b3b;
+  background: #3a252b;
+}
+.admin-resolution-label {
+  display: grid;
+  gap: 9px;
+}
+.admin-resolution-label textarea,
+.admin-resolution-actions select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  color: #f4f4f6;
+  background: #111116;
+  border: 1px solid #41414c;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-resolution-label textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.admin-resolution-label textarea:focus,
+.admin-resolution-actions select:focus {
+  outline: none;
+  border-color: #d52b3b;
+}
+.admin-resolution-actions {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+}
+.admin-resolution-actions label {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  color: #e04451;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
+.admin-resolution-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  color: #fff;
+  background: #16864d;
+  border: 0;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.admin-resolution-save:hover { background: #116b3d; }
+.admin-resolution-save:disabled { opacity: .55; cursor: wait; }
+.admin-resolution-date {
+  color: #888894;
+  font-size: 10px;
+}
+@media (max-width: 600px) {
+  .admin-complaint-summary {
+    align-items: flex-start;
+    gap: 9px;
+    padding: 13px;
+  }
+  .admin-complaint-main span { line-height: 1.4; }
+  .admin-complaint-status { font-size: 7px; padding: 6px; }
+  .admin-complaint-details { padding: 13px; }
+  .admin-complaint-meta { grid-template-columns: 1fr; }
+  .admin-resolution-actions { align-items: stretch; flex-direction: column; }
+  .admin-resolution-save { width: 100%; }
+}
+
+
+/* Acceso entre solicitudes y comisarios */
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-access-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 17px;
+  border: 1px solid rgba(220, 38, 38, 0.65);
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.12);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-access-button:hover,
+.admin-access-button.active {
+  background: #c8202b;
+  border-color: #e13a45;
+  transform: translateY(-1px);
+}
+
+.admin-access-count {
+  min-width: 21px;
+  height: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #fff;
+  color: #b71925;
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+
+@media (max-width: 700px) {
+  .admin-header-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .admin-header-actions button {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* Sanciones deportivas de comisarios */
+.admin-penalty-panel {
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  margin: 2px 0 4px;
+  background: rgba(213, 43, 59, 0.055);
+  border: 1px solid rgba(213, 43, 59, 0.28);
+  border-radius: 6px;
+}
+.admin-penalty-panel h3 {
+  margin: 0;
+  color: #e04451;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .8px;
+}
+.admin-penalty-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-penalty-fields label {
+  display: grid;
+  gap: 8px;
+  color: #e04451;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .6px;
+}
+.admin-penalty-fields input,
+.admin-penalty-fields select {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  color: #f4f4f6;
+  background: #111116;
+  border: 1px solid #41414c;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-penalty-fields input:focus,
+.admin-penalty-fields select:focus {
+  outline: none;
+  border-color: #d52b3b;
+}
+@media (max-width: 700px) {
+  .admin-penalty-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================
+   MEJORA DE LEGIBILIDAD - COMISARIOS
+   Aumenta tamaños sin modificar el diseño general.
+========================================== */
+
+.admin-complaints-section .admin-section-heading h2 {
+  font-size: 19px;
+}
+
+.admin-complaints-section .admin-section-heading > span {
+  font-size: 11px;
+}
+
+.admin-complaint-main strong {
+  font-size: 15px;
+}
+
+.admin-complaint-main span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-complaint-main small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-complaint-status {
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
+.admin-complaint-details {
+  gap: 19px;
+  padding: 22px;
+}
+
+.admin-complaint-meta > div,
+.admin-complaint-description {
+  gap: 8px;
+  padding: 15px;
+}
+
+.admin-complaint-meta span,
+.admin-complaint-description > span,
+.admin-resolution-label {
+  font-size: 12px;
+  letter-spacing: .55px;
+}
+
+.admin-complaint-meta strong {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-complaint-description p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.admin-complaint-evidence-link {
+  padding: 11px 15px;
+  font-size: 12px;
+}
+
+.admin-resolution-label {
+  gap: 10px;
+}
+
+.admin-resolution-label textarea,
+.admin-resolution-actions select {
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.admin-resolution-label textarea {
+  min-height: 125px;
+}
+
+.admin-resolution-actions label {
+  gap: 9px;
+  font-size: 12px;
+  letter-spacing: .55px;
+}
+
+.admin-resolution-save {
+  min-height: 46px;
+  padding: 0 19px;
+  font-size: 12px;
+}
+
+.admin-resolution-date {
+  font-size: 12px;
+}
+
+/* Sanción deportiva */
+.admin-penalty-panel {
+  gap: 17px;
+  padding: 20px;
+}
+
+.admin-penalty-panel h3 {
+  font-size: 15px;
+  letter-spacing: .7px;
+}
+
+.admin-penalty-fields {
+  gap: 16px;
+}
+
+.admin-penalty-fields label {
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: .45px;
+}
+
+.admin-penalty-fields input,
+.admin-penalty-fields select {
+  min-height: 48px;
+  padding: 11px 14px;
+  font-size: 15px;
+}
+
+/* Mantener legibilidad en pantallas pequeñas */
+@media (max-width: 700px) {
+  .admin-complaint-main strong {
+    font-size: 14px;
+  }
+
+  .admin-complaint-main span {
+    font-size: 12px;
+  }
+
+  .admin-complaint-main small {
+    font-size: 11px;
+  }
+
+  .admin-complaint-meta span,
+  .admin-complaint-description > span,
+  .admin-resolution-label,
+  .admin-resolution-actions label {
+    font-size: 11px;
+  }
+
+  .admin-complaint-meta strong,
+  .admin-complaint-description p {
+    font-size: 13px;
+  }
+
+  .admin-penalty-panel h3 {
+    font-size: 14px;
+  }
+
+  .admin-penalty-fields label {
+    font-size: 12px;
+  }
+
+  .admin-penalty-fields input,
+  .admin-penalty-fields select {
+    font-size: 16px;
+  }
+
+  .admin-resolution-label textarea,
+  .admin-resolution-actions select {
+    font-size: 14px;
+  }
+}
+
+
+/* Gestión de boletines oficiales de comisarios */
+.admin-commissioner-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  padding-bottom: 14px;
+}
+
+.admin-commissioner-tabs button,
+.admin-bulletin-form-actions button,
+.admin-bulletin-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 7px;
+  padding: 12px 16px;
+  color: #f5f5f5;
+  background: #292a31;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.admin-commissioner-tabs button.active {
+  background: #b51f32;
+  border-color: #d43a4c;
+}
+
+.admin-bulletins-manager {
+  display: grid;
+  gap: 34px;
+}
+
+.admin-bulletin-form {
+  padding: 24px;
+  border: 1px solid rgba(210,55,75,.35);
+  border-radius: 10px;
+  background: rgba(28,27,34,.9);
+}
+
+.admin-bulletin-form-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+  color: #d83b50;
+}
+
+.admin-bulletin-form-heading h3 {
+  margin: 7px 0;
+  color: #fff;
+  font-size: 20px;
+}
+
+.admin-bulletin-form-heading p {
+  margin: 0;
+  color: #a8a8b1;
+  font-size: 13px;
+}
+
+.admin-bulletin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.admin-bulletin-fields label {
+  display: grid;
+  gap: 9px;
+  color: #e34a5c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .45px;
+}
+
+.admin-bulletin-fields input,
+.admin-bulletin-fields textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #41414a;
+  border-radius: 6px;
+  padding: 13px 14px;
+  color: #fff;
+  background: #111116;
+  font: inherit;
+  font-size: 14px;
+}
+
+.admin-bulletin-fields input {
+  min-height: 46px;
+}
+
+.admin-bulletin-fields textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.admin-bulletin-content-field {
+  grid-column: 1 / -1;
+}
+
+.admin-bulletin-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.admin-bulletin-form-actions .admin-bulletin-publish {
+  background: #168653;
+  border-color: #168653;
+}
+
+.admin-bulletin-form-actions button:disabled,
+.admin-bulletin-card-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.admin-bulletins-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-bulletin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  background: #25262d;
+}
+
+.admin-bulletin-status {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(190,145,45,.16);
+  color: #e9bd62;
+}
+
+.admin-bulletin-status.published {
+  color: #65d7a0;
+  background: rgba(22,134,83,.18);
+}
+
+.admin-bulletin-card h3 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: 15px;
+}
+
+.admin-bulletin-card p,
+.admin-bulletin-card small {
+  display: block;
+  margin: 0 0 6px;
+  color: #b5b5bf;
+  font-size: 12px;
+}
+
+.admin-bulletin-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-bulletin-card-actions button {
+  padding: 10px 12px;
+}
+
+.admin-bulletin-card-actions button.delete {
+  background: #a91f30;
+  border-color: #c83242;
+}
+
+@media (max-width: 700px) {
+  .admin-bulletin-form {
+    padding: 17px;
+  }
+
+  .admin-bulletin-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-bulletin-content-field {
+    grid-column: auto;
+  }
+
+  .admin-bulletin-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-bulletin-card-actions {
+    justify-content: flex-start;
+  }
+
+  .admin-bulletin-form-actions {
+    flex-direction: column;
+  }
+
+  .admin-bulletin-form-actions button {
+    width: 100%;
+  }
+}
+
+
+/* Selectores de temporada y ronda en boletines */
+.admin-bulletin-fields select {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  border: 1px solid #41414a;
+  border-radius: 6px;
+  padding: 13px 14px;
+  color: #fff;
+  background: #111116;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin-bulletin-fields select:focus {
+  outline: 2px solid rgba(255,255,255,.9);
+  outline-offset: 1px;
+}
+
+
+
+/* Vista previa del boletín oficial */
+.admin-bulletin-preview {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 18px;
+  border: 1px solid rgba(210, 55, 75, .32);
+  border-radius: 9px;
+  background: rgba(10, 10, 16, .42);
+}
+
+.admin-bulletin-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.admin-bulletin-preview-heading span {
+  color: #e34a5c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.admin-bulletin-preview-heading small {
+  color: #9c9ca8;
+  font-size: 11px;
+}
+
+.admin-bulletin-preview-paper {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 34px 40px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 5px;
+  background: #f4f3f0;
+  color: #202027;
+  box-shadow: 0 12px 32px rgba(0,0,0,.22);
+  font-family: Arial, sans-serif;
+  text-align: left;
+}
+
+.admin-bulletin-preview-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 17px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid #b51f32;
+  color: #282832;
+  text-align: left;
+}
+
+.admin-bulletin-preview-brand span {
+  color: #b51f32;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.7px;
+}
+
+.admin-bulletin-preview-brand strong {
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.admin-bulletin-preview-section-title {
+  margin: 22px 0 13px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #d6d3d0;
+  color: #a51e30;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .7px;
+  text-align: left;
+}
+
+.admin-bulletin-preview-case-title {
+  margin: 17px 0 9px;
+  padding: 9px 12px;
+  border-left: 4px solid #b51f32;
+  border-radius: 2px;
+  background: #e8e5e2;
+  color: #24242b;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: left;
+}
+
+.admin-bulletin-preview-item {
+  margin: 6px 0 6px 14px;
+  color: #33333b;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.admin-bulletin-preview-item strong {
+  margin-right: 4px;
+  color: #202027;
+}
+
+.admin-bulletin-preview-paragraph {
+  margin: 8px 0;
+  color: #33333b;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.admin-bulletin-preview-space {
+  height: 5px;
+}
+
+@media (max-width: 700px) {
+  .admin-bulletin-preview {
+    padding: 12px;
+  }
+
+  .admin-bulletin-preview-paper {
+    padding: 23px 18px;
+  }
+
+  .admin-bulletin-preview-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+
+/* Bloque de generación automática del boletín */
+.admin-bulletin-generate {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2px 0 4px;
+  padding: 17px 19px;
+  border: 1px solid rgba(211, 57, 78, .32);
+  border-left: 3px solid #c52b40;
+  border-radius: 8px;
+  background: linear-gradient(105deg, rgba(181, 31, 50, .11), rgba(17, 17, 22, .72) 55%);
+}
+
+.admin-bulletin-generate::before {
+  content: "GENERACIÓN AUTOMÁTICA";
+  color: #e34a5c;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.15px;
+}
+
+.admin-bulletin-generate button.admin-bulletin-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1px solid #c83248;
+  border-radius: 6px;
+  background: #a91f30;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .35px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.admin-bulletin-generate button.admin-bulletin-secondary:hover:not(:disabled) {
+  background: #c1283d;
+  border-color: #e34a5c;
+  transform: translateY(-1px);
+}
+
+.admin-bulletin-generate button.admin-bulletin-secondary:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-bulletin-generate small {
+  display: block;
+  max-width: 760px;
+  margin: 0;
+  color: #aeb0bb;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .admin-bulletin-generate {
+    padding: 15px;
+  }
+
+  .admin-bulletin-generate button.admin-bulletin-secondary {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+
+  .admin-bulletin-generate small {
+    font-size: 11px;
+  }
+}
+
+
+/* Miniatura de boletines oficiales */
+.admin-bulletin-image-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  text-align: left;
+}
+
+.admin-bulletin-image-field > label:first-child {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: #d8d8d8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.admin-bulletin-image-upload {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 5px;
+  background: rgba(0,0,0,.24);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.admin-bulletin-image-upload svg {
+  flex: 0 0 auto;
+  color: #e32636;
+}
+
+.admin-bulletin-image-upload:hover {
+  border-color: #e32636;
+  background: rgba(227,38,54,.10);
+  transform: translateY(-1px);
+}
+
+.admin-bulletin-image-field input[type="file"] {
+  display: none;
+}
+
+.admin-bulletin-image-preview-wrap {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 3px;
+}
+
+.admin-bulletin-image-preview-wrap img {
+  display: block;
+  width: min(100%, 300px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 5px;
+  background: #111;
+}
+
+.admin-bulletin-image-preview-wrap button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid rgba(227,38,54,.55);
+  border-radius: 5px;
+  background: rgba(169,31,48,.18);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-bulletin-image-field small {
+  display: block;
+  max-width: 620px;
+  margin: 0;
+  color: #999;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: left;
+}

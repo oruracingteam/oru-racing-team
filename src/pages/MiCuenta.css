@@ -2395,3 +2395,498 @@
     text-align: center !important;
   }
 }
+/* =========================================
+   COMISARIOS DEPORTIVOS / RECLAMOS
+========================================= */
+
+.account-complaints-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.account-complaints-intro {
+  margin: 0;
+  color: #aaaab4;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.account-complaints-reporter {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px;
+  background: #222229;
+  border-left: 3px solid #e32636;
+}
+
+.account-complaints-reporter span {
+  color: #ed4654;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.account-complaints-reporter strong {
+  color: #fff;
+  font-size: 17px;
+}
+
+.account-complaints-reporter small {
+  color: #999;
+  font-size: 11px;
+}
+
+.account-complaints-notice,
+.account-complaint-message {
+  padding: 14px;
+  border: 1px solid #743238;
+  border-radius: 5px;
+  background: #291719;
+  color: #edb1b7;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.account-complaint-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  background: #202027;
+  border: 1px solid #393943;
+  border-radius: 6px;
+}
+
+.account-complaint-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #e2e2e6;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+.account-complaint-form input,
+.account-complaint-form textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #45454c;
+  border-radius: 5px;
+  background: #17171d;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.account-complaint-form input:focus,
+.account-complaint-form textarea:focus {
+  outline: 1px solid #e32636;
+  border-color: #e32636;
+}
+
+.account-complaint-form input[type="file"] {
+  padding: 10px;
+}
+
+.account-complaint-form label small {
+  color: #999;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.account-complaint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.account-complaint-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.account-complaint-file {
+  margin: -5px 0 0;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.account-complaints-history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.account-complaints-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.account-complaints-history-heading h3 {
+  margin: 0;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+}
+
+.account-complaints-history-heading span {
+  color: #999;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.account-complaint-card {
+  padding: 17px;
+  background: #222229;
+  border: 1px solid #393943;
+  border-radius: 5px;
+}
+
+.account-complaint-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-complaint-card h3 {
+  margin: 6px 0;
+  color: #fff;
+  font-size: 18px;
+}
+
+.account-complaint-card-top p,
+.account-complaint-details p {
+  margin: 5px 0;
+  color: #aaaab4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.account-complaint-status {
+  flex-shrink: 0;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: #393943;
+  color: #e5bd65;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.account-complaint-status.in_review {
+  background: #2c3045;
+  color: #a9baff;
+}
+
+.account-complaint-status.resolved {
+  background: #18382b;
+  color: #65d69b;
+}
+
+.account-complaint-status.dismissed {
+  background: #3d2529;
+  color: #ef8992;
+}
+
+.account-complaint-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #393943;
+}
+
+.account-complaint-details strong {
+  color: #eee;
+}
+
+.account-complaint-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.account-complaint-links a,
+.account-complaint-links button {
+  padding: 8px 10px;
+  border: 1px solid #494952;
+  border-radius: 4px;
+  background: #292930;
+  color: #eee;
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-complaint-date {
+  display: block;
+  margin-top: 13px;
+  color: #85858e;
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  .account-complaint-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-complaint-card-top {
+    flex-direction: column;
+  }
+
+  .account-complaint-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .account-mobile-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .account-dashboard.mobile-section-reclamos
+[data-mobile-section="reclamos"]
+
+  .account-dashboard.mobile-section-reclamos
+  [data-mobile-section="reclamos"] {
+    display: block;
+  }
+
+  .account-complaints-panel {
+    padding: 16px 13px;
+  }
+
+  .account-complaint-form {
+    padding: 14px;
+  }
+}
+
+/* ==========================================
+   SELECTORES PERSONALIZADOS - ORU RACING
+========================================== */
+
+.account-custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  position: relative;
+  color: #e7e7eb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.account-custom-select {
+  position: relative;
+  width: 100%;
+}
+
+.account-custom-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 15px;
+  color: #f4f4f6;
+  background: linear-gradient(135deg, #25252d, #1a1a21);
+  border: 1px solid #41414c;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.account-custom-trigger:hover,
+.account-custom-trigger.is-open {
+  border-color: #d52b3b;
+  background: #25232b;
+  box-shadow: 0 0 0 2px rgba(213, 43, 59, .10);
+}
+
+.account-custom-trigger:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.account-custom-chevron {
+  flex-shrink: 0;
+  color: #e04451;
+  font-size: 19px;
+  line-height: 1;
+  transition: transform .2s;
+}
+
+.account-custom-trigger.is-open .account-custom-chevron {
+  transform: rotate(180deg);
+}
+
+.account-custom-menu {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 7px);
+  left: 0;
+  width: 100%;
+  max-height: 270px;
+  overflow-y: auto;
+  padding: 6px;
+  background: #1c1c23;
+  border: 1px solid #454550;
+  border-top: 2px solid #c92736;
+  border-radius: 5px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, .48);
+  animation: accountDropdownIn .16s ease-out;
+}
+
+@keyframes accountDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.account-custom-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 43px;
+  padding: 8px 10px;
+  color: #d8d8df;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.account-custom-option:hover {
+  color: #fff;
+  background: #303039;
+}
+
+.account-custom-option.selected {
+  color: #fff;
+  background: rgba(196, 37, 51, .18);
+}
+
+.account-option-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: #292932;
+  border: 1px solid #41414b;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.account-custom-option > span:last-child {
+  min-width: 0;
+}
+
+.account-custom-option strong {
+  display: block;
+  color: #fff;
+  font-size: 12px;
+}
+
+.account-custom-option small {
+  display: block;
+  margin-top: 3px;
+  color: #92929e;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.account-pilot-trigger {
+  justify-content: flex-start;
+}
+
+.account-pilot-trigger .account-custom-chevron {
+  margin-left: auto;
+}
+
+.account-pilot-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  object-fit: cover;
+  object-position: center top;
+  background: #303039;
+  border: 1px solid #555560;
+  border-radius: 4px;
+}
+
+.account-pilot-placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.account-pilot-option {
+  min-height: 53px;
+}
+
+.account-pilot-option .account-pilot-avatar {
+  width: 38px;
+  height: 38px;
+}
+
+.account-pilot-check {
+  margin-left: auto;
+  color: #e04451;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.account-pilot-menu {
+  max-height: 300px;
+}
+
+.account-custom-menu::-webkit-scrollbar {
+  width: 5px;
+}
+
+.account-custom-menu::-webkit-scrollbar-track {
+  background: #17171d;
+}
+
+.account-custom-menu::-webkit-scrollbar-thumb {
+  background: #8e2631;
+  border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+  .account-custom-trigger {
+    min-height: 46px;
+    font-size: 11px;
+  }
+
+  .account-custom-menu {
+    max-height: 230px;
+  }
+}
