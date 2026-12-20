@@ -1108,7 +1108,36 @@ const pendingNewDriverRequest = claimRequests.find(
             </div>
           </section>
 
-          <section
+          
+
+         
+
+          {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES: DEBAJO DEL PERFIL */}
+        {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
+        <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
+          <button type="button" className={activeMobileSection === 'perfil' ? 'active' : ''} aria-pressed={activeMobileSection === 'perfil'} onClick={() => setActiveMobileSection('perfil')}>
+            <UserRound size={17} /><span>PERFIL</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'actividad' ? 'active' : ''} aria-pressed={activeMobileSection === 'actividad'} onClick={() => setActiveMobileSection('actividad')}>
+            <History size={17} /><span>ACTIVIDAD</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'estadisticas' ? 'active' : ''} aria-pressed={activeMobileSection === 'estadisticas'} onClick={() => setActiveMobileSection('estadisticas')}>
+            <Medal size={17} /><span>ESTADÍSTICAS</span>
+          </button>
+          <button type="button" className={activeMobileSection === 'accesos' ? 'active' : ''} aria-pressed={activeMobileSection === 'accesos'} onClick={() => setActiveMobileSection('accesos')}>
+            <ChevronRight size={17} /><span>ACCESOS</span>
+          </button>
+          <button
+  type="button"
+  className={activeMobileSection === 'reclamos' ? 'active' : ''}
+  aria-pressed={activeMobileSection === 'reclamos'}
+  onClick={() => setActiveMobileSection('reclamos')}
+>
+  <Flag size={17} />
+  <span>RECLAMOS</span>
+</button>
+        </nav>
+ <section
   className="account-panel account-complaints-panel"
   data-mobile-section="reclamos"
 >
@@ -1624,33 +1653,6 @@ const pendingNewDriverRequest = claimRequests.find(
     )}
   </div>
 </section>
-
-          {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES: DEBAJO DEL PERFIL */}
-        {/* NAVEGACIÓN EXCLUSIVA PARA MÓVILES */}
-        <nav className="account-mobile-nav" aria-label="Apartados de Mi Cuenta">
-          <button type="button" className={activeMobileSection === 'perfil' ? 'active' : ''} aria-pressed={activeMobileSection === 'perfil'} onClick={() => setActiveMobileSection('perfil')}>
-            <UserRound size={17} /><span>PERFIL</span>
-          </button>
-          <button type="button" className={activeMobileSection === 'actividad' ? 'active' : ''} aria-pressed={activeMobileSection === 'actividad'} onClick={() => setActiveMobileSection('actividad')}>
-            <History size={17} /><span>ACTIVIDAD</span>
-          </button>
-          <button type="button" className={activeMobileSection === 'estadisticas' ? 'active' : ''} aria-pressed={activeMobileSection === 'estadisticas'} onClick={() => setActiveMobileSection('estadisticas')}>
-            <Medal size={17} /><span>ESTADÍSTICAS</span>
-          </button>
-          <button type="button" className={activeMobileSection === 'accesos' ? 'active' : ''} aria-pressed={activeMobileSection === 'accesos'} onClick={() => setActiveMobileSection('accesos')}>
-            <ChevronRight size={17} /><span>ACCESOS</span>
-          </button>
-          <button
-  type="button"
-  className={activeMobileSection === 'reclamos' ? 'active' : ''}
-  aria-pressed={activeMobileSection === 'reclamos'}
-  onClick={() => setActiveMobileSection('reclamos')}
->
-  <Flag size={17} />
-  <span>RECLAMOS</span>
-</button>
-        </nav>
-
           {/* COLUMNA IZQUIERDA: SOLICITUDES Y GESTIÓN */}
 
           <aside className="account-left-column">
