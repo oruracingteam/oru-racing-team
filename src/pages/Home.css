@@ -621,9 +621,43 @@
   padding-bottom: 58px;
 }
 
-.oru-site .search-box input {
+.oru-site .search-box {
+  width: 100%;
+  max-width: 620px;
+  min-height: 52px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 0 20px;
+
+  background: rgba(25, 25, 25, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+
+  color: #f3f3f3;
+  text-align: left;
+  cursor: pointer;
   font-family: 'Barlow', sans-serif;
   font-size: 12px;
+}
+
+.oru-site .search-box:hover {
+  border-color: rgba(220, 35, 55, 0.65);
+}
+
+.oru-site .search-placeholder {
+  flex: 1;
+  color: #999;
+}
+
+.oru-site .search-hint {
+  color: #999;
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 .oru-site .site-footer p,

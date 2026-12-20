@@ -11,6 +11,7 @@ import {
 import { supabase } from '../lib/supabase'
 import '../App.css'
 import './Home.css'
+import SearchOverlay from './Search'
 
 
 function Home() {
@@ -18,7 +19,6 @@ function Home() {
   const [loading, setLoading] = useState(true)
   const [activeDivision, setActiveDivision] = useState('')
   const [divisions, setDivisions] = useState([])
-  const [search, setSearch] = useState('')
   const [latestStream, setLatestStream] = useState(null)
 
   const [news, setNews] = useState([])
@@ -28,6 +28,7 @@ function Home() {
   const [teams, setTeams] = useState([])
   const [standingsLoading, setStandingsLoading] = useState(true)
   const [standingsError, setStandingsError] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
 
   // CARGAR ÚLTIMA TRANSMISIÓN
   useEffect(() => {
@@ -289,22 +290,7 @@ const teamStandingsQuery = supabase
 
   const topTeams = teams.slice(0, 3)
 
-  const searchItems = [
-    { name: 'Pilotos', path: '/temporadas/9/pilotos' },
-    { name: 'Equipos', path: '/temporadas/9/equipos' },
-    { name: 'Campeonatos', path: '/campeonatos' },
-    { name: 'Noticias', path: '/noticias' },
-    { name: 'Clasificaciones', path: '/temporadas/9/clasificaciones' },
-    { name: 'Calendario', path: '/temporadas/9/calendario' },
-    { name: 'Resultados', path: '/temporadas/9/resultados' },
-    { name: 'Reglamento', path: '/temporadas/9/reglamento' },
-    { name: 'Estadísticas', path: '/temporadas/9/estadisticas' },
-    { name: 'Transmisiones', path: '/transmisiones' }
-  ]
-
-  const filteredItems = searchItems.filter(item =>
-    item.name.toLowerCase().includes(search.toLowerCase())
-  )
+  
 
   return (
     <div className="oru-site">
@@ -853,8 +839,8 @@ const teamStandingsQuery = supabase
             <span className="section-kicker">FORMA PARTE DE LA COMUNIDAD</span>
 
             <h2>
-              La parrilla te<br />
-              <span>está esperando.</span>
+              Unete a la comunidad<br />
+              <span>ORU Gamers.</span>
             </h2>
 
             <p>
@@ -868,45 +854,38 @@ const teamStandingsQuery = supabase
   rel="noopener noreferrer"
   className="discord-button large"
 >
-  ◉ Unirme a ORU Racing
+  ◉ Unirme a ORU Gamers
 </a>
         </section>
 
         {/* BUSCADOR */}
         <section className="content-section search-section" id="buscador">
-          <div className="section-heading">
-            <div>
-              <span className="section-kicker">EXPLORA ORU</span>
-              <h2>Encuentra tu <span>lugar.</span></h2>
-            </div>
-          </div>
+  <div className="section-heading">
+    <div>
+      <span className="section-kicker">EXPLORA ORU</span>
+      <h2>Encuentra tu <span>lugar.</span></h2>
+    </div>
+  </div>
 
-          <div className="search-box">
-            <Search size={20} strokeWidth={1.8} />
+  <button
+    type="button"
+    className="search-box"
+    onClick={() => setSearchOpen(true)}
+  >
+    <Search size={20} strokeWidth={1.8} />
 
-            <input
-              value={search}
-              onChange={event => setSearch(event.target.value)}
-              placeholder="Buscar pilotos, equipos, campeonatos..."
-            />
+    <span className="search-placeholder">
+      Buscar pilotos, equipos, campeonatos...
+    </span>
 
-            <span className="search-hint">BUSCAR</span>
-          </div>
+    <span className="search-hint">BUSCAR</span>
+  </button>
+</section>
 
-          {search && (
-            <div className="search-results">
-              {filteredItems.length ? (
-                filteredItems.map(item => (
-                  <a key={item.name} href={item.path}>
-                    {item.name} <span></span>
-                  </a>
-                ))
-              ) : (
-                <p>No encontramos coincidencias.</p>
-              )}
-            </div>
-          )}
-        </section>
+<SearchOverlay
+  isOpen={searchOpen}
+  onClose={() => setSearchOpen(false)}
+/>
       </main>
 
       {/* PIE DE PÁGINA */}
