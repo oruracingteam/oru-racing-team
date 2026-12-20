@@ -23,7 +23,7 @@ function Home() {
 
   const [news, setNews] = useState([])
   const [newsLoading, setNewsLoading] = useState(true)
-
+  const [resolutionActive, setResolutionActive] = useState(false)
   const [drivers, setDrivers] = useState([])
   const [teams, setTeams] = useState([])
   const [standingsLoading, setStandingsLoading] = useState(true)
@@ -82,6 +82,20 @@ function Home() {
       }
 
       const regularNews = newsResult.data || []
+      const now = Date.now()
+const fortyEightHours = 48 * 60 * 60 * 1000
+
+const hasRecentResolution = (bulletinsResult.data || []).some(bulletin => {
+  const publicationDate = new Date(
+    bulletin.published_at || bulletin.created_at
+  ).getTime()
+
+  return (
+    !Number.isNaN(publicationDate) &&
+    now >= publicationDate &&
+    now - publicationDate < fortyEightHours
+  )
+})
       const bulletins = (bulletinsResult.data || []).map(bulletin => {
         const plainContent = String(bulletin.content || '').replace(/\\s+/g, ' ').trim()
 
@@ -105,9 +119,11 @@ function Home() {
         .slice(0, 4)
 
       if (active) {
-        setNews(combined)
-        setNewsLoading(false)
-      }
+  setNews(combined)
+  setResolutionActive(hasRecentResolution)
+  setNewsLoading(false)
+}
+      
     }
 
     loadNews()
@@ -328,8 +344,8 @@ const teamStandingsQuery = supabase
               </a>
 
               <a href="#noticias" className="secondary-button">
-                Últimas noticias
-              </a>
+  {resolutionActive ? '⚖️ VER RESOLUCION A RECLAMOS' : 'Últimas noticias'}
+</a>
             </div>
 
             
@@ -421,7 +437,7 @@ const teamStandingsQuery = supabase
             <span className="stat-icon"><Newspaper /></span>
             <span>
               <strong>Noticias y Avisos</strong>
-              <small>Novedades de la Comunidad</small>
+              <small>Novedades</small>
             </span>
             <b></b>
           </a>
