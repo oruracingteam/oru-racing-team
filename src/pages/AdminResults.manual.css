@@ -1,79 +1,745 @@
 
-.admin-results-entry-table { min-width: 1900px; }
-.admin-results-entry-table th { white-space: nowrap; }
-.admin-results-entry-input,.admin-results-entry-select {
-  box-sizing:border-box;width:100%;min-width:90px;padding:9px 8px;
-  border:1px solid rgba(255,255,255,.15);border-radius:6px;
-  color:#f3f4f6;background:#171a20;font:inherit;font-size:12px;
+.admin-results-page {
+  width: calc(100% - 80px);
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 55px 0 90px;
+  box-sizing: border-box;
+  color: #f3f3f3;
 }
-.admin-results-entry-input.time { min-width:190px; }
-.admin-results-entry-input.numeric { min-width:85px; }
-.admin-results-entry-input:disabled,.admin-results-entry-select:disabled { opacity:.3;cursor:not-allowed; }
-.admin-results-not-participating { opacity:.78; }
-.admin-results-check-cell { text-align:center; }
-.admin-results-check-cell input[type=checkbox] { width:17px;height:17px;accent-color:#d52b39;cursor:pointer; }
-.admin-results-check-cell input:disabled { cursor:not-allowed;opacity:.3; }
-.admin-results-points-cell { color:#fff!important;font-weight:800;text-align:center; }
-.admin-results-table-help { margin:9px 0 0;color:#9ba3af;font-size:12px;line-height:1.5; }
-.admin-results-entry-summary {
- display:flex;flex-wrap:wrap;gap:24px;margin-top:18px;padding:14px 16px;
- border-radius:8px;background:rgba(255,255,255,.035);color:#aeb4bf;
- font-size:11px;font-weight:700;
-}
-.admin-results-entry-summary strong { color:#fff;font-size:17px;margin-left:5px; }
 
-.admin-results-role-cell { min-width: 175px; }
-.admin-results-role-cell select + select { margin-top: 6px; }
-.admin-results-reserve-panel {
-  margin-top: 20px; padding: 16px; border: 1px solid rgba(255,255,255,.10);
-  border-radius: 9px; background: rgba(255,255,255,.025);
+.admin-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 35px;
 }
-.admin-results-reserve-panel h3 { margin: 0 0 5px; color: #f3f4f6; font-size: 12px; }
-.admin-results-reserve-panel p { margin: 0 0 12px; color: #9ba3af; font-size: 12px; }
-.admin-results-reserve-fields { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 9px; }
-.admin-results-reserve-fields input,.admin-results-reserve-fields select {
-  min-width: 0; padding: 10px; border: 1px solid rgba(255,255,255,.15);
-  border-radius: 6px; color: #f3f4f6; background: #171a20;
+
+.admin-results-header h1 {
+  margin: 10px 0;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 900;
+  letter-spacing: -1px;
 }
-.admin-results-reserve-fields button {
-  padding: 10px 13px; border: 0; border-radius: 6px; color: white;
-  background: #b51f2b; font-size: 10px; font-weight: 800; cursor: pointer;
+
+.admin-results-header p {
+  margin: 0;
+  color: #a5a5a5;
+  font-size: 14px;
 }
-.admin-results-reserve-fields button:disabled { opacity: .4; cursor: not-allowed; }
-.admin-results-reserve-tag { color: #e4bd76; font-weight: 800; font-size: 11px; }
-.admin-results-reserve-row { background: rgba(214,164,75,.035); }
-.admin-results-reserve-row small { display:block; margin-top:4px; color:#aeb4bf; font-size:10px; }
-.admin-results-reserve-list { display:none; }
-@media(max-width:850px) { .admin-results-reserve-fields { grid-template-columns:1fr; } }
 
+.admin-results-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 17px;
+  border: 1px solid #383838;
+  border-radius: 5px;
+  background: #181818;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  cursor: pointer;
+}
 
-/* Ajustes de ancho y columnas de tiempos para escritorio panorámico */
+.admin-results-refresh:hover {
+  border-color: #d71920;
+}
 
-.admin-results-page > *,
+.admin-results-refresh:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.admin-results-selection,
+.admin-results-race-panel {
+  padding: 25px;
+  margin-bottom: 25px;
+  border: 1px solid #292929;
+  border-radius: 7px;
+  background: #111;
+}
+
+.admin-results-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+  color: #d71920;
+}
+
+.admin-results-section-heading span {
+  color: #929292;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.admin-results-section-heading h2 {
+  margin: 6px 0 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.admin-results-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-results-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #a5a5a5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.admin-results-fields input,
+.admin-results-fields select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #353535;
+  border-radius: 4px;
+  outline: none;
+  background: #1b1b1b;
+  color: #fff;
+  font-size: 13px;
+}
+
+.admin-results-fields input:disabled {
+  color: #bcbcbc;
+  opacity: 1;
+}
+
+.admin-results-fields select:focus {
+  border-color: #d71920;
+}
+
+.admin-results-fields select:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.admin-results-loading,
+.admin-results-empty {
+  margin: 18px 0 0;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.admin-results-race-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.admin-results-race-details > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid #292929;
+  border-radius: 5px;
+  background: #191919;
+}
+
+.admin-results-race-details svg {
+  color: #d71920;
+}
+
+.admin-results-race-details span {
+  color: #929292;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.admin-results-race-details strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.admin-results-coming {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 25px;
+  padding: 45px 25px;
+  border: 1px dashed #383838;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.admin-results-coming svg {
+  color: #d71920;
+}
+
+.admin-results-coming h3 {
+  margin: 16px 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.admin-results-coming p {
+  max-width: 550px;
+  margin: 0;
+  color: #999;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-results-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.admin-results-message.error {
+  border: 1px solid #663333;
+  background: #281616;
+  color: #ffaaaa;
+}
+
+.admin-results-access-error {
+  display: flex;
+  min-height: 350px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.admin-results-access-error svg {
+  color: #d71920;
+}
+
+.admin-results-access-error h2 {
+  margin: 18px 0 8px;
+  font-size: 22px;
+}
+
+.admin-results-access-error p {
+  color: #aaa;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .admin-results-page {
+    width: calc(100% - 28px);
+    padding-top: 35px;
+  }
+
+  .admin-results-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-results-fields,
+  .admin-results-race-details {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-results-selection,
+  .admin-results-race-panel {
+    padding: 18px;
+  }
+}
+/* =========================================================
+   GESTIÓN DE RESULTADOS — ESTILOS MANUALES
+   Tabla de 13 columnas, una sola definición de anchos.
+========================================================= */
+
+/* Área de trabajo */
+.admin-results-page {
+  width: calc(90vw - 48px) !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+
 .admin-results-page .admin-results-race-panel,
 .admin-results-page .admin-results-entries,
 .admin-results-page .admin-results-upload {
-  min-width: 0;
   width: 100%;
+  max-width: none;
+  min-width: 0;
   box-sizing: border-box;
 }
+
 .admin-results-table-wrapper {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
+
+/* Tabla: el ancho total corresponde a la suma de sus 13 columnas. */
 .admin-results-entry-table {
-  width: 100%;
-  min-width: 1720px;
-  table-layout: auto;
+  width: 1835px !important;
+  min-width: 1835px !important;
+  table-layout: fixed !important;
+  border-collapse: collapse;
 }
+
 .admin-results-entry-table th,
 .admin-results-entry-table td {
-  padding-left: 9px;
-  padding-right: 9px;
+  box-sizing: border-box;
+  padding: 10px 9px;
+  vertical-align: middle;
 }
-.admin-results-entry-input.time { min-width: 125px; }
-.admin-results-entry-input.gap { min-width: 145px; }
+
+.admin-results-entry-table th {
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+  font-size: 10px;
+}
+
+.admin-results-entry-table th:nth-child(-n+3),
+.admin-results-entry-table td:nth-child(-n+3) {
+  text-align: left;
+}
+
+/* 13 columnas: PILOTO, GT7 ID, EQUIPO, POS, TIEMPO, AJUSTADO,
+   ESTADO, ROL, POLE, V. RÁPIDA, PEN. TIEMPO, DESC. PUNTOS, PTS. */
+.admin-results-entry-table th:nth-child(1),
+.admin-results-entry-table td:nth-child(1) { width: 260px; }
+
+.admin-results-entry-table th:nth-child(2),
+.admin-results-entry-table td:nth-child(2) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(3),
+.admin-results-entry-table td:nth-child(3) { width: 165px; }
+
+.admin-results-entry-table th:nth-child(4),
+.admin-results-entry-table td:nth-child(4) { width: 90px; }
+
+.admin-results-entry-table th:nth-child(5),
+.admin-results-entry-table td:nth-child(5) { width: 180px; }
+
+.admin-results-entry-table th:nth-child(6),
+.admin-results-entry-table td:nth-child(6) { width: 190px; }
+
+.admin-results-entry-table th:nth-child(7),
+.admin-results-entry-table td:nth-child(7) { width: 105px; }
+
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) { width: 165px; }
+
+.admin-results-entry-table th:nth-child(9),
+.admin-results-entry-table td:nth-child(9) { width: 65px; }
+
+.admin-results-entry-table th:nth-child(10),
+.admin-results-entry-table td:nth-child(10) { width: 85px; }
+
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table td:nth-child(11) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(12),
+.admin-results-entry-table td:nth-child(12) { width: 145px; }
+
+.admin-results-entry-table th:nth-child(13),
+.admin-results-entry-table td:nth-child(13) { width: 95px; }
+
+/* Campos de captura */
+.admin-results-entry-input,
+.admin-results-entry-select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 8px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  color: #f3f4f6;
+  background: #171a20;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-results-entry-input.time { min-width: 0; }
+.admin-results-entry-input.numeric { min-width: 0; }
+
+.admin-results-entry-input:disabled,
+.admin-results-entry-select:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+.admin-results-entry-table td:nth-child(4) input,
+.admin-results-entry-table td:nth-child(5) input,
+.admin-results-entry-table td:nth-child(11) input,
+.admin-results-entry-table td:nth-child(12) input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table th:nth-child(12) {
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.admin-results-entry-table td:nth-child(6) {
+  text-align: left;
+  padding-left: 20px;
+}
+
+.admin-results-entry-table td:nth-child(6) strong {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Pilotos y equipos */
+.admin-results-driver {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 5px;
+}
+
+.admin-results-driver img {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.admin-results-driver strong {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.admin-results-driver-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  border-radius: 50%;
+  background: #252a32;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-results-team {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-results-team img {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Posición oficial y podio */
+.admin-results-official-position {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #080808;
+  border: 1px solid #303030;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.admin-results-official-position.position-gold {
+  color: #493300;
+  background: linear-gradient(145deg, #ffe49a, #d6a52c);
+  border-color: #f4d477;
+  box-shadow: 0 0 9px rgba(230,183,65,.18);
+}
+
+.admin-results-official-position.position-silver {
+  color: #30343a;
+  background: linear-gradient(145deg, #f0f2f4, #aeb7c1);
+  border-color: #dce1e6;
+}
+
+.admin-results-official-position.position-bronze {
+  color: #492714;
+  background: linear-gradient(145deg, #e9ad7c, #a85d32);
+  border-color: #d18a5c;
+}
+
+.admin-results-official-position.position-standard {
+  color: #fff;
+  background: #080808;
+  border-color: #303030;
+}
+
+/* Estado, rol y relevos */
+.admin-results-role-cell {
+  width: 165px;
+  max-width: 165px;
+  box-sizing: border-box;
+}
+
+.admin-results-role-cell select + select {
+  margin-top: 7px;
+}
+
+.admin-results-check-cell {
+  text-align: center;
+}
+
+.admin-results-check-cell input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #d52b39;
+  cursor: pointer;
+}
+
+.admin-results-check-cell input:disabled {
+  cursor: not-allowed;
+  opacity: .3;
+}
+
+.admin-results-points-cell {
+  color: #fff !important;
+  font-weight: 800;
+  text-align: center;
+}
+
+.admin-results-not-participating { opacity: .78; }
+
+/* Reservas */
+.admin-results-reserve-row {
+  background: rgba(214,164,75,.035);
+}
+
+.admin-results-reserve-driver-name {
+  min-width: 0;
+}
+
+.admin-results-reserve-driver-name small,
+.admin-results-reserve-row td:first-child small {
+  display: block;
+  margin-top: 4px;
+  color: #aeb4bf;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-results-reserve-tag {
+  color: #e4bd76;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.admin-results-reserve-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-results-remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: 1px solid rgba(213,43,57,.45);
+  border-radius: 5px;
+  color: #fff;
+  background: rgba(213,43,57,.15);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.admin-results-remove-button:hover { background: #b51f2b; }
+
+.admin-results-reserve-panel {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+}
+
+.admin-results-reserve-panel h3 {
+  margin: 0 0 5px;
+  color: #f3f4f6;
+  font-size: 12px;
+}
+
+.admin-results-reserve-panel p {
+  margin: 0 0 12px;
+  color: #9ba3af;
+  font-size: 12px;
+}
+
+.admin-results-reserve-fields {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 9px;
+}
+
+.admin-results-reserve-fields input,
+.admin-results-reserve-fields select {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  color: #f3f4f6;
+  background: #171a20;
+}
+
+.admin-results-reserve-fields button {
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #b51f2b;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-results-reserve-fields button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.admin-results-reserve-list { display: none; }
+
+/* Resumen */
+.admin-results-entry-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.035);
+  color: #aeb4bf;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-results-entry-summary strong {
+  margin-left: 5px;
+  color: #fff;
+  font-size: 17px;
+}
+
+.admin-results-table-help {
+  margin: 9px 0 0;
+  color: #9ba3af;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Botón guardar */
+.admin-results-page button[type="submit"],
+.admin-results-page .admin-results-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 230px;
+  padding: 14px 28px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 7px;
+  color: #fff;
+  background: linear-gradient(135deg, #c52532, #941923);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(197,37,50,.18);
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.admin-results-page button[type="submit"]:hover,
+.admin-results-page .admin-results-save-button:hover {
+  background: linear-gradient(135deg, #e12d3c, #b51f2b);
+  box-shadow: 0 6px 18px rgba(197,37,50,.3);
+  transform: translateY(-1px);
+}
+
+.admin-results-page button[type="submit"]:active,
+.admin-results-page .admin-results-save-button:active {
+  transform: translateY(0);
+}
+
+.admin-results-page button[type="submit"]:disabled,
+.admin-results-page .admin-results-save-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.admin-results-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-results-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.admin-results-heading-actions .admin-results-save-button {
+  min-width: 230px;
+  margin: 0;
+}
+
+/* Responsive */
 @media (max-width: 900px) {
   .admin-results-page {
     width: calc(100vw - 24px);
@@ -81,330 +747,327 @@
   }
 }
 
-/* =========================================================
-   CORRECCIÓN DEL BOTÓN ACTUALIZAR RESULTADOS
-========================================================= */
+@media (max-width: 850px) {
+  .admin-results-reserve-fields {
+    grid-template-columns: 1fr;
+  }
 
-.admin-results-page .admin-results-heading-actions {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 14px !important;
-  flex-wrap: nowrap !important;
-  width: auto;
+  .admin-results-section-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-results-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
-.admin-results-page .admin-results-heading-actions .admin-results-save-button {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-
-  width: auto !important;
-  min-width: 230px !important;
-  max-width: 260px !important;
-  min-height: 52px;
-
-  padding: 13px 20px !important;
-  border: 1px solid rgba(255,255,255,.12) !important;
-  border-radius: 8px !important;
-
-  background: linear-gradient(135deg, #c52532, #941923) !important;
-  color: #fff !important;
-
-  font-family: inherit !important;
-  font-size: 13px !important;
-  font-weight: 800 !important;
-  line-height: 1.4 !important;
-  text-align: center !important;
-
-  box-shadow: 0 4px 14px rgba(197,37,50,.18) !important;
-  cursor: pointer;
-}
-
-.admin-results-page .admin-results-save-button:hover {
-  background: linear-gradient(135deg, #e12d3c, #b51f2b) !important;
-}
-
-.admin-results-page .admin-results-save-button:disabled {
-  opacity: .55 !important;
-  cursor: not-allowed;
-}
-
-.admin-results-page .admin-results-save-icon {
-  flex-shrink: 0;
-  color: #fff !important;
-}
-
-.admin-results-page .admin-results-heading-actions > svg {
-  flex-shrink: 0;
-  display: block;
-  color: #d71920 !important;
-}
 
 /* =========================================================
-   TABLA — PRIMERA COLUMNA FIJA
+   FIX: RELEVOS Y COLUMNAS DE LA TABLA
+   Mantiene las columnas legibles; en pantallas estrechas
+   la tabla se desplaza horizontalmente en lugar de comprimirse.
 ========================================================= */
 
 .admin-results-table-wrapper {
   width: 100%;
   max-width: 100%;
-  overflow-x: auto !important;
-  overflow-y: auto;
-  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
 }
 
 .admin-results-entry-table {
-  width: 100% !important;
-  min-width: 1500px !important;
+  width: 1875px !important;
+  min-width: 1875px !important;
   table-layout: fixed !important;
-  border-collapse: separate !important;
-  border-spacing: 0;
 }
 
-/* Primera columna: posición + fotografía + piloto */
-
-.admin-results-entry-table th:first-child,
-.admin-results-entry-table td:first-child {
-  position: sticky !important;
-  left: 0 !important;
-  width: 16% !important;
-  min-width: 240px !important;
-  z-index: 3;
-  background: #111 !important;
-  box-shadow: 5px 0 10px rgba(0,0,0,.35);
+/* Dar más espacio al selector de rol y relevista */
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) {
+  width: 205px !important;
+  min-width: 205px !important;
 }
 
-/* Encabezado de la columna fija */
-
-.admin-results-entry-table thead th:first-child {
-  z-index: 5;
-  background: #1b1b1b !important;
+.admin-results-role-cell {
+  width: 205px !important;
+  min-width: 205px !important;
+  max-width: 205px !important;
+  vertical-align: middle;
 }
 
-/* Filas de reservas */
-
-.admin-results-entry-table .admin-results-reserve-row td:first-child {
-  background: #15130f !important;
-}
-
-/* Evitar que el contenido del piloto se comprima */
-
-.admin-results-entry-table td:first-child .admin-results-driver {
+.admin-results-role-cell .admin-results-entry-select {
+  display: block;
+  width: 100%;
   min-width: 0;
-  white-space: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
-.admin-results-entry-table td:first-child .admin-results-driver strong {
-  white-space: nowrap;
+.admin-results-role-cell .admin-results-entry-select + .admin-results-entry-select {
+  margin-top: 7px;
 }
 
-@media (max-width: 850px) {
-
-  .admin-results-page .admin-results-section-heading {
-    align-items: flex-start;
-  }
-
-  .admin-results-page .admin-results-heading-actions {
-    width: 100%;
-    justify-content: space-between !important;
-    flex-wrap: nowrap !important;
-  }
-
-  .admin-results-page .admin-results-heading-actions .admin-results-save-button {
-    min-width: 0 !important;
-    width: 230px !important;
-    max-width: 230px !important;
-  }
-
+/* Evitar que la aclaración del relevo invada la columna GT7 ID */
+.admin-results-driver {
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-/* =========================================================
-   AJUSTE DE ANCHO — COLUMNA FIJA DE PILOTOS
-========================================================= */
-
-.admin-results-entry-table th:first-child,
-.admin-results-entry-table td:first-child {
-  width: 230px !important;
-  min-width: 170px !important;
-  max-width: 170px !important;
-}
-
-/* Compactar contenido interno */
-.admin-results-entry-table .admin-results-driver {
-  gap: 8px !important;
-  padding: 4px 2px !important;
-}
-
-/* Fotografías */
-.admin-results-entry-table .admin-results-driver img,
-.admin-results-entry-table .admin-results-driver-placeholder {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-}
-
-/* Posición */
-.admin-results-entry-table .admin-results-official-position {
-  width: 26px !important;
-  min-width: 26px !important;
-  height: 30px !important;
-  font-size: 12px !important;
-}
-
-/* Nombre del piloto */
-.admin-results-entry-table .admin-results-driver strong {
+.admin-results-driver strong {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px !important;
+  max-width: calc(100% - 90px);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-/* =========================================================
-   TARJETAS DEL EVENTO — DISEÑO COMPACTO HORIZONTAL
-========================================================= */
-
-.admin-results-race-details {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  gap: 10px !important;
-}
-
-.admin-results-race-details > div {
-  display: grid !important;
-  grid-template-columns: 42px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  grid-template-areas:
-    "icon label"
-    "icon value";
-
-  align-items: center !important;
-  column-gap: 14px !important;
-  row-gap: 3px !important;
-
-  min-height: 76px !important;
-  padding: 12px 16px !important;
-
-  border: 1px solid #292929;
-  border-radius: 7px;
-  background: #191919;
-}
-
-.admin-results-race-details > div > svg {
-  grid-area: icon;
-  width: 25px;
-  height: 25px;
-  color: #d71920;
-}
-
-.admin-results-race-details > div > span {
-  grid-area: label;
-  align-self: end;
+.admin-results-driver small {
+  display: block;
+  flex: 0 0 calc(100% - 90px);
+  min-width: 0;
+  margin-left: 85px;
+  margin-top: -5px;
+  color: #aeb4bf;
   font-size: 10px;
-  font-weight: 800;
-  color: #929292;
-  letter-spacing: .8px;
-}
-
-.admin-results-race-details > div > strong {
-  grid-area: value;
-  align-self: start;
-  font-size: 14px;
-  color: #fff;
   line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-/* =========================================================
-   ENCABEZADO DE INSCRIPCIONES — RESPONSIVE
-========================================================= */
-
-@media (max-width: 850px) {
-
-  .admin-results-entries > .admin-results-section-heading {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    gap: 18px !important;
-    margin-bottom: 24px !important;
+/* En móvil no reducir las columnas: permitir desplazamiento horizontal */
+@media (max-width: 900px) {
+  .admin-results-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* Texto superior */
-  .admin-results-entries > .admin-results-section-heading > div:first-child {
-    width: 100% !important;
-    min-width: 0 !important;
+  .admin-results-entry-table {
+    width: 1875px !important;
+    min-width: 1875px !important;
+    table-layout: fixed !important;
   }
 
-  .admin-results-entries > .admin-results-section-heading > div:first-child > span {
-    display: block;
-    width: 100%;
-    font-size: 10px;
-    line-height: 1.5;
+  .admin-results-entry-table th,
+  .admin-results-entry-table td {
     white-space: normal;
   }
 
-  /* Título */
-  .admin-results-entries > .admin-results-section-heading h2 {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 9px !important;
-    font-size: clamp(19px, 4.5vw, 23px) !important;
-    line-height: 1.3 !important;
-    text-align: left !important;
-    overflow-wrap: normal;
+  .admin-results-role-cell {
+    min-width: 205px !important;
+    width: 205px !important;
   }
-
-  /* Botón e icono */
-  .admin-results-entries .admin-results-heading-actions {
-    display: flex !important;
-    width: 100% !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-  }
-
-  .admin-results-entries .admin-results-heading-actions .admin-results-save-button {
-    flex: 1 1 auto !important;
-    width: auto !important;
-    max-width: 300px !important;
-    min-width: 0 !important;
-    min-height: 52px !important;
-    padding: 12px 14px !important;
-    font-size: 12px !important;
-  }
-
-  .admin-results-entries .admin-results-heading-actions > svg {
-    width: 25px;
-    height: 25px;
-    flex-shrink: 0;
-  }
-
 }
-/* Botón para cerrar oficialmente una carrera */
+
+
+/* =========================================================
+   TABLA DE GESTIÓN — COLUMNAS SEPARADAS Y TIPOGRAFÍA LEGIBLE
+   POS. / FOTO / PILOTO independientes. Se conserva scroll horizontal.
+========================================================= */
+
+.admin-results-entry-table {
+  width: 1878px !important;
+  min-width: 1878px !important;
+  table-layout: fixed !important;
+}
+
+.admin-results-entry-table th,
+.admin-results-entry-table td {
+  box-sizing: border-box;
+  vertical-align: middle;
+  padding: 13px 9px;
+  font-size: 14px;
+}
+
+.admin-results-entry-table th {
+  padding-top: 17px;
+  padding-bottom: 17px;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.admin-results-entry-table th:nth-child(1),
+.admin-results-entry-table td:nth-child(1) { width: 58px; text-align: center; }
+
+.admin-results-entry-table th:nth-child(2),
+.admin-results-entry-table td:nth-child(2) { width: 70px; text-align: center; }
+
+.admin-results-entry-table th:nth-child(3),
+.admin-results-entry-table td:nth-child(3) { width: 190px; text-align: left; }
+
+.admin-results-entry-table th:nth-child(4),
+.admin-results-entry-table td:nth-child(4) { width: 135px; }
+
+.admin-results-entry-table th:nth-child(5),
+.admin-results-entry-table td:nth-child(5) { width: 160px; }
+
+.admin-results-entry-table th:nth-child(6),
+.admin-results-entry-table td:nth-child(6) { width: 90px; }
+
+.admin-results-entry-table th:nth-child(7),
+.admin-results-entry-table td:nth-child(7) { width: 175px; }
+
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) { width: 180px; }
+
+.admin-results-entry-table th:nth-child(9),
+.admin-results-entry-table td:nth-child(9) { width: 110px; }
+
+.admin-results-entry-table th:nth-child(10),
+.admin-results-entry-table td:nth-child(10) { width: 205px; }
+
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table td:nth-child(11) { width: 65px; }
+
+.admin-results-entry-table th:nth-child(12),
+.admin-results-entry-table td:nth-child(12) { width: 85px; }
+
+.admin-results-entry-table th:nth-child(13),
+.admin-results-entry-table td:nth-child(13) { width: 130px; }
+
+.admin-results-entry-table th:nth-child(14),
+.admin-results-entry-table td:nth-child(14) { width: 125px; }
+
+.admin-results-entry-table th:nth-child(15),
+.admin-results-entry-table td:nth-child(15) { width: 100px; }
+
+.admin-results-photo-cell img,
+.admin-results-photo-cell .admin-results-driver-placeholder {
+  display: block;
+  width: 44px;
+  height: 50px;
+  min-width: 44px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.admin-results-photo-cell .admin-results-driver-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.admin-results-driver-name {
+  min-width: 0;
+  color: #fff;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.admin-results-driver-name strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 750;
+  white-space: normal;
+}
+
+.admin-results-driver-name small {
+  display: block;
+  margin-top: 4px;
+  color: #aeb4bf;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.admin-results-entry-input,
+.admin-results-entry-select {
+  font-size: 13px;
+  min-height: 38px;
+}
+
+.admin-results-points-cell {
+  font-size: 16px;
+}
+
+.admin-results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 900px) {
+  .admin-results-entry-table {
+    width: 1878px !important;
+    min-width: 1878px !important;
+  }
+}
+
+/* =========================================================
+   AJUSTE FINAL: recuperar el ancho del área de gestión,
+   dar más espacio a la tabla y restaurar el botón de completar.
+========================================================= */
+.admin-results-page {
+  width: calc(100% - 80px) !important;
+  max-width: 2100px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.admin-results-entry-table {
+  width: 998px !important;
+  min-width: 1998px !important;
+  table-layout: fixed !important;
+}
+
+.admin-results-entry-table th:nth-child(1),
+.admin-results-entry-table td:nth-child(1) { width: 58px !important; }
+.admin-results-entry-table th:nth-child(2),
+.admin-results-entry-table td:nth-child(2) { width: 70px !important; }
+.admin-results-entry-table th:nth-child(3),
+.admin-results-entry-table td:nth-child(3) { width: 220px !important; }
+.admin-results-entry-table th:nth-child(4),
+.admin-results-entry-table td:nth-child(4) { width: 145px !important; }
+.admin-results-entry-table th:nth-child(5),
+.admin-results-entry-table td:nth-child(5) { width: 180px !important; }
+.admin-results-entry-table th:nth-child(6),
+.admin-results-entry-table td:nth-child(6) { width: 95px !important; }
+.admin-results-entry-table th:nth-child(7),
+.admin-results-entry-table td:nth-child(7) { width: 185px !important; }
+.admin-results-entry-table th:nth-child(8),
+.admin-results-entry-table td:nth-child(8) { width: 190px !important; }
+.admin-results-entry-table th:nth-child(9),
+.admin-results-entry-table td:nth-child(9) { width: 115px !important; }
+.admin-results-entry-table th:nth-child(10),
+.admin-results-entry-table td:nth-child(10) { width: 215px !important; }
+.admin-results-entry-table th:nth-child(11),
+.admin-results-entry-table td:nth-child(11) { width: 70px !important; }
+.admin-results-entry-table th:nth-child(12),
+.admin-results-entry-table td:nth-child(12) { width: 90px !important; }
+.admin-results-entry-table th:nth-child(13),
+.admin-results-entry-table td:nth-child(13) { width: 135px !important; }
+.admin-results-entry-table th:nth-child(14),
+.admin-results-entry-table td:nth-child(14) { width: 130px !important; }
+.admin-results-entry-table th:nth-child(15),
+.admin-results-entry-table td:nth-child(15) { width: 100px !important; }
+
 .admin-results-complete-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
   min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #258653;
-  border-radius: 8px;
-  background: #187447;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 7px;
   color: #fff;
+  background: #176b43;
+  font-family: inherit;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .04em;
-  cursor: pointer;
-  transition: background .2s ease, opacity .2s ease, transform .2s ease;
+  letter-spacing: .35px;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease, opacity .2s ease;
 }
 
 .admin-results-complete-button:hover:not(:disabled) {
-  background: #21945b;
+  background: #208653;
   transform: translateY(-1px);
 }
 
@@ -422,107 +1085,23 @@
   flex-wrap: wrap;
 }
 
-@media (max-width: 650px) {
-  .admin-results-heading-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .admin-results-complete-button,
-  .admin-results-save-button {
-    min-height: 42px;
-    padding: 0 12px;
-    font-size: 10px;
-  }
+.admin-results-heading-actions > svg {
+  flex-shrink: 0;
 }
 
-.admin-results-replacement-panel { border-color: rgba(197,37,50,.35); }
-.admin-results-replacement-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 0; color:#d9dee7; font-size:12px; border-top:1px solid rgba(255,255,255,.08); }
-.admin-results-replacement-item b { color:#e4bd76; }
-.admin-results-replacement-item button { margin-left:auto; border:0; border-radius:5px; padding:6px 10px; color:#fff; background:#a51f2a; cursor:pointer; }
-
-.admin-results-replacement-item label { display:flex; flex-direction:column; gap:4px; color:#aeb4bf; font-size:10px; font-weight:700; }
-.admin-results-replacement-item input,.admin-results-replacement-item select { min-width:115px; padding:7px; border:1px solid rgba(255,255,255,.15); border-radius:5px; background:#171a20; color:#fff; font:inherit; }
-
-/* Reemplazos: se muestran como participantes normales dentro de la tabla. */
-.admin-results-replacement-row { background: rgba(35, 112, 164, .09); }
-.admin-results-replacement-row td:first-child { background: #111923 !important; }
-.admin-results-replacement-row small { display:block; margin-top:4px; color:#aeb4bf; font-size:10px; }
-.admin-results-replacement-note { margin-top:10px !important; }
-.admin-results-replacement-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid rgba(255,255,255,.08); color:#cbd2dc; font-size:12px; }
-.admin-results-replacement-item button { border:0; border-radius:5px; padding:7px 11px; color:#fff; background:#a91f2b; font-size:10px; font-weight:800; cursor:pointer; }
-
-@media (max-width: 650px) {
-
+@media (max-width: 900px) {
   .admin-results-page {
-    width: calc(100vw - 16px) !important;
-    margin-left: calc(50% - 50vw + 8px) !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-
-  .admin-results-entries,
-  .admin-results-table-wrapper {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  .admin-results-table-wrapper {
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
+    width: calc(100vw - 24px) !important;
+    margin-left: calc(50% - 50vw + 12px) !important;
   }
 
   .admin-results-entry-table {
-    width: 1450px !important;
-    min-width: 1450px !important;
-    table-layout: fixed !important;
+    width: 1998px !important;
+    min-width: 1998px !important;
   }
 
-  /* Piloto: más compacto */
-  .admin-results-entry-table th:first-child,
-  .admin-results-entry-table td:first-child {
-    width: 190px !important;
-    min-width: 190px !important;
-    max-width: 190px !important;
-    left: 0 !important;
-  }
-
-  /* GT7 ID */
-  .admin-results-entry-table th:nth-child(2),
-  .admin-results-entry-table td:nth-child(2) {
-    width: 125px !important;
-    min-width: 125px !important;
-    max-width: 125px !important;
-  }
-
-  /* Equipo */
-  .admin-results-entry-table th:nth-child(3),
-  .admin-results-entry-table td:nth-child(3) {
-    width: 125px !important;
-    min-width: 125px !important;
-    max-width: 125px !important;
-  }
-
-  .admin-results-entry-table td:nth-child(2),
-  .admin-results-entry-table td:nth-child(3) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .admin-results-entry-table .admin-results-driver {
-    gap: 6px !important;
-  }
-
-  .admin-results-entry-table .admin-results-driver img,
-  .admin-results-entry-table .admin-results-driver-placeholder {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-  }
-
-  .admin-results-entry-table .admin-results-driver strong {
-    font-size: 11px !important;
+  .admin-results-heading-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 }

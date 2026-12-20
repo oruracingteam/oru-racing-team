@@ -17,58 +17,68 @@
 }
 
 
-/* S10: tabla completa al ancho disponible y columnas alineadas para
-   titulares, reservas y reemplazos. El scroll queda en el contenedor. */
+/* S10: tabla de 15 columnas, con posición, foto y piloto separados */
 .admin-results-s10-page .admin-results-table-wrapper {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-results-s10-page .admin-results-entry-table {
-  width: 100%;
-  min-width: 1480px;
-  table-layout: fixed;
+  width: 1878px !important;
+  min-width: 1878px !important;
+  table-layout: fixed !important;
 }
 
 .admin-results-s10-page .admin-results-entry-table th,
 .admin-results-s10-page .admin-results-entry-table td {
   box-sizing: border-box;
+  vertical-align: middle;
 }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(1),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(1) { width: 190px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(1) { width: 58px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(2),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(2) { width: 115px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(2) { width: 70px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(3),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(3) { width: 135px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(3) { width: 190px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(4),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(4) { width: 90px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(4) { width: 135px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(5),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(5) { width: 165px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(5) { width: 160px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(6),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(6) { width: 145px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(6) { width: 90px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(7),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(7) { width: 115px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(7) { width: 175px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(8),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(8) { width: 145px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(8) { width: 180px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(9),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(9),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(9) { width: 110px; }
+
 .admin-results-s10-page .admin-results-entry-table th:nth-child(10),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(10) { width: 85px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(10) { width: 205px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(11),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(11),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(11) { width: 65px; }
+
 .admin-results-s10-page .admin-results-entry-table th:nth-child(12),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(12) { width: 115px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(12) { width: 85px; }
 
 .admin-results-s10-page .admin-results-entry-table th:nth-child(13),
-.admin-results-s10-page .admin-results-entry-table td:nth-child(13) { width: 125px; }
+.admin-results-s10-page .admin-results-entry-table td:nth-child(13) { width: 130px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(14),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(14) { width: 125px; }
+
+.admin-results-s10-page .admin-results-entry-table th:nth-child(15),
+.admin-results-s10-page .admin-results-entry-table td:nth-child(15) { width: 100px; }

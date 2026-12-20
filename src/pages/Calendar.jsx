@@ -436,6 +436,8 @@ function Calendar() {
                                   <table className="calendar-results-table">
                                     <thead>
                                       <tr>
+                                        <th>POS.</th>
+                                        <th>FOTO</th>
                                         <th>PILOTO</th>
                                         <th>GT7 ID</th>
                                         <th>EQUIPO</th>
@@ -448,13 +450,12 @@ function Calendar() {
                                         <th>V. RÁPIDA</th>
                                         <th>PEN. (s)</th>
                                         <th>DESC. PTS.</th>
-                                  
                                       </tr>
                                     </thead>
                                     <tbody>
                                       {division.results.map(result => (
                                         <tr key={result.id} className={result.participation_type === 'reemplazo' ? 'replacement-result' : ''}>
-                                          <td className="calendar-result-driver-cell">
+                                          <td className="calendar-result-position-cell">
                                             <span className={`calendar-result-position-badge ${
                                               Number(result.finishing_position ?? result.original_position) === 1
                                                 ? 'position-gold'
@@ -466,6 +467,8 @@ function Calendar() {
                                             }`}>
                                               {result.finishing_position ?? '—'}
                                             </span>
+                                          </td>
+                                          <td className="calendar-result-photo-cell">
                                             {result.photoPath ? (
                                               <img
                                                 className="calendar-result-driver-photo"
@@ -478,6 +481,8 @@ function Calendar() {
                                                 {result.driverName?.charAt(0) || '?'}
                                               </span>
                                             )}
+                                          </td>
+                                          <td className="calendar-result-name-cell">
                                             <span className="calendar-result-driver-info">
                                               <strong>{result.driverName}</strong>
                                               <small>

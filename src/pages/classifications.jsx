@@ -29,13 +29,12 @@ function Classifications() {
       setLoading(true)
       setError('')
 
-      // Detectar la temporada más reciente.
-      const { data: season, error: seasonError } = await supabase
-        .from('seasons')
-        .select('id, season_number, year')
-        .order('season_number', { ascending: false })
-        .limit(1)
-        .single()
+     // Cargar exclusivamente la Temporada 9.
+const { data: season, error: seasonError } = await supabase
+  .from('seasons')
+  .select('id, season_number, year')
+  .eq('season_number', 9)
+  .single()
 
       if (seasonError || !season) {
         console.error('Error buscando temporada:', seasonError)

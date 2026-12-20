@@ -1067,9 +1067,8 @@ original_difference: null,
                   <table className="admin-results-table admin-results-entry-table">
                     <thead>
                       <tr>
-                        <th>PILOTO</th><th>GT7 ID</th><th>EQUIPO</th>
-                      
-<th className="art-col-position">POS. GT7</th><th className="art-col-time">TIEMPO GT7</th><th className="art-col-adjusted">TIEMPO AJUSTADO</th>
+                        <th>POS.</th><th>FOTO</th><th>PILOTO</th><th>GT7 ID</th><th>EQUIPO</th>
+                        <th className="art-col-position">POS. GT7</th><th className="art-col-time">TIEMPO GT7</th><th className="art-col-adjusted">TIEMPO AJUSTADO</th>
                         <th>ESTADO</th><th>ROL / REEMPLAZO</th><th>POLE</th><th>V. RÁPIDA</th>
                         <th>PEN. TIEMPO (s)</th><th>DESC. PUNTOS</th><th>PTS. PRELIMINARES</th>
                       </tr>
@@ -1085,11 +1084,9 @@ original_difference: null,
                           const replacementDNS = replacement.status === 'dns'
                           return (
                             <tr key={replacementKey} className="admin-results-replacement-row">
-                              <td><div className="admin-results-driver">
-                                <span className={`admin-results-official-position ${Number(officialPositionByKey[replacementKey]) === 1 ? 'position-gold' : Number(officialPositionByKey[replacementKey]) === 2 ? 'position-silver' : Number(officialPositionByKey[replacementKey]) === 3 ? 'position-bronze' : 'position-standard'}`}>{officialPositionByKey[replacementKey] ?? '—'}</span>
-                                {replacementDriver?.photo_path ? <img src={getPhotoUrl(replacementDriver.photo_path)} alt={replacement.name} /> : <div className="admin-results-driver-placeholder">ORU</div>}
-                                <div><strong>{replacement.name}</strong><small>Reemplazo de {originalEntry.drivers?.name || 'titular'}</small></div>
-                              </div></td>
+                              <td><span className={`admin-results-official-position ${Number(officialPositionByKey[replacementKey]) === 1 ? 'position-gold' : Number(officialPositionByKey[replacementKey]) === 2 ? 'position-silver' : Number(officialPositionByKey[replacementKey]) === 3 ? 'position-bronze' : 'position-standard'}`}>{officialPositionByKey[replacementKey] ?? '—'}</span></td>
+                              <td className="admin-results-photo-cell">{replacementDriver?.photo_path ? <img src={getPhotoUrl(replacementDriver.photo_path)} alt={replacement.name} /> : <div className="admin-results-driver-placeholder">ORU</div>}</td>
+                              <td><div className="admin-results-driver-name"><strong>{replacement.name}</strong><small>Reemplazo de {originalEntry.drivers?.name || 'titular'}</small></div></td>
                               <td>{replacement.gt7Id}</td>
                               <td><div className="admin-results-team">{originalEntry.teams?.logo_path && <img src={getPhotoUrl(originalEntry.teams.logo_path)} alt={originalEntry.teams.name} />}{originalEntry.teams?.name || 'Sin equipo'}</div></td>
                               <td className="art-col-position"><input className="admin-results-entry-input numeric" type="number" min="1" value={replacement.originalPosition} disabled={replacementDNS} onChange={event => updateReplacement('originalPosition', event.target.value)} /></td>
@@ -1115,23 +1112,13 @@ original_difference: null,
                           : driver
                         return (
                           <tr key={entry.id}>
-                            <td>
-                              <div className="admin-results-driver">
-                                <span
-                                  className={`admin-results-official-position ${
-                                    Number(officialPositionByKey[entry.id]) === 1 ? 'position-gold' :
-                                    Number(officialPositionByKey[entry.id]) === 2 ? 'position-silver' :
-                                    Number(officialPositionByKey[entry.id]) === 3 ? 'position-bronze' :
-                                    'position-standard'
-                                  }`}
-                                >
-                                  {officialPositionByKey[entry.id] ?? "—"}
-                                </span>
-                                {driver?.photo_path ? <img src={getPhotoUrl(driver.photo_path)} alt={driver.name} /> : <div className="admin-results-driver-placeholder">ORU</div>}
-                                <strong>{participantDriver?.name || 'Piloto sin identificar'}</strong>
-                                {draft.participationType === 'relevo' && <small>Relevo de {driver?.name}</small>}
-                              </div>
-                            </td>
+                            <td><span className={`admin-results-official-position ${
+                                  Number(officialPositionByKey[entry.id]) === 1 ? 'position-gold' :
+                                  Number(officialPositionByKey[entry.id]) === 2 ? 'position-silver' :
+                                  Number(officialPositionByKey[entry.id]) === 3 ? 'position-bronze' : 'position-standard'
+                                }`}>{officialPositionByKey[entry.id] ?? "—"}</span></td>
+                            <td className="admin-results-photo-cell">{participantDriver?.photo_path ? <img src={getPhotoUrl(participantDriver.photo_path)} alt={participantDriver.name} /> : <div className="admin-results-driver-placeholder">ORU</div>}</td>
+                            <td><div className="admin-results-driver-name"><strong>{participantDriver?.name || 'Piloto sin identificar'}</strong>{draft.participationType === 'relevo' && <small>Relevo de {driver?.name}</small>}</div></td>
                             <td>{participantDriver?.gt7_id || 'Sin GT7 ID'}</td>
                             <td>
                               <div className="admin-results-team">
@@ -1226,24 +1213,13 @@ original_difference: null,
 
                         return (
                           <tr key={reserve.id} className="admin-results-reserve-row">
-                            <td>
-                              <div className="admin-results-driver">
-                                <span
-                                  className={`admin-results-official-position ${
-                                    Number(officialPositionByKey[reserve.id]) === 1 ? 'position-gold' :
-                                    Number(officialPositionByKey[reserve.id]) === 2 ? 'position-silver' :
-                                    Number(officialPositionByKey[reserve.id]) === 3 ? 'position-bronze' :
-                                    'position-standard'
-                                  }`}
-                                >
-                                  {officialPositionByKey[reserve.id] ?? '—'}
-                                </span>
-                                <div className="admin-results-reserve-driver-name">
-                                  <strong>{reserve.name}</strong>
-                                  <small>Reserva añadida manualmente</small>
-                                </div>
-                              </div>
-                            </td>
+                            <td><span className={`admin-results-official-position ${
+                              Number(officialPositionByKey[reserve.id]) === 1 ? 'position-gold' :
+                              Number(officialPositionByKey[reserve.id]) === 2 ? 'position-silver' :
+                              Number(officialPositionByKey[reserve.id]) === 3 ? 'position-bronze' : 'position-standard'
+                            }`}>{officialPositionByKey[reserve.id] ?? '—'}</span></td>
+                            <td className="admin-results-photo-cell"><div className="admin-results-driver-placeholder">ORU</div></td>
+                            <td><div className="admin-results-driver-name"><strong>{reserve.name}</strong><small>Reserva añadida manualmente</small></div></td>
                             <td>{reserve.gt7Id}</td>
                             <td>—</td>
                             <td className="art-col-position">
