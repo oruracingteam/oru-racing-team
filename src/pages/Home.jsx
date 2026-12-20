@@ -325,12 +325,12 @@ const teamStandingsQuery = supabase
             </div>
 
             <h1>
-              NAVEGA POR<br />
+              COMUNIDAD<br />
               <span>ORU</span> RACING
             </h1>
 
             <p>
-              Apasionada por el simracing.  
+              Explora nuestro NUEVO Sitio Web Oficial  
             </p>
             
             <p>
